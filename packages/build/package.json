@@ -1,7 +1,7 @@
 {
   "name": "@wayuse/build",
   "description": "Build the wayuse Docker image.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "Kawanet",
   "bin": {
     "wayuse-build": "bin/wayuse-build.js"
@@ -11,11 +11,11 @@
   },
   "dependencies": {
     "@novnc/novnc": "^1.7.0",
-    "@rollup/plugin-terser": "^1.0.2",
+    "@rollup/plugin-terser": "^1.1.0",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
     "html-ele": "^0.2.2",
-    "rollup": "^4.69.3",
+    "rollup": "^4.70.0",
     "terser": "^5.51.4"
   },
   "engines": {

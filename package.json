@@ -1,17 +1,17 @@
 {
   "name": "wayuse-workspace",
   "description": "Workspace for @wayuse/build, @wayuse/server and wayuse.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "Kawanet",
   "devDependencies": {
-    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-json": "^6.2.0",
     "@rollup/plugin-sucrase": "^5.1.0",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@types/novnc__novnc": "^1.7.0",
     "@types/ws": "^8.18.2",
     "html-slim": "^0.5.0",
     "node-pty": "1.2.0-beta.19",
-    "rollup": "^4.69.3",
+    "rollup": "^4.70.0",
     "ts-refine": "^0.6.3",
     "typescript": "^6.0.3"
   },
