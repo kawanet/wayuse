@@ -24,6 +24,8 @@ RUN curl -sSfo /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chrome
 
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        fonts-morisawa-bizud-gothic \
+        fonts-morisawa-bizud-mincho \
         fonts-noto-cjk \
         fonts-noto-color-emoji \
         fonts-noto-core \
