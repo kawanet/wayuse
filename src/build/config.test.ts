@@ -97,6 +97,11 @@ describe(TITLE, () => {
         assert.deepEqual(resolveConfig({packages}, "wayuse.config.ts").packages, ["curl", "git"])
     })
 
+    it("has opencode only in an image that asks for it", () => {
+        assert.deepEqual(resolveConfig({apps: {opencode: {}}}, "wayuse.config.ts").apps, {opencode: {}})
+        assert.deepEqual(resolveConfig({apps: {opencode: undefined}}, "wayuse.config.ts").apps, {})
+    })
+
     it("keeps the build directory out of the resolved configuration", () => {
         assert.deepEqual(resolveConfig({output: {dir: "my-wayuse"}}, "wayuse.config.ts"), resolveConfig({}, "wayuse.config.ts"))
     })
@@ -114,6 +119,10 @@ describe(TITLE, () => {
         ["a User-Agent that is not a string", {apps: {chrome: {userAgent: 1}}}],
         ["a User-Agent on two lines", {apps: {chrome: {userAgent: "Test/1.0\nX-Other: 1"}}}],
         ["policies as the name of a file", {apps: {chrome: {policies: "./chrome-policies.json"}}}],
+        ["an item of opencode", {apps: {opencode: {version: "2.6.7"}}}],
+        ["an opencode that is only said to be there", {apps: {opencode: true}}],
+        ["opencode in an image that checks no token", {auth: false, apps: {opencode: {}}}],
+        ["opencode in an image without the console", {console: false, apps: {opencode: {}}}],
         ["a redir port that is not a number", {apps: {redir: {ports: {cdp: "127.0.0.1:9222"}}}}],
         ["a redir port below 1024", {apps: {redir: {ports: {80: "127.0.0.1:8080"}}}}],
         ["a redir target with shell syntax", {apps: {redir: {ports: {9223: "127.0.0.1:9222; id"}}}}],

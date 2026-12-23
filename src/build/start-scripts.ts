@@ -107,6 +107,27 @@ exec google-chrome \\
 `.trimStart()
 }
 
+/**
+ * /opt/wayuse/service.d/opencode-start.sh, for an image with opencode.
+ */
+export const opencodeStartOf = (config: Resolved): string => `
+#!/bin/bash
+${headerOf(config)}
+# Starts opencode for @wayuse/server to relay. Its first start installs it in the home volume, where \`opencode upgrade\` can replace it.
+set -euo pipefail
+
+opencode=$HOME/.opencode/bin/opencode
+[ -x "$opencode" ] || curl -fsSL https://opencode.ai/v2/install | bash
+
+# Kept while the container runs, so that browsers stay paired after opencode is started again.
+password=$XDG_RUNTIME_DIR/opencode-password
+[ -s "$password" ] || (umask 077; head -c 32 /dev/urandom | base64 -w0 > "$password")
+OPENCODE_PASSWORD=$(< "$password")
+export OPENCODE_PASSWORD
+
+exec "$opencode" serve --hostname 127.0.0.1 --port 4096
+`.trimStart()
+
 const redirsOf = (config: Resolved): string => {
     const lines = Object.entries(config.apps.redir?.ports ?? {}).map(([port, target]) => `    "redir -n :${port} ${target}"`)
     return lines.join(" \\\n")

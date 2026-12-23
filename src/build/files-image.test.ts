@@ -129,6 +129,16 @@ describe(TITLE, () => {
         assert.match(start, /^exec \/opt\/wayuse\/bin\/supervise\.sh \\\n {4}"redir -n :9223 127\.0\.0\.1:9222" \\\n {4}"redir -n :18081 host\.docker\.internal:18081"\n$/m)
     })
 
+    it("installs opencode at its first start, on loopback alone, and only in an image with it", () => {
+        const name = "rootfs/opt/wayuse/service.d/opencode-start.sh"
+        const files = generatedFilesOf(resolveConfig({apps: {opencode: {}}}, "wayuse.config.ts"))
+        assert.match(files[name]!, /^\[ -x "\$opencode" \] \|\| curl /m)
+        assert.match(files[name]!, /^exec "\$opencode" serve --hostname 127\.0\.0\.1 /m)
+        // The home is a volume, which would hide what the image has there.
+        assert.doesNotMatch(files["Dockerfile"]!, /opencode/)
+        assert.equal(generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))[name], undefined)
+    })
+
     it("takes any patch of the build's minor for a wayuse package", () => {
         assert.equal(rangeOf("0.3.0"), "^0.3")
         assert.equal(rangeOf("0.3.5"), "^0.3")

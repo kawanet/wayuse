@@ -7,6 +7,7 @@ import {ConfigError, recordOf, stringOf} from "./config/config-check.ts"
 import {chromeOf} from "./config/config-chrome.ts"
 import {consoleOf} from "./config/config-console.ts"
 import {nodeOf} from "./config/config-node.ts"
+import {opencodeOf} from "./config/config-opencode.ts"
 import {redirOf} from "./config/config-redir.ts"
 import {screenOf} from "./config/config-screen.ts"
 import {terminalOf} from "./config/config-terminal.ts"
@@ -31,11 +32,12 @@ export const defineConfig: typeof declared.defineConfig = config => config
  */
 export const resolveConfig = (input: Input, file: string): Resolved => {
     const config = recordOf<Input>(input ?? {}, "config", ["output", "docker", "devcontainer", "node", "apps", "timezone", "user", "screen", "packages", "auth", "console", "terminal"])
-    const apps = recordOf<WayuseBuild.AppsConfig>(config.apps, "config.apps", ["chrome", "redir"])
+    const apps = recordOf<WayuseBuild.AppsConfig>(config.apps, "config.apps", ["chrome", "opencode", "redir"])
     const pages = consoleOf(config.console)
 
     const installed: Resolved["apps"] = {}
     if (apps.chrome != null) installed.chrome = chromeOf(apps.chrome)
+    if (apps.opencode != null) installed.opencode = opencodeOf(apps.opencode, pages)
     // A redir with no port would have nothing to run, so each port can be commented out alone.
     const redir = apps.redir == null ? undefined : redirOf(apps.redir)
     if (redir && Object.keys(redir.ports).length) installed.redir = redir

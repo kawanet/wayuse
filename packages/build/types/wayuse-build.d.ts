@@ -65,6 +65,7 @@ export declare namespace WayuseBuild {
 
     interface AppsConfig {
         chrome?: ChromeConfig
+        opencode?: OpencodeConfig
         redir?: RedirConfig
     }
 
@@ -78,6 +79,9 @@ export declare namespace WayuseBuild {
         /** Chrome's User-Agent. Default: Chrome's own. It is baked into the image, and no variable of the container changes it. */
         userAgent?: string
     }
+
+    /** The web UI of opencode at /x/opencode/. Whoever has a token can run commands through it, as with terminal. It has no items yet: give {}. */
+    type OpencodeConfig = Record<string, never>
 
     interface RedirConfig {
         /** The ports to listen on, each with where it forwards to, such as {8787: "host.docker.internal:8787"}. Without one, redir is not installed. */

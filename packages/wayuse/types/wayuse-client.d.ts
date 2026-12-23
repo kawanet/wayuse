@@ -10,7 +10,11 @@ export declare namespace WayuseClient {
         wayuse: {build: {version: string, config: string}}
         node: {version: string}
         /** The installed applications. A key is present only for an installed one. */
-        apps: {chrome?: ChromeConfig, redir?: RedirConfig}
+        apps: {
+            chrome?: ChromeConfig
+            opencode?: OpencodeConfig
+            redir?: RedirConfig
+        }
         timezone: string
         /** The user the container runs as. */
         user: {name: string, uid: number}
@@ -33,6 +37,9 @@ export declare namespace WayuseClient {
         /** Chrome's User-Agent, as the image has it. Present only when the configuration gives one. */
         userAgent?: string
     }
+
+    /** The web UI of opencode at /x/opencode/. It has no items yet. */
+    type OpencodeConfig = Record<string, never>
 
     interface RedirConfig {
         ports: Record<number, string>
