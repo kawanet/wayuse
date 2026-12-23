@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import {Readable} from "node:stream"
 import {describe, it} from "node:test"
+import {resolveConfig} from "../build/config.ts"
 import {runCLI} from "../client/cli.ts"
 import {createFakeServer} from "../test-utils/fake-server.ts"
 import {type Values, CLICKABLE, ENDPOINTS, cliOf, endpointGroupsOf, fieldsOf, keyOf, optionsOf, requestOf} from "./api-endpoints.ts"
@@ -112,7 +113,7 @@ describe(TITLE, () => {
     })
 
     it("lists no endpoint the server does not have", async () => {
-        const server = createFakeServer()
+        const server = createFakeServer({config: resolveConfig({apps: {chrome: {}, opencode: {}}}, "wayuse.config.ts")})
         for (const endpoint of ENDPOINTS) {
             const {method, path, body} = requestOf(endpoint, VALUES)
             const res = await server.fetch(new URL(path, "http://wayuse.test/"), {method, headers: {authorization: `Bearer ${server.jwt}`, "content-type": "application/json"}, body: body && JSON.stringify(body)})

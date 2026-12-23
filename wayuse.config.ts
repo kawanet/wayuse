@@ -1,6 +1,12 @@
 import {defineConfig} from "@wayuse/build"
 import pkg from "./package.json" with {type: "json"}
 
+/**
+ * @example
+ * cd ~/kawanet-bot/wayuse
+ * SKIP_CLEAN=YES npm i && npx wayuse build && node --env-file ~/.config/wayuse/server.env ~/.n/bin/npx @devcontainers/cli up --remove-existing-container
+ */
+
 export default defineConfig({
     output: {
         dir: ".devcontainer",
@@ -35,6 +41,7 @@ export default defineConfig({
                 BrowserAddPersonEnabled: false,
             },
         },
+        opencode: {},
     },
     timezone: "Asia/Tokyo",
     screen: {
@@ -46,6 +53,8 @@ export default defineConfig({
         "fonts-noto-core",
         "fonts-noto-cjk",
         "fonts-noto-color-emoji",
+        "fonts-morisawa-bizud-gothic",
+        "fonts-morisawa-bizud-mincho",
         "git",
         "make",
         "vim",

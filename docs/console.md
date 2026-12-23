@@ -8,9 +8,10 @@ Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console
 | `/console/monitor/` | View the host load and click a screenshot to interact with that screen. |
 | `/console/vnc/#!?slot=HEADLESS-1` | View and control one screen over VNC. Unavailable with `auth: false`. |
 | `/console/terminal/` | Choose a [named command](terminal.md#wayuse-run) to start in a terminal. |
+| `/console/opencode/` | Signs the browser in to [opencode](opencode.md), and opens it. |
 | `/console/api/` | Try API requests and see the corresponding `wayuse` commands. |
 
-The monitor and API pages show a terminal tab when `terminal.run` has at least one entry.
+The header has a tab for each page that the image can use: OpenCode with `apps.opencode`, and Terminal when `terminal.run` has at least one entry.
 
 Set `console: false` to serve only the API and leave `htdocs/` empty.
 
@@ -88,6 +89,7 @@ The `<body>` of each page has an id, which tells the pages apart for both:
 | `/console/api/` | `wayuse-api` |
 | `/console/vnc/` | `wayuse-vnc` |
 | `/console/terminal/` | `wayuse-terminal` |
+| `/console/opencode/` | `wayuse-opencode` |
 
 - The two files are replaced by a directory mounted over `/opt/wayuse/htdocs/custom`, or by a web server in front that answers `/custom/` itself.
 - The ids and the names of the two files are what the pages keep. The classes and the structure inside a page may change with any version.
@@ -101,7 +103,7 @@ The image has it as `/opt/wayuse/htdocs/console/`, and [@wayuse/server](../packa
 
 | Under `console/` | What it is |
 |---|---|
-| `index.html`, `monitor/`, `api/`, `vnc/`, `terminal/` | The pages. |
+| `index.html`, `<page>/index.html` | The pages. |
 | `css/` | Their styles. |
 | `js/` | Their scripts, built from `src/console/` and made small with terser. |
 | `vendor/novnc.js` | [noVNC](https://github.com/novnc/noVNC), bundled into one file when the build directory is written. It is under the MPL 2.0, and its notices stay in the file. |

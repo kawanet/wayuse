@@ -13,6 +13,8 @@ export interface ServerDeps {
     runtimeDir: string
     /** Where Chrome's DevTools Protocol is reached. */
     cdpOrigin: string
+    /** Where opencode is reached. */
+    opencodeOrigin: string
     /** The port the wayvnc of HEADLESS-n listens on. */
     vncPort(n: number): number
     locks: SwayLocks

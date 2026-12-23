@@ -10,7 +10,7 @@ import {devcontainerOf} from "./devcontainer.ts"
 import {dockerBuildOf, dockerRunOf} from "./docker-scripts.ts"
 import {type BuildOptions, dockerfileOf} from "./dockerfile.ts"
 import {npmPackageOf} from "./npm-package.ts"
-import {chromeStartOf, redirStartOf, swayStartOf, wayvncStartOf} from "./start-scripts.ts"
+import {chromeStartOf, opencodeStartOf, redirStartOf, swayStartOf, wayvncStartOf} from "./start-scripts.ts"
 import {SWAY_CONFIG, swayConfigOf} from "./sway-config.ts"
 import {TERSER, bundleVendor} from "./vendor.ts"
 
@@ -63,10 +63,11 @@ export const generatedFilesOf = (config: Resolved, options: BuildOptions = {}): 
     // The entry reads it before it has a token, which the API would ask for.
     if (config.console) files[`${CONSOLE}/config.json`] = JSON.stringify(config.console, null, 2) + "\n"
 
-    const {chrome, redir} = config.apps
+    const {chrome, opencode, redir} = config.apps
     if (chrome) files[`${SERVICE}/chrome-start.sh`] = chromeStartOf(config)
     // One file holds every policy. Chrome does not say which wins when two files name the same one.
     if (chrome) files[POLICIES] = JSON.stringify(chrome.policies, null, 2) + "\n"
+    if (opencode) files[`${SERVICE}/opencode-start.sh`] = opencodeStartOf(config)
     if (redir) files[`${SERVICE}/redir-start.sh`] = redirStartOf(config)
 
     return files

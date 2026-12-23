@@ -7,7 +7,7 @@ import {createAppsApp} from "./apps/apps-api.ts"
 import {createAuthApp} from "./auth/auth-api.ts"
 import {type AuthTickets, createAuthTickets} from "./auth/auth-ticket.ts"
 import {createClipboardApp} from "./clipboard/clipboard-api.ts"
-import {DEFAULT_CDP_ORIGIN} from "./defaults.ts"
+import {DEFAULT_CDP_ORIGIN, DEFAULT_OPENCODE_ORIGIN} from "./defaults.ts"
 import type {ServerDeps} from "./deps.ts"
 import {type Exec, exec as realExec} from "./exec.ts"
 import {HttpError} from "./http-error.ts"
@@ -30,6 +30,8 @@ export interface AppOptions {
     exec?: Exec
     /** Default: Chrome in the same container. */
     cdpOrigin?: string
+    /** Default: opencode in the same container. */
+    opencodeOrigin?: string
     /** Default: 5900 + n, where the wayvnc service puts the wayvnc of HEADLESS-n. */
     vncPort?: (n: number) => number
     /** The tickets the WebSocket relay takes. Default: ones no relay shares. */
@@ -46,10 +48,10 @@ export const defaultVncPort = (n: number): number => 5900 + n
 /**
  * The application apart from the socket it listens on, so a test reaches it without one.
  */
-export const createApp = async ({config, stderr, auth, runtimeDir, exec = realExec, cdpOrigin = DEFAULT_CDP_ORIGIN, vncPort = defaultVncPort, tickets = createAuthTickets(), htdocsDir = HTDOCS_DIR}: AppOptions): Promise<Hono<AuthEnv>> => {
+export const createApp = async ({config, stderr, auth, runtimeDir, exec = realExec, cdpOrigin = DEFAULT_CDP_ORIGIN, opencodeOrigin = DEFAULT_OPENCODE_ORIGIN, vncPort = defaultVncPort, tickets = createAuthTickets(), htdocsDir = HTDOCS_DIR}: AppOptions): Promise<Hono<AuthEnv>> => {
     const app = new Hono<AuthEnv>()
 
-    const deps: ServerDeps = {config, exec, runtimeDir, cdpOrigin, vncPort, tickets, locks: createSwayLocks(), log: message => stderr.write(`${message}\n`)}
+    const deps: ServerDeps = {config, exec, runtimeDir, cdpOrigin, opencodeOrigin, vncPort, tickets, locks: createSwayLocks(), log: message => stderr.write(`${message}\n`)}
 
     app.use(logger({stderr}))
 
@@ -59,6 +61,9 @@ export const createApp = async ({config, stderr, auth, runtimeDir, exec = realEx
     // The console's pages come before the check: a browser sends no token when it loads a page.
     app.route("/", createStaticApp(htdocsDir))
     if (config.console) app.get("/", c => c.redirect("console/"))
+
+    // An application under /x/ checks a login of its own, as its pages know nothing of the token.
+    if (config.apps.opencode) app.route("/", (await import("./opencode/opencode-proxy.ts")).createOpencodeProxy(deps))
 
     // Every route below needs a token, one that does not exist included. Only an image built without the check leaves it out.
     if (config.auth !== false) app.use(jwtCheck(auth, c => c.json({error: {message: "invalid token"}}, 401)))

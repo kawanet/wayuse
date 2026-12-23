@@ -91,5 +91,7 @@ export const createClient: typeof declared.createClient = ({url, token, fetch: f
         captureChromeHtml: async (id, options) => (await request(`${tabPath(id)}/capture.html${waitOf(options)}`)).text(),
         clickChromeTab: (id, request) => json(`${tabPath(id)}/click`, "POST", request),
         evaluateChromeTab: async (id, expression, options) => (await json<WayuseClient.ChromeEvaluateResponse>(`${tabPath(id)}/evaluate`, "POST", {expression, wait: options?.wait})).result,
+
+        pairOpencode: () => json("app/opencode/pair", "POST"),
     }
 }

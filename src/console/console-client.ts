@@ -24,6 +24,12 @@ export const showHost = (hostname: string, page: string): void => {
     document.title = titleOf($("name").textContent ?? "", hostname, page)
 }
 
+/** Shows the tabs of what the image has, which its pages have hidden. */
+export const showTabs = ({apps, terminal}: WayuseClient.Config): void => {
+    $("opencode").hidden = !apps.opencode
+    $("terminal").hidden = !Object.keys(terminal?.run ?? {}).length
+}
+
 /**
  * A client for a page behind the login: a refused token sends the browser back to the entry, where a new one is given.
  */

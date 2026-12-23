@@ -3,7 +3,7 @@
 A Wayland screen in a Docker container, shared by humans and AI agents.
 
 Open Chrome from the CLI, watch it in the browser console, and take control of the same screen over VNC.
-Run terminal commands or connect Puppeteer and Playwright through the same server.
+Run terminal commands, chat with opencode, or connect Puppeteer and Playwright through the same server.
 
 [Quickstart](docs/quickstart.md) walks you through starting a container and capturing your first screenshot.
 
@@ -17,6 +17,7 @@ Run terminal commands or connect Puppeteer and Playwright through the same serve
 
 - [Configure the image](docs/configuration.md) and [run the container](docs/container.md).
 - [Use the console](docs/console.md) and [launch terminal commands](docs/terminal.md).
+- [Work with opencode](docs/opencode.md) in the browser.
 - [Issue tokens](docs/tokens.md) and [switch servers with profiles](docs/profiles.md).
 
 ## SEE ALSO

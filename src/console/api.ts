@@ -3,7 +3,7 @@
 import {HTML} from "html-ele"
 import {INPUTS, SELECTS, clearImage, control, copy, fill, image, pretty, setStatus, showImage, values} from "./api-controls.ts"
 import {type Endpoint, type Field, CLICKABLE, ENDPOINTS, cliOf, endpointGroupsOf, fieldsOf, keyOf, requestOf} from "./api-endpoints.ts"
-import {$, BASE, createConsoleClient, showHost} from "./console-client.ts"
+import {$, BASE, createConsoleClient, showHost, showTabs} from "./console-client.ts"
 import {imagePixelOf} from "./console-util.ts"
 
 const client = createConsoleClient()
@@ -124,7 +124,7 @@ const init = async (): Promise<void> => {
 
     const config = await client.getConfig()
     hasChrome = !!config.apps.chrome
-    $("terminal").hidden = !Object.keys(config.terminal?.run ?? {}).length
+    showTabs(config)
     endpoints = ENDPOINTS.filter(endpoint => !endpoint.app || config.apps[endpoint.app])
     if (config.auth === false) endpoints = endpoints.filter(endpoint => endpoint.path !== "auth/ticket")
     // The server refuses a size outside the image's bounds.

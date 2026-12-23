@@ -36,6 +36,7 @@
     "prepare": "make -C builder is-not-buildable 2> /dev/null || make -C builder clean all test",
     "set-version": "npm version --workspaces --include-workspace-root --no-git-tag-version",
     "test": "make -C builder test",
+    "ncu": "ncu () { for f in . packages/*/; do env --chdir \"$f\" npx npm-check-updates $*; done }\nncu",
     "ts-refine": "./node_modules/.bin/ts-refine format && ./node_modules/.bin/ts-refine imports"
   },
   "type": "module",
