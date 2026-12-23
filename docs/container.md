@@ -165,6 +165,28 @@ docker: {
 
 Avoid `docker compose down -v` if you want to keep the shared home.
 
+## WORKSPACE FOLDER
+
+The container starts in the user's home, and has no files of the project by default.
+`docker.workspaceFolder` binds the directory of the configuration at a path in the container.
+The server, the terminal and the applications start there:
+
+```ts
+docker: {
+    workspaceFolder: "/workspaces/myproject",
+},
+```
+
+The path is the same with every runner, whatever name the directory has on the host, such as that of a worktree.
+
+| `output.runner` | Where the bind is |
+|---|---|
+| `"compose"` | `volumes` of `compose.yml` |
+| `"sh"` | `--mount` of `docker-run.sh` |
+| `"devcontainer"` | `workspaceMount` and `workspaceFolder` of `devcontainer.json` |
+
+Without it, an editor that opens a dev container binds the folder at `/workspaces/<folder>` by itself, and the container still starts in the home.
+
 ## DOCKER COMPOSE
 
 For the sample, on a host named `myhost`, a build writes this `compose.yml`. Its header comments are left out here:

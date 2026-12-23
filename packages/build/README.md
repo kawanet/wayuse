@@ -56,6 +56,7 @@ Start from [the quickstart sample](samples/quickstart/wayuse.config.ts) or custo
 | Base image | `docker: {from: "debian:trixie"}` |
 | Environment variables | `docker: {env: {EDITOR: "vim"}}` |
 | Persistent home | `docker: {homeVolume: "myproject_home"}` |
+| Start in the project | `docker: {workspaceFolder: "/workspaces/myproject"}` |
 | Host files | `docker: {volumes: ["./downloads:/home/wayuse/Downloads"]}` |
 | Screens | `screen: {outputs: 2, width: 1920, height: 1080}` |
 | opencode | `apps: {opencode: {}}` |

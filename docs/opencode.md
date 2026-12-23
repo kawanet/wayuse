@@ -24,7 +24,7 @@ If the page says that opencode has not started or is not running, load it again 
 
 ## THE PROGRAM
 
-The container runs `opencode serve` in the home directory of its user.
+The container runs `opencode serve` in the home directory of its user, or in the [workspace folder](container.md#workspace-folder) when the configuration gives one.
 Its first start installs opencode with the official installer, as `~/.opencode/bin/opencode`. The [home volume](container.md#home-volume) keeps the program, the sessions and the settings.
 
 The `opencode` command in a terminal is the same program. Update it there, then restart the container.
