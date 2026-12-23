@@ -132,7 +132,7 @@ const runtimeOf = ({user}: Resolved): string => `
 EXPOSE ${PORT}
 USER ${user.name}
 WORKDIR ${homeOf(user)}
-ENV ${RUNTIME_ENV.join(" ")}
+${RUNTIME_ENV.map(line => `ENV ${line}`).join("\n")}
 ENV ${userPathOf(user)}
 ENTRYPOINT ${JSON.stringify(["/usr/bin/tini", "--"])}
 CMD ${JSON.stringify(["/opt/wayuse/bin/container-start.sh"])}

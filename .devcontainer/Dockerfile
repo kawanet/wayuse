@@ -65,7 +65,9 @@ RUN chmod 755 /opt/wayuse/bin/*.sh
 EXPOSE 9580
 USER wayuse
 WORKDIR /home/wayuse
-ENV XDG_RUNTIME_DIR=/run/wayuse/xdg WAYLAND_DISPLAY=wayland-1 SWAYSOCK=/run/wayuse/xdg/sway.sock
+ENV XDG_RUNTIME_DIR=/run/wayuse/xdg
+ENV WAYLAND_DISPLAY=wayland-1
+ENV SWAYSOCK=/run/wayuse/xdg/sway.sock
 ENV PATH=/home/wayuse/.local/bin:$PATH
 ENTRYPOINT ["/usr/bin/tini","--"]
 CMD ["/opt/wayuse/bin/container-start.sh"]
