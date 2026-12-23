@@ -17,6 +17,9 @@ export default defineConfig({
     },
     docker: {
         from: "node:26-trixie",
+        env: {
+            EDITOR: "vim",
+        },
         ports: [
             "0.0.0.0:9580:9580",
         ],

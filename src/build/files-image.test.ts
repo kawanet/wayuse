@@ -197,6 +197,20 @@ describe(TITLE, () => {
         assert.match(dockerfile, /^ENV PATH=\/home\/wayuse\/\.local\/bin:\$PATH$/m)
     })
 
+    it("has a UTF-8 locale unless the image it builds on has one", () => {
+        const dockerfile = generatedFilesOf(config)["Dockerfile"]!
+        assert.match(dockerfile, /^ARG LANG\nENV LANG=\$\{LANG:-C\.UTF-8\}$/m)
+    })
+
+    it("sets docker.env after the variables of its own, with every character as it is", () => {
+        assert.equal(generatedFilesOf(config, {docker: {ports: [], env: {}}})["Dockerfile"], generatedFilesOf(config)["Dockerfile"])
+        const docker = {ports: [], env: {EDITOR: "vim", LANG: "ja_JP.UTF-8", TEXT: "it's \"$(date)\" `id` \\"}}
+        const lines = generatedFilesOf(config, {docker})["Dockerfile"]!.split("\n")
+        const first = lines.indexOf(`ENV EDITOR="vim"`)
+        assert.ok(first > lines.indexOf("ENV LANG=${LANG:-C.UTF-8}"))
+        assert.deepEqual(lines.slice(first, first + 3), [`ENV EDITOR="vim"`, `ENV LANG="ja_JP.UTF-8"`, `ENV TEXT="it's \\"\\$(date)\\" \`id\` \\\\"`])
+    })
+
     it("names the user and its home after user.name, and leaves the directories of wayuse as they are", () => {
         const named = resolveConfig({user: {name: "alice", uid: 2000}, terminal: {sudo: true}}, "wayuse.config.ts")
         const files = generatedFilesOf(named)
@@ -209,7 +223,7 @@ describe(TITLE, () => {
         assert.ok(dockerfile.includes(`\n\n${steps.join("\n")}\n\n`))
         assert.match(dockerfile, /^ {4}usermod -aG wayusers alice && \\$/m)
         assert.match(dockerfile, /^RUN echo "alice ALL=\(ALL\) NOPASSWD:ALL" > \/etc\/sudoers\.d\/wayuse && \\$/m)
-        assert.match(dockerfile, /^USER alice\nWORKDIR \/home\/alice\nENV XDG_RUNTIME_DIR=\/run\/wayuse\/xdg /m)
+        assert.match(dockerfile, /^USER alice\nWORKDIR \/home\/alice\nENV XDG_RUNTIME_DIR=\/run\/wayuse\/xdg$/m)
         assert.match(dockerfile, /^ENV PATH=\/home\/alice\/\.local\/bin:\$PATH$/m)
         assert.match(files["compose.yml"]!, /^ {6}- "home_alice:\/home\/alice"$/m)
         assert.match(generatedFilesOf(named, {runner: "sh"})["docker-run.sh"]!, /^ {4}-v wayuse_home_alice:\/home\/alice \\$/m)

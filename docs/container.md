@@ -119,6 +119,35 @@ tini is PID 1 in the image, so `--init` is not needed.
 | 4096 | [opencode](opencode.md), on 127.0.0.1 inside the container |
 | 5900 + n | wayvnc for `HEADLESS-n`, on 127.0.0.1 inside the container |
 
+## ENVIRONMENT VARIABLES
+
+`docker.env` of the configuration sets variables for the whole container: the server, the terminal and the applications.
+
+```ts
+const editor = "vim"
+
+export default defineConfig({
+    docker: {
+        env: {EDITOR: editor},
+    },
+    packages: [editor],
+})
+```
+
+The configuration is TypeScript, so a value can come from the environment of the build, such as `process.env.EDITOR ?? "vim"`.
+
+A build writes them to the `Dockerfile` as `ENV`, each value as it is. A `$` in a value is not expanded.
+The image keeps the values. Give a secret to the container when it starts instead.
+
+A variable takes the first value it has in this order:
+
+1. `docker run -e`, `environment` of Docker Compose or `containerEnv` of `devcontainer.json`
+2. `docker.env`
+3. The base image of `docker.from`
+
+`LANG` is `C.UTF-8` when none of them sets it. Any other locale must be in the image, for example from `packages: ["locales-all"]`.
+A build refuses the variables that the container sets itself, such as `PATH` and `HOME`.
+
 ## HOME VOLUME
 
 The user's home `/home/<user>` is stored in `<project>_home_<user>` by default.
