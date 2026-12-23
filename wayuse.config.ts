@@ -41,6 +41,7 @@ export default defineConfig({
                 BrowserAddPersonEnabled: false,
             },
         },
+        opencode: {},
     },
     timezone: "Asia/Tokyo",
     screen: {
