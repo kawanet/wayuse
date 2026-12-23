@@ -134,6 +134,8 @@ USER ${user.name}
 WORKDIR ${homeOf(user)}
 ${RUNTIME_ENV.map(line => `ENV ${line}`).join("\n")}
 ENV ${userPathOf(user)}
+# Text is UTF-8, unless the base image says otherwise.
+ENV LANG=\${LANG:-C.UTF-8}
 ENTRYPOINT ${JSON.stringify(["/usr/bin/tini", "--"])}
 CMD ${JSON.stringify(["/opt/wayuse/bin/container-start.sh"])}
 `.trim()

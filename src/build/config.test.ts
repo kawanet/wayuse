@@ -160,6 +160,7 @@ describe(TITLE, () => {
         ["a terminal in an image that checks no token", {auth: false, terminal: {}}],
         ["a Chrome variable that the container sets itself", {apps: {chrome: {env: {PATH: "/usr/bin"}}}}],
         ["a Chrome variable of the image's sway", {apps: {chrome: {env: {WAYLAND_DISPLAY: "wayland-0"}}}}],
+        ["a Chrome variable that the image always has", {apps: {chrome: {env: {LANG: "ja_JP.UTF-8"}}}}],
         ["a Chrome variable that its start script sets", {apps: {chrome: {env: {DBUS_SESSION_BUS_ADDRESS: "unix:path=/tmp/bus"}}}}],
         ["a screen too large", {screen: {height: 100000}}],
         ["no screen", {screen: {outputs: 0}}],

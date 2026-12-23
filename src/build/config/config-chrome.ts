@@ -15,7 +15,7 @@ export const DEFAULT_POLICIES: Record<string, unknown> = {BrowserGuestModeEnable
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
 
 // Chrome has these before its start script sets apps.chrome.env. A value given for one would be ignored. Docker and bash set the last six.
-const TAKEN_ENV = [...RUNTIME_ENV.map(line => line.split("=")[0]), ...Object.keys(CHROME_START_ENV), "PATH", "HOME", "HOSTNAME", "PWD", "SHLVL", "_"]
+const TAKEN_ENV = [...RUNTIME_ENV.map(line => line.split("=")[0]), ...Object.keys(CHROME_START_ENV), "LANG", "PATH", "HOME", "HOSTNAME", "PWD", "SHLVL", "_"]
 
 export const chromeOf = (value: unknown): WayuseClient.ChromeConfig => {
     const chrome = recordOf<WayuseBuild.ChromeConfig>(value, "config.apps.chrome", ["channel", "env", "policies", "userAgent"])

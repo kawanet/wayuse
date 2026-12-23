@@ -197,6 +197,11 @@ describe(TITLE, () => {
         assert.match(dockerfile, /^ENV PATH=\/home\/wayuse\/\.local\/bin:\$PATH$/m)
     })
 
+    it("has a UTF-8 locale unless the image it builds on has one", () => {
+        const dockerfile = generatedFilesOf(config)["Dockerfile"]!
+        assert.match(dockerfile, /^ENV LANG=\$\{LANG:-C\.UTF-8\}$/m)
+    })
+
     it("names the user and its home after user.name, and leaves the directories of wayuse as they are", () => {
         const named = resolveConfig({user: {name: "alice", uid: 2000}, terminal: {sudo: true}}, "wayuse.config.ts")
         const files = generatedFilesOf(named)
