@@ -259,6 +259,13 @@ export declare namespace WayuseClient {
         videoGeometry?: string
     }
 
+    /** A code that signs one browser in to opencode, once: "/x/opencode/#pair=<code>". */
+    interface OpencodePair {
+        code: string
+        /** Seconds until an unused code expires. */
+        expires_in: number
+    }
+
     /** The claims @wayuse/server reads. Any other claim passes through to GET /auth/me. */
     interface JwtClaims {
         /** Must equal auth.audience of the image's configuration. */
@@ -334,6 +341,8 @@ export declare namespace WayuseClient {
         clickChromeTab(id: string, request: ChromeClickRequest): Promise<ChromeTab>
         /** Rejects with an ApiError of status 400 when the expression throws. With options.wait it resolves after the page the expression leads to. */
         evaluateChromeTab(id: string, expression: string, options?: ChromeWaitOptions): Promise<ChromeEvaluateResult>
+
+        pairOpencode(): Promise<OpencodePair>
     }
 
     interface CLIOptions {

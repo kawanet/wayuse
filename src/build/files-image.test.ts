@@ -4,7 +4,7 @@ import {mkdtemp, readFile, readdir, rm, stat} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {describe, it} from "node:test"
-import {DEFAULT_CONFIG} from "../server/defaults.ts"
+import {DEFAULT_CONFIG, DEFAULT_OPENCODE_ORIGIN, OPENCODE_PASSWORD_FILE} from "../server/defaults.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
 import {resolveConfig} from "./config.ts"
 import {generatedFilesOf, writeBuildDir} from "./files.ts"
@@ -134,6 +134,9 @@ describe(TITLE, () => {
         const files = generatedFilesOf(resolveConfig({apps: {opencode: {}}}, "wayuse.config.ts"))
         assert.match(files[name]!, /^\[ -x "\$opencode" \] \|\| curl /m)
         assert.match(files[name]!, /^exec "\$opencode" serve --hostname 127\.0\.0\.1 /m)
+        // Where the server looks for both.
+        assert.ok(files[name]!.endsWith(` --port ${new URL(DEFAULT_OPENCODE_ORIGIN).port}\n`))
+        assert.ok(files[name]!.includes(`\npassword=$XDG_RUNTIME_DIR/${OPENCODE_PASSWORD_FILE}\n`))
         // The home is a volume, which would hide what the image has there.
         assert.doesNotMatch(files["Dockerfile"]!, /opencode/)
         assert.equal(generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))[name], undefined)
