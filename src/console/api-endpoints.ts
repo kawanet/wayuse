@@ -21,7 +21,7 @@ export interface Endpoint {
     /** The field the command reads on its STDIN, and takes as no argument. */
     stdin?: Field
     /** Offered only by an image that has this application. */
-    app?: "chrome"
+    app?: "chrome" | "opencode"
     note: string
 }
 
@@ -35,6 +35,7 @@ export const ENDPOINTS: Endpoint[] = [
     {method: "POST", path: "slot/:slot/click", body: ["x", "y", "button"], cli: ["slot", "click", ":x", ":y", "--slot", ":slot", "--button", ":button"], note: "Clicks a pixel of the screen's capture, whatever is there. The button is in the notation of sway's bindsym."},
     {method: "POST", path: "slot/:slot/key", body: ["keys"], cli: ["slot", "key", ":keys", "--slot", ":slot"], note: "Sends keys to the screen, in the notation of sway's bindsym separated by spaces. Two dots pause for 200ms."},
     ...CHROME_ENDPOINTS,
+    {method: "POST", path: "app/opencode/pair", app: "opencode", note: "Issues a code that signs one browser in to opencode, at x/opencode/#pair=<code>."},
     {method: "GET", path: "clipboard", cli: ["clipboard", "get"], note: "The text on the clipboard, which all screens share."},
     {method: "PUT", path: "clipboard", body: ["text"], cli: ["clipboard", "set"], stdin: "text", note: "Puts the text on the clipboard. Pasting it is a key press: ctrl+v."},
     {method: "GET", path: "wayuse/status", cli: ["status"], note: "The load and the memory of the host."},

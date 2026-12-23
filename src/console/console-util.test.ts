@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {ApiError} from "../api/api-client.ts"
-import {basePathOf, buttonOf, failureOf, hashParams, imagePixelOf, isFromOrigin, isRefusal, loadLineOf, loginUrlOf, signInUrlOf, titleOf, tokenOfHash} from "./console-util.ts"
+import {basePathOf, buttonOf, failureOf, hashParams, imagePixelOf, isFromOrigin, isRefusal, loadLineOf, loginUrlOf, opencodeUrlOf, signInUrlOf, titleOf, tokenOfHash} from "./console-util.ts"
 
 const TITLE = "console/console-util.test.ts"
 
@@ -26,6 +26,11 @@ describe(TITLE, () => {
         const url = signInUrlOf("/sign-in/?next=", "/some/prefix/console/")
         assert.equal(url, "/sign-in/?next=%2Fsome%2Fprefix%2Fconsole%2F%23!%3Fjwt%3D")
         assert.equal(new URL(url, "https://wayuse.test/").searchParams.get("next") + "JWT", "/some/prefix/console/#!?jwt=JWT")
+    })
+
+    it("leads to opencode with the code, under a reverse proxy's prefix too, and keeps the query", () => {
+        assert.equal(opencodeUrlOf("/", "", "a-b_c"), "/x/opencode/#pair=a-b_c")
+        assert.equal(opencodeUrlOf("/some/prefix/", "?session=1", "a-b_c"), "/some/prefix/x/opencode/?session=1#pair=a-b_c")
     })
 
     // A token is shared by every server under one origin, and one that is down must not take it away.

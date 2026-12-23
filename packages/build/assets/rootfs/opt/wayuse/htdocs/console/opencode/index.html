@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} opencode</title>
+  <link rel="stylesheet" href="../css/console.css">
+  <link rel="stylesheet" href="../../custom/styles.css">
+  <script type="module" src="../js/opencode.js"></script>
+  <script type="module" src="../../custom/script.js"></script>
+</head>
+<body id="wayuse-opencode">
+<header class="header">
+  <div class="header-brand">
+    <span class="header-icon">{{icon}}</span>
+    <span class="header-title">{{title}}</span>
+  </div>
+</header>
+
+<main class="dialog-main">
+  <!-- Hidden unless something is wrong: otherwise the page goes on to opencode by itself. -->
+  <p class="card dialog-card dialog-message is-error" id="message" hidden></p>
+</main>
+</body>
+</html>
