@@ -4,7 +4,7 @@ import pkg from "./package.json" with {type: "json"}
 /**
  * @example
  * cd ~/kawanet-bot/wayuse
- * SKIP_CLEAN=YES npm i && npx wayuse build && node --env-file ~/.config/wayuse/server.env /home/u-suke/.n/bin/npx @devcontainers/cli up --remove-existing-container
+ * SKIP_CLEAN=YES npm i && npx wayuse build && node --env-file ~/.config/wayuse/server.env ~/.n/bin/npx @devcontainers/cli up --remove-existing-container
  */
 
 export default defineConfig({
