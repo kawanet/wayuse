@@ -3,7 +3,7 @@
 import type {WayuseClient} from "wayuse"
 import {MAX_OUTPUTS} from "../screen/outputs.ts"
 import {composeMountOf} from "./compose-mount.ts"
-import {rebaseFrom} from "./docker-binds.ts"
+import {rebaseFrom, runMountsOf} from "./docker-binds.ts"
 import {homeOf} from "./dockerfile-user.ts"
 import {type BuildOptions, PORT} from "./dockerfile.ts"
 import {generatedBy} from "./generated.ts"
@@ -87,9 +87,9 @@ const hostLineOf = (options: BuildOptions): string => {
 
 const bindLinesOf = (options: BuildOptions): string => {
     const rebase = rebaseFrom(options.projectDir ?? "")
-    const {volumes = [], mounts = []} = options.docker ?? {}
+    const {volumes = []} = options.docker ?? {}
     const lines = volumes.map(volume => `      - ${JSON.stringify(rebase(volume))}`)
-    for (const mount of mounts.map(mount => composeMountOf(mount, rebase))) {
+    for (const mount of runMountsOf(options).map(mount => composeMountOf(mount, rebase))) {
         lines.push(`      - type: ${mount.type}`, `        source: ${JSON.stringify(mount.source)}`, `        target: ${JSON.stringify(mount.target)}`)
         if (mount.read_only) lines.push("        read_only: true")
         lines.push("        bind:", `          create_host_path: ${mount.bind.create_host_path}`)

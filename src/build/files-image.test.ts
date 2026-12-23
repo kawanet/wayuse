@@ -197,6 +197,12 @@ describe(TITLE, () => {
         assert.match(dockerfile, /^ENV PATH=\/home\/wayuse\/\.local\/bin:\$PATH$/m)
     })
 
+    it("starts in docker.workspaceFolder, or else in the home", () => {
+        assert.match(generatedFilesOf(config)["Dockerfile"]!, /^USER wayuse\nWORKDIR \/home\/wayuse$/m)
+        const docker = {ports: [], workspaceFolder: "/workspaces/myproject"}
+        assert.match(generatedFilesOf(config, {docker})["Dockerfile"]!, /^USER wayuse\nWORKDIR \/workspaces\/myproject$/m)
+    })
+
     it("has a UTF-8 locale unless the image it builds on has one", () => {
         const dockerfile = generatedFilesOf(config)["Dockerfile"]!
         assert.match(dockerfile, /^ARG LANG\nENV LANG=\$\{LANG:-C\.UTF-8\}$/m)

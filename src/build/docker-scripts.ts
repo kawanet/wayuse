@@ -2,7 +2,7 @@
 
 import type {WayuseClient} from "wayuse"
 import {HOST_GATEWAY, SERVICE, homeVolumeOf, passedOf, portsOf, projectOf, shmSizeOf} from "./compose.ts"
-import {rebaseOnto, rebasedMountOf, shellDirOf} from "./docker-binds.ts"
+import {rebaseOnto, rebasedMountOf, runMountsOf, shellDirOf} from "./docker-binds.ts"
 import {homeOf} from "./dockerfile-user.ts"
 import type {BuildOptions} from "./dockerfile.ts"
 import {generatedBy} from "./generated.ts"
@@ -29,15 +29,15 @@ ${shellDefaultsOf({WAYUSE_IMAGE: imageOf(options)})}
 exec docker build -t "$WAYUSE_IMAGE" "$@" "$(dirname "$0")"
 `.trimStart()
 
-// The directory of the configuration, where a path of docker.volumes and docker.mounts that starts with ./ or ../ begins.
+// The directory of the configuration, where a path of the binds that starts with ./ or ../ begins.
 const PROJECT_DIR = "$PROJECT_DIR"
 
 const bindArgsOf = (options: BuildOptions): string => {
     const rebase = rebaseOnto(PROJECT_DIR)
-    const {volumes = [], mounts = []} = options.docker ?? {}
+    const {volumes = []} = options.docker ?? {}
     const lines = [
         ...volumes.map(volume => `    -v "${rebase(escapeInQuotes(volume))}" \\`),
-        ...mounts.map(mount => `    --mount "${rebasedMountOf(escapeInQuotes(mount), rebase)}" \\`),
+        ...runMountsOf(options).map(mount => `    --mount "${rebasedMountOf(escapeInQuotes(mount), rebase)}" \\`),
     ]
     return lines.map(line => `${line}\n`).join("")
 }
