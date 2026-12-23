@@ -19,11 +19,14 @@ const SIZE = /^[1-9]\d*[kmg]$/
 // Docker itself checks the length alone.
 const HOSTNAME = /^(?=.{1,64}$)[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?(?:\.[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?)*$/
 
+// The generated files say the path as it is, so it has none of what Docker, the shell or a Dockerfile would read.
+const FOLDER = /^\/[^\x00-\x20\x7f"'$`\\,:]+$/
+
 /**
  * How Docker builds the image and runs it. The resolved configuration does not have it.
  */
 export const dockerOf = (input: WayuseBuild.Config): DockerOptions => {
-    const docker = recordOf<WayuseBuild.DockerConfig>(isRecord(input) ? input.docker : undefined, "config.docker", ["from", "env", "ports", "hostname", "uts", "shmSize", "homeVolume", "volumes", "mounts"])
+    const docker = recordOf<WayuseBuild.DockerConfig>(isRecord(input) ? input.docker : undefined, "config.docker", ["from", "env", "ports", "hostname", "uts", "shmSize", "homeVolume", "workspaceFolder", "volumes", "mounts"])
     // Docker refuses the two together.
     if (docker.hostname != null && docker.uts != null) throw new ConfigError("config.docker.hostname and config.docker.uts do not go together")
     return {
@@ -34,6 +37,7 @@ export const dockerOf = (input: WayuseBuild.Config): DockerOptions => {
         ...(docker.uts != null && {uts: utsOf(docker.uts)}),
         ...(docker.shmSize != null && {shmSize: shmSizeOf(docker.shmSize)}),
         ...(docker.homeVolume != null && {homeVolume: homeVolumeOf(docker.homeVolume)}),
+        ...(docker.workspaceFolder != null && {workspaceFolder: workspaceFolderOf(docker.workspaceFolder)}),
         ...(docker.volumes != null && {volumes: volumesOf(docker.volumes)}),
         ...(docker.mounts != null && {mounts: mountsOf(docker.mounts)}),
     }
@@ -77,4 +81,9 @@ const shmSizeOf = (input: unknown): string => {
 const homeVolumeOf = (input: unknown): string => {
     if (typeof input === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/.test(input)) return input
     throw new ConfigError(`config.docker.homeVolume takes a Docker volume name, such as "shared_home": ${JSON.stringify(input)}`)
+}
+
+const workspaceFolderOf = (input: unknown): string => {
+    if (typeof input === "string" && FOLDER.test(input)) return input
+    throw new ConfigError(`config.docker.workspaceFolder takes an absolute path in the container, such as "/workspaces/myproject": ${JSON.stringify(input)}`)
 }

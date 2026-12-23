@@ -21,6 +21,15 @@ describe(TITLE, () => {
         assert.match(compose, /^ {6}- type: bind\n {8}source: "\.\.\/\.\.\/\.\.\/shared"\n {8}target: "\/shared"\n {8}bind:\n {10}create_host_path: false\n$/m)
     })
 
+    it("binds the directory of the configuration at docker.workspaceFolder, ahead of docker.mounts", () => {
+        const docker = {ports: [], workspaceFolder: "/workspaces/myproject", mounts: ["type=bind,source=/srv/more,target=/more"]}
+        const compose = generatedFilesOf(config, {docker, projectDir: "../.."})["compose.yml"]!
+        assert.match(compose, /^ {6}- type: bind\n {8}source: "\.\.\/\.\.\/"\n {8}target: "\/workspaces\/myproject"\n {8}bind:\n {10}create_host_path: false\n {6}- type: bind\n {8}source: "\/srv\/more"\n/m)
+        const run = generatedFilesOf(config, {runner: "sh", docker, projectDir: "../.."})["docker-run.sh"]!
+        assert.match(run, /^PROJECT_DIR=\$\(cd "\$\(dirname "\$0"\)\/\.\.\/\.\." && pwd\)$/m)
+        assert.match(run, /^ {4}--mount "type=bind,source=\$PROJECT_DIR,target=\/workspaces\/myproject" \\\n {4}--mount "type=bind,source=\/srv\/more,target=\/more" \\$/m)
+    })
+
     it("keeps ./ in compose.yml where it is in the directory of the configuration", () => {
         const compose = generatedFilesOf(config, {docker})["compose.yml"]!
         assert.match(compose, /^ {6}- "\.\/packages\/server:\/opt\/server:ro"$/m)

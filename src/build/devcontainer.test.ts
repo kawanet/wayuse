@@ -56,6 +56,15 @@ describe(TITLE, () => {
         ])
     })
 
+    it("binds the directory of the configuration at docker.workspaceFolder, in place of the default of the editor", () => {
+        const docker = {ports: [], workspaceFolder: "/workspaces/myproject"}
+        const json = parse(devcontainerOf(config, {docker}))
+        assert.equal(json.workspaceMount, "type=bind,source=${localWorkspaceFolder},target=/workspaces/myproject")
+        assert.equal(json.workspaceFolder, "/workspaces/myproject")
+        assert.deepEqual(json.mounts, ["source=wayuse_home_wayuse,target=/home/wayuse,type=volume"])
+        assert.equal(parse(devcontainerOf(config, {docker, workspaceDir: "config"})).workspaceMount, "type=bind,source=${localWorkspaceFolder}/config,target=/workspaces/myproject")
+    })
+
     it("starts a path from ./ at the directory of the configuration below the folder that the editor opens", () => {
         const docker = {ports: [], volumes: ["./data:/opt/vol:ro"], mounts: ["type=bind,source=../shared,target=/opt/mnt"]}
         const json = parse(devcontainerOf(config, {docker, workspaceDir: "config"}))

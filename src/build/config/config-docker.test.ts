@@ -15,6 +15,16 @@ describe(TITLE, () => {
         }
     })
 
+    it("takes an absolute path of the container for docker.workspaceFolder", () => {
+        assert.equal(dockerOf({}).workspaceFolder, undefined)
+        for (const workspaceFolder of ["/workspaces/myproject", "/workspaces/.my_project.1", "/srv", "/workspaces/日本語"]) {
+            assert.equal(dockerOf({docker: {workspaceFolder}}).workspaceFolder, workspaceFolder)
+        }
+        for (const workspaceFolder of ["", "/", "myproject", "./myproject", "~/myproject", "/my project", "/a\nRUN id", "/a,readonly", "/a:ro", "/$HOME", "/a\"", "/a'", "/a`id`", "/a\\", true]) {
+            assert.throws(() => dockerOf({docker: {workspaceFolder}} as WayuseBuild.Config), /config\.docker\.workspaceFolder/, String(workspaceFolder))
+        }
+    })
+
     it("publishes the server on this host alone unless docker.ports says otherwise", () => {
         assert.deepEqual(dockerOf({}).ports, ["127.0.0.1:9580:9580"])
         assert.deepEqual(dockerOf({docker: {}}).ports, ["127.0.0.1:9580:9580"])

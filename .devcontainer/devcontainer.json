@@ -15,12 +15,13 @@
   "appPort": [
     "0.0.0.0:9580:9580"
   ],
+  "workspaceMount": "type=bind,source=${localWorkspaceFolder},target=/workspaces/wayuse",
+  "workspaceFolder": "/workspaces/wayuse",
   "mounts": [
     "source=wayuse_home_wayuse,target=/home/wayuse,type=volume"
   ],
   "initializeCommand": "docker run --rm --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"${localWorkspaceFolder}:/w\" -w /w node:26-trixie sh -c 'SKIP_CLEAN=YES npm install && npx wayuse build'",
   "containerEnv": {
-    "PROJECT_ROOT": "${containerWorkspaceFolder}",
     "WAYUSE_JWT_PUBLIC_KEY": "${localEnv:WAYUSE_JWT_PUBLIC_KEY}"
   }
 }

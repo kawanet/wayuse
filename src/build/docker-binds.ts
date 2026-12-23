@@ -1,7 +1,8 @@
-// The paths of docker.volumes and docker.mounts, which a file of the build directory says from where it is.
+// The paths of docker.workspaceFolder, docker.volumes and docker.mounts, which a file of the build directory says from where it is.
 
 import {relative, sep} from "node:path"
 import {ConfigError} from "./config/config-check.ts"
+import type {BuildOptions} from "./dockerfile.ts"
 
 /** Turns a path of the configuration into the one the file says. A path from the root stays as it is. */
 export type Rebase = (source: string) => string
@@ -30,7 +31,7 @@ export const workspacePathOf = (outdir: string, root: string): string => {
 }
 
 const checkedDir = (dir: string): string => {
-    if (dir !== "" && !DIR.test(dir)) throw new ConfigError(`config.docker.volumes and config.docker.mounts take no path from ./ or ../, as the path to the directory of the configuration has a character that they refuse: ${JSON.stringify(dir)}`)
+    if (dir !== "" && !DIR.test(dir)) throw new ConfigError(`config.docker.workspaceFolder and the paths from ./ or ../ of config.docker.volumes and config.docker.mounts cannot be used, as the path to the directory of the configuration has a character that they refuse: ${JSON.stringify(dir)}`)
     return dir
 }
 
@@ -41,6 +42,7 @@ export const rebaseOnto = (base: string, dir = ""): Rebase => source => {
     if (!RELATIVE.test(source)) return source
     const checked = checkedDir(dir)
     const start = checked === "" ? base : `${base}/${checked}`
+    if (source === "./") return start
     if (source.startsWith("./")) return `${start}/${source.slice(2)}`
     return `${start}/${source}`
 }
@@ -63,6 +65,15 @@ export const rebaseFrom = (dir: string): Rebase => source => {
 export const shellDirOf = (dir: string): string => {
     const checked = checkedDir(dir)
     return checked === "" ? "" : `/${checked}`
+}
+
+/** The bind of docker.workspaceFolder, in the form of docker.mounts. */
+export const workspaceMountOf = (folder: string): string => `type=bind,source=./,target=${folder}`
+
+/** The binds of docker run --mount, for compose.yml and docker-run.sh alike. */
+export const runMountsOf = ({docker}: BuildOptions): string[] => {
+    const {workspaceFolder, mounts = []} = docker ?? {}
+    return workspaceFolder == null ? mounts : [workspaceMountOf(workspaceFolder), ...mounts]
 }
 
 /**

@@ -49,7 +49,7 @@ When its output closes first, as in `| head -1`, it exits with `141` and hangs u
 ## THE COMMAND
 
 Commands inherit the server's environment and run as `user.name` (default `wayuse`).
-They start in `/home/<user>` unless `exec -w` specifies another directory.
+They start in `/home/<user>`, or in the [workspace folder](container.md#workspace-folder) when the configuration gives one. `exec -w` specifies another directory.
 Install tools in `~/.local/bin` to keep them on `PATH` in the [home volume](container.md#home-volume).
 
 With `terminal.sudo: true`, commands can use passwordless sudo.

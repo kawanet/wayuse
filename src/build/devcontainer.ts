@@ -2,7 +2,7 @@
 
 import type {WayuseClient} from "wayuse"
 import {HOST_GATEWAY, homeVolumeOf, portsOf, shmSizeOf} from "./compose.ts"
-import {type Rebase, rebaseOnto, rebasedMountOf} from "./docker-binds.ts"
+import {type Rebase, rebaseOnto, rebasedMountOf, workspaceMountOf} from "./docker-binds.ts"
 import {homeOf} from "./dockerfile-user.ts"
 import type {BuildOptions} from "./dockerfile.ts"
 import {generatedBy} from "./generated.ts"
@@ -29,6 +29,13 @@ const mountsOf = (config: Resolved, options: BuildOptions): string[] => {
     return [`source=${homeVolumeOf(config, options)},target=${homeOf(config.user)},type=volume`, ...mounts.map(mount => rebasedMountOf(mount, rebaseOf(options)))]
 }
 
+// Without the two, an editor binds the folder under the name it has on the host.
+const workspaceOf = (options: BuildOptions): {workspaceMount?: string, workspaceFolder?: string} => {
+    const {workspaceFolder} = options.docker ?? {}
+    if (workspaceFolder == null) return {}
+    return {workspaceMount: rebasedMountOf(workspaceMountOf(workspaceFolder), rebaseOf(options)), workspaceFolder}
+}
+
 /**
  * devcontainer.json
  */
@@ -42,6 +49,7 @@ export const devcontainerOf = (config: Resolved, options: BuildOptions = {}): st
         remoteUser: config.user.name,
         runArgs: runArgsOf(config, options),
         ...(ports.length > 0 && {appPort: ports}),
+        ...workspaceOf(options),
         mounts: mountsOf(config, options),
         ...options.devcontainer,
     }

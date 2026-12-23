@@ -42,6 +42,8 @@ export interface DockerOptions {
     shmSize?: string
     /** The name of the home volume to share across projects. */
     homeVolume?: string
+    /** Where the container has the directory of the configuration, and starts. Default: not there, and it starts in the home. */
+    workspaceFolder?: string
     /** Binds of the host, each as `docker run -v` takes it. */
     volumes?: string[]
     /** Binds of the host, each as `docker run --mount` takes it. */
@@ -130,10 +132,10 @@ export const RUNTIME_ENV = [
 ]
 
 // Docker warns of LANG without the ARG. A default there would win over the base image.
-const runtimeOf = ({user}: Resolved): string => `
+const runtimeOf = ({user}: Resolved, {docker}: BuildOptions): string => `
 EXPOSE ${PORT}
 USER ${user.name}
-WORKDIR ${homeOf(user)}
+WORKDIR ${docker?.workspaceFolder ?? homeOf(user)}
 ${RUNTIME_ENV.map(line => `ENV ${line}`).join("\n")}
 ENV ${userPathOf(user)}
 # Text is UTF-8, unless the base image says otherwise.
@@ -184,7 +186,7 @@ export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): stri
         NPM_INSTALL,
         CLI_LINK,
         ROOTFS_COPY,
-        runtimeOf(config),
+        runtimeOf(config, options),
         // After the variables of every image, so that one given here wins.
         Object.keys(env).length > 0 && envSetup(env),
         START,
