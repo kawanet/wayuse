@@ -70,6 +70,7 @@ ENV WAYLAND_DISPLAY=wayland-1
 ENV SWAYSOCK=/run/wayuse/xdg/sway.sock
 ENV PATH=/home/wayuse/.local/bin:$PATH
 # Text is UTF-8, unless the base image says otherwise.
+ARG LANG
 ENV LANG=${LANG:-C.UTF-8}
 
 # From docker.env of the configuration.

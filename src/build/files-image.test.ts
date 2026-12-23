@@ -199,7 +199,7 @@ describe(TITLE, () => {
 
     it("has a UTF-8 locale unless the image it builds on has one", () => {
         const dockerfile = generatedFilesOf(config)["Dockerfile"]!
-        assert.match(dockerfile, /^ENV LANG=\$\{LANG:-C\.UTF-8\}$/m)
+        assert.match(dockerfile, /^ARG LANG\nENV LANG=\$\{LANG:-C\.UTF-8\}$/m)
     })
 
     it("sets docker.env after the variables of its own, with every character as it is", () => {

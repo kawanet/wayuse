@@ -129,6 +129,7 @@ export const RUNTIME_ENV = [
     "SWAYSOCK=/run/wayuse/xdg/sway.sock",
 ]
 
+// Docker warns of LANG without the ARG. A default there would win over the base image.
 const runtimeOf = ({user}: Resolved): string => `
 EXPOSE ${PORT}
 USER ${user.name}
@@ -136,6 +137,7 @@ WORKDIR ${homeOf(user)}
 ${RUNTIME_ENV.map(line => `ENV ${line}`).join("\n")}
 ENV ${userPathOf(user)}
 # Text is UTF-8, unless the base image says otherwise.
+ARG LANG
 ENV LANG=\${LANG:-C.UTF-8}
 `.trim()
 
