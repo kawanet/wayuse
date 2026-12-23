@@ -57,6 +57,7 @@ Start from [the quickstart sample](samples/quickstart/wayuse.config.ts) or custo
 | Persistent home | `docker: {homeVolume: "myproject_home"}` |
 | Host files | `docker: {volumes: ["./downloads:/home/wayuse/Downloads"]}` |
 | Screens | `screen: {outputs: 2, width: 1920, height: 1080}` |
+| opencode | `apps: {opencode: {}}` |
 | Terminal | `terminal: {run: {bash: {command: "/usr/bin/bash"}}}` |
 
 See the [configuration reference](https://github.com/kawanet/wayuse/blob/main/docs/configuration.md#the-items) for all options and defaults.

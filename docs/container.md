@@ -109,13 +109,14 @@ The default UID is the host user’s UID, with a minimum of 1000. A matching use
 On Linux, matching UIDs preserve file ownership on writable bind mounts.
 
 The image includes `/usr/local/bin/wayuse`. It connects to the local server by default and reads `WAYUSE_JWT`.
-The supervisor restarts D-Bus, sway, the server and any configured Chrome process. Each screen’s wayvnc process restarts independently.
+The supervisor restarts D-Bus, sway, the server and any configured application. Each screen’s wayvnc process restarts independently.
 tini is PID 1 in the image, so `--init` is not needed.
 
 | Port | Listener |
 |---|---|
 | 9580 | @wayuse/server. Publish it with `-p` to reach the container from outside |
 | 9222 | Chrome DevTools Protocol, on 127.0.0.1 inside the container |
+| 4096 | [opencode](opencode.md), on 127.0.0.1 inside the container |
 | 5900 + n | wayvnc for `HEADLESS-n`, on 127.0.0.1 inside the container |
 
 ## HOME VOLUME
@@ -390,7 +391,7 @@ npx wayuse chrome open http://127.0.0.1:8787/
 redir looks the name up when it starts. Without `--add-host`, it ends at once and the supervisor keeps starting it again. The redirs of the other ports stay.
 
 `docker run --network host` is another way: the container then shares the host's network, `127.0.0.1` included.
-Its own ports are then the host's as well: 9580, on every address of the host, and 9222 and 5900 + n.
+Its [own ports](#docker-run) are then the host's as well: 9580 on every address of the host, and the others on 127.0.0.1.
 
 ```sh
 docker run --rm --shm-size 400m --network host -e WAYUSE_JWT_PUBLIC_KEY my-wayuse

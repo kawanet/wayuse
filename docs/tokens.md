@@ -45,7 +45,7 @@ The server is not asked for it. Set `WAYUSE_URL` to where the browser reaches th
 ## THE SERVER
 
 Send `Authorization: Bearer <JWT>` with HTTP requests. A missing or invalid token returns 401.
-`/ok` and static files are public.
+`/ok` and static files are public. `/x/opencode/` takes [the token of opencode](opencode.md#the-sign-in) instead.
 
 For VNC, terminal and Chrome DevTools WebSockets, send the Bearer token or request a one-time ticket with `POST /auth/ticket`.
 Browsers pass the returned `protocols` to the WebSocket constructor. The ticket expires after 30 seconds or one use.
@@ -71,4 +71,4 @@ WebSocket upgrades and `POST /auth/ticket` return 404.
 
 ## OUT OF SERVICE
 
-The server returns `503` even for `/ok` and the console if authentication is enabled without a public key, or if `auth: false` is combined with a key or a terminal.
+The server returns `503` even for `/ok` and the console if authentication is enabled without a public key, or if `auth: false` is combined with a key, a terminal or opencode.
