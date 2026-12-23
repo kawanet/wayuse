@@ -202,6 +202,15 @@ describe(TITLE, () => {
         assert.match(dockerfile, /^ENV LANG=\$\{LANG:-C\.UTF-8\}$/m)
     })
 
+    it("sets docker.env after the variables of its own, with every character as it is", () => {
+        assert.equal(generatedFilesOf(config, {docker: {ports: [], env: {}}})["Dockerfile"], generatedFilesOf(config)["Dockerfile"])
+        const docker = {ports: [], env: {EDITOR: "vim", LANG: "ja_JP.UTF-8", TEXT: "it's \"$(date)\" `id` \\"}}
+        const lines = generatedFilesOf(config, {docker})["Dockerfile"]!.split("\n")
+        const first = lines.indexOf(`ENV EDITOR="vim"`)
+        assert.ok(first > lines.indexOf("ENV LANG=${LANG:-C.UTF-8}"))
+        assert.deepEqual(lines.slice(first, first + 3), [`ENV EDITOR="vim"`, `ENV LANG="ja_JP.UTF-8"`, `ENV TEXT="it's \\"\\$(date)\\" \`id\` \\\\"`])
+    })
+
     it("names the user and its home after user.name, and leaves the directories of wayuse as they are", () => {
         const named = resolveConfig({user: {name: "alice", uid: 2000}, terminal: {sudo: true}}, "wayuse.config.ts")
         const files = generatedFilesOf(named)

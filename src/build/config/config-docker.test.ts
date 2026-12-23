@@ -35,6 +35,29 @@ describe(TITLE, () => {
         }
     })
 
+    it("takes any text on one line as a value of docker.env", () => {
+        const env = {EDITOR: "vim", EMPTY: "", _TEXT: "it's \"$(date)\" `id` \\", LANG: "ja_JP.UTF-8"}
+        assert.equal(dockerOf({}).env, undefined)
+        assert.deepEqual(dockerOf({docker: {env}}).env, env)
+    })
+
+    it("refuses docker.env that would break the Dockerfile or the container", () => {
+        const refused: [string, unknown][] = [
+            ["a name with a space", {"A B": "1"}],
+            ["a name that starts with a digit", {"1A": "1"}],
+            ["a value that is not a string", {A: 1}],
+            ["a value that is not given", {A: undefined}],
+            ["a value on two lines", {A: "1\nRUN id"}],
+            ["a list", ["A=1"]],
+            ["the PATH", {PATH: "/usr/bin"}],
+            ["the home of the user", {HOME: "/root"}],
+            ["a variable of the image's sway", {XDG_RUNTIME_DIR: "/tmp"}],
+        ]
+        for (const [name, env] of refused) {
+            assert.throws(() => dockerOf({docker: {env}} as WayuseBuild.Config), ConfigError, name)
+        }
+    })
+
     it("leaves the syntax of a port to Docker", () => {
         const ports = ["9580", "9580:9580", "[::1]:9580:9580", "127.0.0.1:9000-9010:9000-9010", "127.0.0.1:5353:5353/udp", "999.999.999.999:0:65536"]
         assert.deepEqual(dockerOf({docker: {ports}}).ports, ports)

@@ -71,5 +71,6 @@ ENV SWAYSOCK=/run/wayuse/xdg/sway.sock
 ENV PATH=/home/wayuse/.local/bin:$PATH
 # Text is UTF-8, unless the base image says otherwise.
 ENV LANG=${LANG:-C.UTF-8}
+
 ENTRYPOINT ["/usr/bin/tini","--"]
 CMD ["/opt/wayuse/bin/container-start.sh"]

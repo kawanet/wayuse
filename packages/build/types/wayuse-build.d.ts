@@ -42,6 +42,8 @@ export declare namespace WayuseBuild {
     interface DockerConfig {
         /** The image to build on, as FROM of a Dockerfile takes it, such as "debian:trixie". Default: "ubuntu:26.04". */
         from?: string
+        /** Environment variables of the container, such as {EDITOR: "vim"}. `docker run -e` of the same name wins. They are baked into the image, so no secrets. Default: none. */
+        env?: Record<string, string>
         /** The ports the host publishes, each as `docker run -p` takes it, such as "0.0.0.0:9580:9580". Default: ["127.0.0.1:9580:9580"], the server for this host alone. */
         ports?: string[]
         /** The host name in the container, such as "myhost-wayuse". Default: the id of the container. Not with uts. */
@@ -72,7 +74,7 @@ export declare namespace WayuseBuild {
     interface ChromeConfig {
         /** Default: "stable". */
         channel?: "stable" | "beta" | "unstable"
-        /** Environment variables for the Chrome process alone. `docker run -e` of the same name wins. They are baked into the image, so no secrets. */
+        /** Environment variables for the Chrome process alone. One of the same name in docker.env or `docker run -e` wins. They are baked into the image, so no secrets. */
         env?: Record<string, string>
         /** Chrome's managed policies, under Chrome's own names. Given, they replace the defaults, which keep Chrome to one profile. */
         policies?: Record<string, unknown>

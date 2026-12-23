@@ -4,6 +4,7 @@ import type {WayuseBuild} from "@wayuse/build"
 import {DEFAULT_PORTS} from "../compose.ts"
 import {DEFAULT_FROM, type DockerOptions} from "../dockerfile.ts"
 import {ConfigError, isRecord, recordOf} from "./config-check.ts"
+import {CONTAINER_ENV, envOf} from "./config-env.ts"
 import {mountsOf, volumesOf} from "./config-mounts.ts"
 
 // A reference to an image is one word of a Dockerfile. Docker checks the rest of its syntax itself.
@@ -22,11 +23,12 @@ const HOSTNAME = /^(?=.{1,64}$)[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?(?:\.[
  * How Docker builds the image and runs it. The resolved configuration does not have it.
  */
 export const dockerOf = (input: WayuseBuild.Config): DockerOptions => {
-    const docker = recordOf<WayuseBuild.DockerConfig>(isRecord(input) ? input.docker : undefined, "config.docker", ["from", "ports", "hostname", "uts", "shmSize", "homeVolume", "volumes", "mounts"])
+    const docker = recordOf<WayuseBuild.DockerConfig>(isRecord(input) ? input.docker : undefined, "config.docker", ["from", "env", "ports", "hostname", "uts", "shmSize", "homeVolume", "volumes", "mounts"])
     // Docker refuses the two together.
     if (docker.hostname != null && docker.uts != null) throw new ConfigError("config.docker.hostname and config.docker.uts do not go together")
     return {
         ...(docker.from != null && {from: fromOf(docker.from)}),
+        ...(docker.env != null && {env: dockerEnvOf(docker.env)}),
         ports: portsOf(docker.ports),
         ...(docker.hostname != null && {hostname: hostnameOf(docker.hostname)}),
         ...(docker.uts != null && {uts: utsOf(docker.uts)}),
@@ -40,6 +42,15 @@ export const dockerOf = (input: WayuseBuild.Config): DockerOptions => {
 const fromOf = (input: unknown): string => {
     if (typeof input === "string" && FROM.test(input)) return input
     throw new ConfigError(`config.docker.from takes an image as FROM of a Dockerfile takes it, such as ${JSON.stringify(DEFAULT_FROM)}: ${JSON.stringify(input)}`)
+}
+
+const dockerEnvOf = (input: unknown): Record<string, string> => {
+    const env = envOf(input, "config.docker.env", CONTAINER_ENV)
+    for (const [name, value] of Object.entries(env)) {
+        // An instruction of a Dockerfile ends with its line.
+        if (/[\0\r\n]/.test(value)) throw new ConfigError(`config.docker.env.${name} must be on one line`)
+    }
+    return env
 }
 
 const portsOf = (input: unknown): string[] => {

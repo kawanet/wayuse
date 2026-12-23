@@ -30,6 +30,8 @@ export interface BuildOptions {
 export interface DockerOptions {
     /** The image to build on in place of the default. */
     from?: string
+    /** The variables of the container, beside those that every image has. */
+    env?: Record<string, string>
     /** The ports the host publishes, each as `docker run -p` takes it. */
     ports: string[]
     /** The host name in the container. */
@@ -127,7 +129,6 @@ export const RUNTIME_ENV = [
     "SWAYSOCK=/run/wayuse/xdg/sway.sock",
 ]
 
-// container-start.sh reads the directories of the image for what to run, so no setting reaches the command.
 const runtimeOf = ({user}: Resolved): string => `
 EXPOSE ${PORT}
 USER ${user.name}
@@ -136,6 +137,18 @@ ${RUNTIME_ENV.map(line => `ENV ${line}`).join("\n")}
 ENV ${userPathOf(user)}
 # Text is UTF-8, unless the base image says otherwise.
 ENV LANG=\${LANG:-C.UTF-8}
+`.trim()
+
+// Unlike in a shell, a backslash ahead of a backquote stays in the value.
+const quoteEnv = (value: string): string => `"${value.replace(/[\\$"]/g, "\\$&")}"`
+
+const envSetup = (env: Record<string, string>): string => {
+    const lines = Object.entries(env).map(([name, value]) => `ENV ${name}=${quoteEnv(value)}`)
+    return ["# From docker.env of the configuration.", ...lines].join("\n")
+}
+
+// container-start.sh reads the directories of the image for what to run, so no setting reaches the command.
+const START = `
 ENTRYPOINT ${JSON.stringify(["/usr/bin/tini", "--"])}
 CMD ${JSON.stringify(["/opt/wayuse/bin/container-start.sh"])}
 `.trim()
@@ -146,6 +159,7 @@ CMD ${JSON.stringify(["/opt/wayuse/bin/container-start.sh"])}
 export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): string => {
     const {chrome, redir} = config.apps
     const sudo = config.terminal?.sudo
+    const env = options.docker?.env ?? {}
 
     const steps = [
         headerOf(config, options),
@@ -169,6 +183,9 @@ export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): stri
         CLI_LINK,
         ROOTFS_COPY,
         runtimeOf(config),
+        // After the variables of every image, so that one given here wins.
+        Object.keys(env).length > 0 && envSetup(env),
+        START,
     ]
 
     return steps.filter(step => step).join("\n\n") + "\n"
