@@ -30,15 +30,21 @@ export interface UpgradeOptions {
  */
 export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpOrigin = DEFAULT_CDP_ORIGIN, opencodeOrigin = DEFAULT_OPENCODE_ORIGIN, log, keepAliveMsec}: UpgradeOptions) => {
     const ssh = config.terminal?.ssh && createSshHandler(config.user.name, log, keepAliveMsec)
-    const jwt = config.auth !== false
+    // SSH checks its own keys. Every other WebSocket needs a token.
+    if (config.auth === false) {
+        return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
+            if (ssh && req.url === "/ssh") return ssh(req, socket, head)
+            refuse(socket, "404 Not Found")
+        }
+    }
 
-    const vnc = jwt && createWayvncProxy({auth, tickets, vncPort, log, keepAliveMsec})
+    const vnc = createWayvncProxy({auth, tickets, vncPort, log, keepAliveMsec})
     const options = {auth, tickets, log, keepAliveMsec}
-    const exec = jwt && config.terminal?.exec && await createExecHandler(options)
-    const run = jwt && config.terminal?.run && await createExecHandler({...options, run: config.terminal.run})
+    const exec = config.terminal?.exec && await createExecHandler(options)
+    const run = config.terminal?.run && await createExecHandler({...options, run: config.terminal.run})
     // Imported only in an image with Chrome, as apps-api.ts does for /app/chrome/.
-    const devtools = jwt && config.apps.chrome && (await import("./chrome/devtools-proxy.ts")).createDevtoolsProxy({auth, tickets, cdpOrigin, log})
-    const opencode = jwt && config.apps.opencode && (await import("./opencode/opencode-upgrade.ts")).createOpencodeUpgrade({opencodeOrigin, log})
+    const devtools = config.apps.chrome && (await import("./chrome/devtools-proxy.ts")).createDevtoolsProxy({auth, tickets, cdpOrigin, log})
+    const opencode = config.apps.opencode && (await import("./opencode/opencode-upgrade.ts")).createOpencodeUpgrade({opencodeOrigin, log})
 
     return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
         if (ssh && req.url === "/ssh") return ssh(req, socket, head)
@@ -47,7 +53,7 @@ export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpO
         if (devtools && req.url === "/app/chrome/devtools/browser") return devtools(req, socket, head)
         if (opencode && req.url?.startsWith("/x/opencode/")) return opencode(req, socket, head)
         // The relay reads the screen from the rest of the path, and answers 404 for one there is not.
-        if (vnc && req.url?.startsWith("/wayvnc/")) return vnc(req, socket, head)
+        if (req.url?.startsWith("/wayvnc/")) return vnc(req, socket, head)
         refuse(socket, "404 Not Found")
     }
 }
