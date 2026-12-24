@@ -13,6 +13,7 @@ export default defineConfig({
         chrome: {},
     },
     terminal: {
+        exec: {},
         run: {
             bash: {command: "/usr/bin/bash", description: "Open a Bash shell"},
         },
@@ -93,7 +94,7 @@ The table shows the defaults before applying the sample configuration.
 | `console.vars` | `icon` and `title` | What the [console](console.md#icon-and-title)'s pages show as their icon and title. |
 | `console.terser` | `true` | Makes the console's scripts small with terser. |
 | `console.signIn` | none | Where the [console](console.md#sign-in)'s entry sends a visitor without a token. |
-| `terminal` | none | `{}` enables `wayuse exec`. Requires authentication and lets any token holder run arbitrary commands. |
-| `terminal.run` | none | [Named commands](terminal.md#wayuse-run) for the console and `wayuse run`. Each value is an object. |
+| `terminal.exec` | off | `{}` lets token holders run arbitrary commands with `wayuse exec`. |
+| `terminal.run` | none | Token holders can start these [named commands](terminal.md#wayuse-run) from the console or `wayuse run`. |
 | `terminal.run.<name>.command` | required | An executable path or a shell command line in the container. |
 | `terminal.run.<name>.description` | none | One line shown beside the name. |

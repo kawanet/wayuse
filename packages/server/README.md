@@ -100,7 +100,7 @@ The server serves static files from `--htdocs`, which defaults to `/opt/wayuse/h
 
 ## WEBSOCKET AUTHENTICATION
 
-VNC, exec and Chrome DevTools accept either `Authorization: Bearer <JWT>` or a one-time ticket.
+VNC, exec, run and Chrome DevTools accept either `Authorization: Bearer <JWT>` or a one-time ticket.
 
 ## VNC
 
@@ -113,12 +113,14 @@ new WebSocket("ws://<host>/wayvnc/HEADLESS-1", ["v1.wayuse", "ticket.<UUID>"])
 The server selects `v1.wayuse`. Tickets expire after one use or 30 seconds.
 The server relays the WebSocket to the wayvnc of the screen, which listens inside the container alone.
 
-## EXEC
+## EXEC AND RUN
 
-Set `terminal: {}` to enable `ws://<host>/exec`.
-The command runs as the server's user, in the server's environment.
-It runs in the server's directory, unless the client names another.
-Direct commands run with pipes or a TTY. A name from `terminal.run` always requires a TTY.
+| WebSocket | Enabled by | Command |
+|---|---|---|
+| `/exec` | `terminal.exec` | Client-supplied arguments, with pipes or a TTY |
+| `/run` | `terminal.run` | A configured name, always with a TTY |
+
+Both run as the server's user in its environment and working directory. Only `/exec` accepts a different directory.
 [docs/terminal.md](https://github.com/kawanet/wayuse/blob/main/docs/terminal.md#protocol) shows the messages on the WebSocket.
 
 ## CHROME DEVTOOLS

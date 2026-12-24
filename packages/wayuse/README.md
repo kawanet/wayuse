@@ -28,7 +28,7 @@ npx wayuse run                              # list the named commands in the ima
 npx wayuse run bash                         # open Bash in the sample image
 ```
 
-`exec` and `run` require an image built with [`terminal`](https://github.com/kawanet/wayuse/blob/main/docs/configuration.md#the-items).
+Enable `terminal.exec` and `terminal.run` independently in [the image configuration](https://github.com/kawanet/wayuse/blob/main/docs/configuration.md#the-items).
 [The terminal](https://github.com/kawanet/wayuse/blob/main/docs/terminal.md) shows how to name commands and pass input.
 
 A server on the host, such as `wrangler dev`, is opened as `http://host.docker.internal:<port>/`.
