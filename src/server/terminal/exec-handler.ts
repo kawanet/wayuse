@@ -21,14 +21,19 @@ export interface ExecHandlerOptions extends ExecRunOptions {
 }
 
 // A NUL would make spawn() throw, and an empty name names no file. A size no terminal can have is refused as well.
-const requestOf = (text: string): ExecRequest | WayuseClient.RunRequest | undefined => {
+const requestOf = (text: string, commands: ExecHandlerOptions["run"]): ExecRequest | "Unknown command name" | undefined => {
     try {
         const {command, cwd, tty, run} = JSON.parse(text) as Partial<ExecRequest & WayuseClient.RunRequest>
-        if (run !== undefined) {
+        if (commands) {
             const size = sizeOf(tty)
             if (!size || command !== undefined || cwd !== undefined || typeof run !== "string") return
-            return {run, tty: size}
+            if (!Object.hasOwn(commands, run)) return "Unknown command name"
+            const line = commands[run]!.command
+            // A simple absolute path needs no interpreter waiting for it to exit.
+            const argv = /^\/[a-zA-Z0-9_./+-]+$/.test(line) ? [line] : ["/bin/sh", "-c", line]
+            return {command: argv, tty: size}
         }
+        if (run !== undefined) return
         if (!Array.isArray(command) || !command[0] || !command.every(arg => typeof arg === "string" && !arg.includes("\0"))) return
         // As docker exec takes its --workdir, the directory is an absolute path.
         if (cwd != null && (typeof cwd !== "string" || !cwd.startsWith("/") || cwd.includes("\0"))) return
@@ -42,7 +47,7 @@ const requestOf = (text: string): ExecRequest | WayuseClient.RunRequest | undefi
 }
 
 /**
- * The handler of the HTTP server's "upgrade" at /exec: runs the command the first message names, and sends its output.
+ * The handler of the HTTP server's "upgrade" at /exec or /run. Only /exec accepts a command from the client.
  */
 export const createExecHandler = async ({auth, tickets, keepAliveMsec, run, ...options}: ExecHandlerOptions) => {
     const wss = createWss()
@@ -63,15 +68,9 @@ export const createExecHandler = async ({auth, tickets, keepAliveMsec, run, ...o
             keepAlive(ws, keepAliveMsec)
 
             ws.once("message", (data, isBinary) => {
-                let request = isBinary ? undefined : requestOf(String(data))
+                const request = isBinary ? undefined : requestOf(String(data), run)
                 if (!request) return ws.close(1008, "Invalid request")
-                if ("run" in request) {
-                    if (!run || !Object.hasOwn(run, request.run)) return ws.close(1008, "Unknown command name")
-                    const line = run[request.run]!.command
-                    // A simple absolute path needs no interpreter waiting for it to exit.
-                    const command = /^\/[a-zA-Z0-9_./+-]+$/.test(line) ? [line] : ["/bin/sh", "-c", line]
-                    request = {command, tty: request.tty}
-                }
+                if (typeof request === "string") return ws.close(1008, request)
                 const {command, tty} = request
                 if (!tty) return runWithPipes(ws, request, options)
                 if (!(pty instanceof Error)) return pty.runWithPty(ws, request, tty, options)

@@ -24,10 +24,10 @@ describe(TITLE, () => {
 
     it("publishes names and descriptions without exposing or changing the command lines", async () => {
         const run = {bash: {command: "/bin/bash"}, session: {command: "tmux attach || tmux", description: "Resume"}}
-        const config = resolveConfig({terminal: {run}}, "wayuse.config.ts")
+        const config = resolveConfig({terminal: {exec: {}, run}}, "wayuse.config.ts")
         const {jwt, fetch} = createFakeServer({config})
         const published = await createClient({url: "http://wayuse.test/", token: jwt, fetch}).getConfig()
-        assert.deepEqual(published.terminal, {run: {bash: {}, session: {description: "Resume"}}})
+        assert.deepEqual(published.terminal, {exec: {}, run: {bash: {}, session: {description: "Resume"}}})
         assert.deepEqual(config.terminal?.run, run)
     })
 

@@ -140,6 +140,8 @@ export declare namespace WayuseBuild {
     }
 
     interface TerminalConfig {
+        /** Set to {} to allow arbitrary commands through /exec. */
+        exec?: Record<string, never>
         /** Named commands for the console and wayuse run. */
         run?: Record<string, RunConfig>
     }

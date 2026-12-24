@@ -17,7 +17,7 @@ describe(TITLE, () => {
     const auth = {publicKey: parsePublicKey(pair.publicKey), audience: "custom"}
     const bearer = `Bearer ${signJwt({aud: auth.audience, sub: "alice"}, pair.privateKey)}`
     const tickets = createAuthTickets()
-    const config = resolveConfig({apps: {chrome: {}}, auth: {audience: auth.audience}, terminal: {}}, "wayuse.config.ts")
+    const config = resolveConfig({apps: {chrome: {}}, auth: {audience: auth.audience}, terminal: {exec: {}, run: {check: {command: "true"}}}}, "wayuse.config.ts")
     const lines: string[] = []
     // A wayvnc that never speaks, so nothing but the pings reaches the WebSocket.
     const wayvnc = net.createServer()
@@ -56,7 +56,7 @@ describe(TITLE, () => {
         await new Promise(resolve => wayvnc.close(resolve))
     })
 
-    for (const path of ["/exec", "/wayvnc/HEADLESS-1", "/app/chrome/devtools/browser"]) {
+    for (const path of ["/exec", "/run", "/wayvnc/HEADLESS-1", "/app/chrome/devtools/browser"]) {
         it(`accepts a Bearer token or a ticket at ${path}, never both`, async () => {
             const url = `http://${origin}${path}`
             const protocols = `v1.wayuse, ticket.${tickets.issue()}`
@@ -76,6 +76,23 @@ describe(TITLE, () => {
         })
     }
 
+    for (const exec of [false, true]) for (const run of [false, true]) {
+        it(`routes terminal requests independently (exec=${exec}, run=${run})`, async () => {
+            const terminal = {...(exec && {exec: {}}), ...(run && {run: {check: {command: "true"}}})}
+            const config = resolveConfig({terminal}, "wayuse.config.ts")
+            const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, log: () => 0})
+            const other = http.createServer().on("upgrade", handler)
+            await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
+            try {
+                const url = `http://127.0.0.1:${(other.address() as net.AddressInfo).port}`
+                assert.equal(await statusOf(`${url}/exec`, undefined, bearer), exec ? 101 : 404)
+                assert.equal(await statusOf(`${url}/run`, undefined, bearer), run ? 101 : 404)
+            } finally {
+                other.close()
+            }
+        })
+    }
+
     it("exposes no WebSockets when auth is false", async () => {
         const config = resolveConfig({apps: {chrome: {}}, auth: false}, "wayuse.config.ts")
         const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, log: () => 0})
@@ -83,7 +100,7 @@ describe(TITLE, () => {
         await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
         try {
             const {port} = other.address() as net.AddressInfo
-            for (const path of ["/exec", "/wayvnc/HEADLESS-1", "/app/chrome/devtools/browser"]) {
+            for (const path of ["/exec", "/run", "/wayvnc/HEADLESS-1", "/app/chrome/devtools/browser"]) {
                 const url = `http://127.0.0.1:${port}${path}`
                 assert.equal(await statusOf(url), 404)
                 assert.equal(await statusOf(url, undefined, bearer), 404)
@@ -111,7 +128,7 @@ describe(TITLE, () => {
 
     it("answers 404 for unknown paths and leaves the ticket unused", async () => {
         const ticket = tickets.issue()
-        for (const path of ["/", "/nosuch", "/exec/", "/wayvnc", "/app/chrome/devtools/browser/", "/app/chrome/devtools/page/1"]) {
+        for (const path of ["/", "/nosuch", "/exec/", "/run/", "/wayvnc", "/app/chrome/devtools/browser/", "/app/chrome/devtools/page/1"]) {
             assert.equal(await statusOf(`http://${origin}${path}`, `v1.wayuse, ticket.${ticket}`), 404, path)
         }
         const socket = await socketOf(`http://${origin}/exec`, `v1.wayuse, ticket.${ticket}`)

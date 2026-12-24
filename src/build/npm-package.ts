@@ -21,7 +21,7 @@ export const npmPackageOf = (config: WayuseClient.Config): string => {
     const dependencies: Record<string, string> = {"@wayuse/server": rangeOf(VERSION)}
 
     for (const app of Object.keys(config.apps) as (keyof typeof APP_PACKAGES)[]) Object.assign(dependencies, APP_PACKAGES[app])
-    if (config.terminal) Object.assign(dependencies, TERMINAL_PACKAGES)
+    if (config.terminal?.exec || config.terminal?.run) Object.assign(dependencies, TERMINAL_PACKAGES)
     dependencies["wayuse"] = rangeOf(VERSION)
 
     return JSON.stringify({name: "wayuse-image", private: true, dependencies}, null, 2) + "\n"

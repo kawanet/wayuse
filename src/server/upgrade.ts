@@ -31,14 +31,16 @@ export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpO
     if (config.auth === false) return (_req: IncomingMessage, socket: Duplex) => refuse(socket, "404 Not Found")
 
     const vnc = createWayvncProxy({auth, tickets, vncPort, log, keepAliveMsec})
-    // An image that has no terminal has no /exec, and answers 404 there as for any other path.
-    const exec = config.terminal && await createExecHandler({run: config.terminal.run, auth, tickets, log, keepAliveMsec})
+    const options = {auth, tickets, log, keepAliveMsec}
+    const exec = config.terminal?.exec && await createExecHandler(options)
+    const run = config.terminal?.run && await createExecHandler({...options, run: config.terminal.run})
     // Imported only in an image with Chrome, as apps-api.ts does for /app/chrome/.
     const devtools = config.apps.chrome && (await import("./chrome/devtools-proxy.ts")).createDevtoolsProxy({auth, tickets, cdpOrigin, log})
     const opencode = config.apps.opencode && (await import("./opencode/opencode-upgrade.ts")).createOpencodeUpgrade({opencodeOrigin, log})
 
     return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
         if (exec && req.url === "/exec") return exec(req, socket, head)
+        if (run && req.url === "/run") return run(req, socket, head)
         if (devtools && req.url === "/app/chrome/devtools/browser") return devtools(req, socket, head)
         if (opencode && req.url?.startsWith("/x/opencode/")) return opencode(req, socket, head)
         // The relay reads the screen from the rest of the path, and answers 404 for one there is not.

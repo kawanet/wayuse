@@ -65,6 +65,7 @@ export default defineConfig({
         "vim",
     ],
     terminal: {
+        exec: {},
         run: {
             bash: {
                 command: "/usr/bin/bash",

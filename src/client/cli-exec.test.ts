@@ -65,15 +65,12 @@ describe(TITLE, () => {
         let server: Awaited<ReturnType<typeof listen>>
 
         before(async () => {
-            server = await listen(resolveConfig({terminal: {}}, "wayuse.config.ts"))
+            server = await listen(resolveConfig({terminal: {exec: {}}}, "wayuse.config.ts"))
         })
 
         after(() => server.close())
 
-        it("lists an empty menu without a TTY and requires one for a name", async () => {
-            const list = await server.run(["run"])
-            assert.equal(list.code, 0)
-            assert.equal(list.stdout, "")
+        it("requires a TTY and one name to start a named command", async () => {
             const named = await server.run(["run", "bash"])
             assert.equal(named.code, 95)
             assert.equal(named.stderr, "the input device is not a TTY\n")
@@ -224,13 +221,26 @@ describe(TITLE, () => {
         })
     })
 
+    it("reports the disabled command even when the other one is enabled", async () => {
+        const execOnly = await listen(resolveConfig({terminal: {exec: {}}}, "wayuse.config.ts"))
+        const runOnly = await listen(resolveConfig({terminal: {run: {test: {command: "true"}}}}, "wayuse.config.ts"))
+        try {
+            assert.match((await execOnly.run(["run"])).stderr, /terminal\.run is not enabled/)
+            assert.match((await runOnly.run(["exec", "hostname"])).stderr, /terminal\.exec is not enabled/)
+            assert.equal((await runOnly.run(["run"])).stdout, "test\n")
+        } finally {
+            await execOnly.close()
+            await runOnly.close()
+        }
+    })
+
     it("says so when the image runs no command", async () => {
         const server = await listen(resolveConfig({}, "wayuse.config.ts"))
         try {
             for (const args of [["exec", "hostname"], ["run"]]) {
                 const {code, stderr} = await server.run(args)
                 assert.equal(code, 95)
-                assert.equal(stderr, "the image runs no command: its configuration has no terminal\n")
+                assert.equal(stderr, `terminal.${args[0]} is not enabled in this image\n`)
             }
         } finally {
             await server.close()

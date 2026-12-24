@@ -56,6 +56,7 @@ export default defineConfig({
         "fonts-noto-core",
     ],
     terminal: {
+        exec: {},
         run: {
             bash: {
                 command: "/usr/bin/bash",

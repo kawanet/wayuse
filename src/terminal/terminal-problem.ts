@@ -9,6 +9,6 @@ type Given = Pick<WayuseClient.Config, "auth" | "terminal"> & Partial<Pick<Wayus
  */
 export const terminalProblemOf = ({auth, terminal, apps}: Given): string | undefined => {
     if (auth !== false) return
-    const item = terminal ? "config.terminal" : apps?.opencode && "config.apps.opencode"
-    if (item) return `config.auth is false, and ${item} is set. Anyone who reaches the port could run any command. Leave one of them out.`
+    const item = terminal?.exec ? "config.terminal.exec" : terminal?.run ? "config.terminal.run" : apps?.opencode && "config.apps.opencode"
+    if (item) return `config.auth is false, and ${item} is set. Anyone who reaches the port could run commands. Leave one of them out.`
 }

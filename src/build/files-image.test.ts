@@ -159,9 +159,12 @@ describe(TITLE, () => {
         assert.deepEqual(JSON.parse(files["rootfs/opt/wayuse/package.json"]!).dependencies, {"@wayuse/server": rangeOf(VERSION), "html-slim": "^0.5.0", "wayuse": rangeOf(VERSION)})
     })
 
-    it("installs what the server needs for a terminal beside the server, only in an image with terminal", () => {
+    it("installs node-pty for exec or named commands", () => {
         const dependenciesOf = (config: ImageConfig) => JSON.parse(generatedFilesOf(config)["rootfs/opt/wayuse/package.json"]!).dependencies
-        assert.deepEqual(dependenciesOf(resolveConfig({terminal: {}}, "wayuse.config.ts")), {"@wayuse/server": rangeOf(VERSION), "node-pty": "1.2.0-beta.19", "wayuse": rangeOf(VERSION)})
+        for (const terminal of [{exec: {}}, {run: {check: {command: "true"}}}]) {
+            assert.equal(dependenciesOf(resolveConfig({terminal}, "wayuse.config.ts"))["node-pty"], "1.2.0-beta.19")
+        }
+        assert.equal(dependenciesOf(resolveConfig({terminal: {}}, "wayuse.config.ts"))["node-pty"], undefined)
         assert.deepEqual(dependenciesOf(resolveConfig({}, "wayuse.config.ts")), {"@wayuse/server": rangeOf(VERSION), "wayuse": rangeOf(VERSION)})
     })
 

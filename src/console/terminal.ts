@@ -70,7 +70,7 @@ const start = async (run: string): Promise<void> => {
     setState("connecting")
     const {protocols} = await client.createAuthTicket()
     const exit = await runInTerminal({
-        url: client.wsUrlOf("exec"),
+        url: client.wsUrlOf("run"),
         protocols,
         request: {run},
         term,
