@@ -124,7 +124,6 @@ describe(TITLE, () => {
         assert.ok(args.includes("AllowUsers=node"))
         assert.ok(args.includes("AuthenticationMethods=publickey"))
         assert.ok(args.includes("AuthorizedKeysFile=.ssh/authorized_keys"))
-        assert.ok(args.some(arg => arg.startsWith("SetEnv=")))
         const bytes = Buffer.from([0, 1, 255, 13, 10])
         const message = once(ws, "message")
         ws.send(bytes)

@@ -6,7 +6,6 @@ import type {Duplex, Readable, Writable} from "node:stream"
 import {WebSocketServer} from "ws"
 import {refuse} from "../auth/auth-upgrade.ts"
 import {keepAlive} from "../utils/keep-alive.ts"
-import {sshSetEnvOf} from "./ssh-env.ts"
 
 // In inetd mode there is no listening sshd to enforce MaxStartups before authentication.
 const MAX_CONNECTIONS = 64
@@ -36,7 +35,6 @@ export const createSshHandler = ({user, sshd = imageSshd, log, keepAliveMsec}: S
         "-o", "AuthenticationMethods=publickey",
         "-o", "AuthorizedKeysFile=.ssh/authorized_keys",
         "-o", "Subsystem=sftp internal-sftp",
-        "-o", `SetEnv=${sshSetEnvOf(process.env)}`,
     ]
 
     return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
