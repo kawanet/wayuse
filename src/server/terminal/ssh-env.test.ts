@@ -12,8 +12,8 @@ describe(TITLE, () => {
         assert.equal(sshSetEnvOf({A: "back\\slash $HOME #x"}), 'A="back\\\\slash $HOME #x"')
     })
 
-    it("leaves out TERM, which the SSH client sets", () => {
-        assert.equal(sshSetEnvOf({TERM: "xterm", LANG: "C.UTF-8"}), 'LANG="C.UTF-8"')
+    it("leaves out TERM and the agent socket, which the SSH client sets", () => {
+        assert.equal(sshSetEnvOf({TERM: "xterm", SSH_AUTH_SOCK: "/tmp/agent.sock", LANG: "C.UTF-8"}), 'LANG="C.UTF-8"')
     })
 
     it("leaves out what a SetEnv option cannot carry", () => {
