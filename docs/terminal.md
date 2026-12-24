@@ -86,12 +86,14 @@ Use OpenSSH with the container's `user.name`. This example uses the host and por
 ssh -p 9580 -o 'ProxyCommand=env WAYUSE_URL=http://%h:%p/ npx wayuse ssh-proxy' wayuse@dev.example.com
 ```
 
-Or set up a host in `~/.ssh/config` with a [wayuse profile](profiles.md):
+Or add this host to `~/.ssh/config`. Replace `dev.example.com` with your server's hostname and set `Port` to its wayuse HTTP port.
 
 ```sshconfig
 Host wayuse-dev
+    HostName dev.example.com
+    Port 9580
     User wayuse
-    ProxyCommand npx wayuse --profile dev ssh-proxy
+    ProxyCommand env WAYUSE_URL=http://%h:%p/ npx wayuse ssh-proxy
 ```
 
 ```sh
