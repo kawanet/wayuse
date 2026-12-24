@@ -21,7 +21,7 @@ export declare namespace WayuseClient {
         /** The size a screen has until a client resizes it, and the bounds of a resize. */
         screen: {outputs: number, width: number, height: number, minWidth: number, minHeight: number, maxWidth: number, maxHeight: number}
         packages: string[]
-        /** `false` allows anonymous HTTP access and disables WebSockets. */
+        /** `false` allows anonymous HTTP access and disables JWT-protected WebSockets. */
         auth: AuthConfig | false
         /** Present only in an image that has the console. */
         console?: ConsoleConfig
@@ -58,6 +58,8 @@ export declare namespace WayuseClient {
     interface TerminalConfig {
         /** Set to {} to allow arbitrary commands through /exec. */
         exec?: Record<string, never>
+        /** Set to {} for SSH with public key authentication through /ssh. */
+        ssh?: Record<string, never>
         run?: Record<string, {description?: string}>
     }
 

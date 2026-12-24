@@ -12,7 +12,7 @@ const runOf = (name: string, value: unknown): WayuseBuild.RunConfig => {
 }
 
 export const terminalOf = (value: unknown): WayuseBuild.TerminalConfig | undefined => {
-    const {exec, run} = recordOf<WayuseBuild.TerminalConfig>(value, "config.terminal", ["exec", "run"])
+    const {exec, run, ssh} = recordOf<WayuseBuild.TerminalConfig>(value, "config.terminal", ["exec", "run", "ssh"])
     const terminal: WayuseBuild.TerminalConfig = {}
     if (exec != null) {
         recordOf(exec, "config.terminal.exec", [])
@@ -23,5 +23,9 @@ export const terminalOf = (value: unknown): WayuseBuild.TerminalConfig | undefin
         const entries = Object.entries(run)
         if (entries.length) terminal.run = Object.fromEntries(entries.map(([name, item]) => [name, runOf(name, item)]))
     }
-    return terminal.exec || terminal.run ? terminal : undefined
+    if (ssh != null) {
+        recordOf(ssh, "config.terminal.ssh", [])
+        terminal.ssh = {}
+    }
+    return terminal.exec || terminal.run || terminal.ssh ? terminal : undefined
 }

@@ -1,11 +1,11 @@
-// What runs commands in the container, and so may not be in an image without tokens. The build refuses it, and a server given it anyway is out of service.
+// Only features that rely on tokens must be disabled with auth: false. SSH authenticates its own users.
 
 import type {WayuseClient} from "wayuse"
 
 type Given = Pick<WayuseClient.Config, "auth" | "terminal"> & Partial<Pick<WayuseClient.Config, "apps">>
 
 /**
- * Why the configuration may not have its terminal or its opencode, or nothing where it may.
+ * Why the build and server must refuse this configuration, if anything.
  */
 export const terminalProblemOf = ({auth, terminal, apps}: Given): string | undefined => {
     if (auth !== false) return

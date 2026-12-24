@@ -10,7 +10,7 @@ import {devcontainerOf} from "./devcontainer.ts"
 import {dockerBuildOf, dockerRunOf} from "./docker-scripts.ts"
 import {type BuildOptions, dockerfileOf} from "./dockerfile.ts"
 import {npmPackageOf} from "./npm-package.ts"
-import {chromeStartOf, opencodeStartOf, redirStartOf, swayStartOf, wayvncStartOf} from "./start-scripts.ts"
+import {chromeStartOf, opencodeStartOf, redirStartOf, sshHostKeyOf, swayStartOf, wayvncStartOf} from "./start-scripts.ts"
 import {SWAY_CONFIG, swayConfigOf} from "./sway-config.ts"
 import {TERSER, bundleVendor} from "./vendor.ts"
 
@@ -62,6 +62,8 @@ export const generatedFilesOf = (config: Resolved, options: BuildOptions = {}): 
 
     // The entry reads it before it has a token, which the API would ask for.
     if (config.console) files[`${CONSOLE}/config.json`] = JSON.stringify(config.console, null, 2) + "\n"
+
+    if (config.terminal?.ssh) files[`${OWNED}/prestart.d/ssh-host-key.sh`] = sshHostKeyOf(config)
 
     const {chrome, opencode, redir} = config.apps
     if (chrome) files[`${SERVICE}/chrome-start.sh`] = chromeStartOf(config)

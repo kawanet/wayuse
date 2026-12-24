@@ -12,13 +12,13 @@ mkdir -p -m 700 "${XDG_RUNTIME_DIR:?}"
 rm -rf "${XDG_RUNTIME_DIR:?}"/*
 
 # The services wait for these, so each one runs to its end in turn.
-for file in /etc/wayuse/prestart.d/*.sh; do
+for file in /opt/wayuse/prestart.d/*.sh /etc/wayuse/prestart.d/*.sh; do
     echo "prestart: $file" >&2
     bash "$file"
 done
 
 # These run beside the services, each left to end on its own.
-for file in /etc/wayuse/poststart.d/*.sh; do
+for file in /opt/wayuse/poststart.d/*.sh /etc/wayuse/poststart.d/*.sh; do
     # set +e, so that one which fails is named with its status all the same.
     ( set +e; bash "$file"; echo "poststart: $file exited with $?" >&2 ) &
 done

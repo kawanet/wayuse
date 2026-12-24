@@ -14,8 +14,9 @@ describe(TITLE, () => {
         assert.equal(terminalProblemOf({auth: false}), undefined)
     })
 
-    it("refuses a terminal in an image that checks no token", () => {
+    it("refuses exec and run without tokens but allows SSH", () => {
         assert.equal(terminalProblemOf({auth: false, terminal: {}}), undefined)
+        assert.equal(terminalProblemOf({auth: false, terminal: {ssh: {}}}), undefined)
         assert.match(terminalProblemOf({auth: false, terminal: {exec: {}}})!, /config\.terminal\.exec is set/)
         assert.match(terminalProblemOf({auth: false, terminal: {run: {test: {}}}})!, /config\.terminal\.run is set/)
     })
