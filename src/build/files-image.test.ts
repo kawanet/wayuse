@@ -182,7 +182,7 @@ describe(TITLE, () => {
 
     // The default version of Node.js is the one of the host, which changes more often than the packages.
     it("installs Node.js after every apt layer", () => {
-        const dockerfile = generatedFilesOf(resolveConfig({apps: {redir: {ports: {9223: "127.0.0.1:9222"}}}, terminal: {sudo: true}}, "wayuse.config.ts"))["Dockerfile"]!
+        const dockerfile = generatedFilesOf(resolveConfig({apps: {redir: {ports: {9223: "127.0.0.1:9222"}}}, user: {sudo: true}}, "wayuse.config.ts"))["Dockerfile"]!
         assert.ok(dockerfile.lastIndexOf("apt-get install") < dockerfile.indexOf("nodejs.org"))
     })
 
@@ -218,7 +218,7 @@ describe(TITLE, () => {
     })
 
     it("names the user and its home after user.name, and leaves the directories of wayuse as they are", () => {
-        const named = resolveConfig({user: {name: "alice", uid: 2000}, terminal: {sudo: true}}, "wayuse.config.ts")
+        const named = resolveConfig({user: {name: "alice", uid: 2000, sudo: true}}, "wayuse.config.ts")
         const files = generatedFilesOf(named)
         const dockerfile = files["Dockerfile"]!
         const steps = [
@@ -236,11 +236,11 @@ describe(TITLE, () => {
         assert.equal(JSON.parse(files["rootfs/opt/wayuse/wayuse.config.json"]!).user.name, "alice")
     })
 
-    it("installs sudo and lets wayuse use it with no password, only in an image with terminal.sudo", () => {
+    it("installs sudo and lets wayuse use it with no password, only in an image with user.sudo", () => {
         const without = generatedFilesOf(resolveConfig({terminal: {}}, "wayuse.config.ts"))["Dockerfile"]!
         assert.doesNotMatch(without, /sudo/)
 
-        const dockerfile = generatedFilesOf(resolveConfig({terminal: {sudo: true}}, "wayuse.config.ts"))["Dockerfile"]!
+        const dockerfile = generatedFilesOf(resolveConfig({user: {sudo: true}}, "wayuse.config.ts"))["Dockerfile"]!
         assert.match(dockerfile, /^ {8}sudo$/m)
         assert.match(dockerfile, /^RUN echo "wayuse ALL=\(ALL\) NOPASSWD:ALL" > \/etc\/sudoers\.d\/wayuse && \\\n    chmod 440 \/etc\/sudoers\.d\/wayuse$/m)
         assert.match(dockerfile, /useradd[\s\S]*\/etc\/sudoers\.d\/wayuse/)

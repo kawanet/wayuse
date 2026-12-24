@@ -97,6 +97,8 @@ export declare namespace WayuseBuild {
         name?: string
         /** The uid of the user, to match the owner of a directory the host mounts. Default: the one of the user that builds, or 1000 for one below it. */
         uid?: number
+        /** Allow passwordless sudo for this user. Default: false. */
+        sudo?: boolean
     }
 
     interface ScreenConfig {
@@ -140,8 +142,6 @@ export declare namespace WayuseBuild {
     interface TerminalConfig {
         /** Named commands for the console and wayuse run. */
         run?: Record<string, RunConfig>
-        /** Whether a command may run as root with sudo, with no password. Default: false. */
-        sudo?: boolean
     }
 
     interface CLIOptions {

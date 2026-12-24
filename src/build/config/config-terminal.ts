@@ -12,11 +12,9 @@ const runOf = (name: string, value: unknown): WayuseBuild.RunConfig => {
 }
 
 export const terminalOf = (value: unknown): WayuseBuild.TerminalConfig => {
-    const terminal = recordOf<WayuseBuild.TerminalConfig>(value, "config.terminal", ["run", "sudo"])
-    const sudo = terminal.sudo ?? false
-    if (typeof sudo !== "boolean") throw new ConfigError("config.terminal.sudo must be true or false")
-    if (terminal.run == null) return {sudo}
+    const terminal = recordOf<WayuseBuild.TerminalConfig>(value, "config.terminal", ["run"])
+    if (terminal.run == null) return {}
     if (!isRecord(terminal.run)) throw new ConfigError("config.terminal.run must be an object")
     const run = Object.fromEntries(Object.entries(terminal.run).map(([name, item]) => [name, runOf(name, item)]))
-    return {run, sudo}
+    return {run}
 }

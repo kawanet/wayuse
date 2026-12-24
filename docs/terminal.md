@@ -52,7 +52,7 @@ Commands inherit the server's environment and run as `user.name` (default `wayus
 They start in `/home/<user>`, or in the [workspace folder](container.md#workspace-folder) when the configuration gives one. `exec -w` specifies another directory.
 Install tools in `~/.local/bin` to keep them on `PATH` in the [home volume](container.md#home-volume).
 
-With `terminal.sudo: true`, commands can use passwordless sudo.
+With `user.sudo: true`, commands can use passwordless sudo.
 
 ```sh
 npx wayuse exec sudo apt-get update

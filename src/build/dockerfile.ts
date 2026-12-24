@@ -162,7 +162,7 @@ CMD ${JSON.stringify(["/opt/wayuse/bin/container-start.sh"])}
  */
 export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): string => {
     const {chrome, redir} = config.apps
-    const sudo = config.terminal?.sudo
+    const sudo = config.user.sudo
     const env = options.docker?.env ?? {}
 
     const steps = [

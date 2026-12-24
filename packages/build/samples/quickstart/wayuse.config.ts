@@ -39,6 +39,7 @@ export default defineConfig({
     user: {
         name: "wayuse",
         uid: Math.max(process.getuid?.() ?? 0, 1000),
+        sudo: false,
     },
     screen: {
         outputs: 1,
@@ -61,6 +62,5 @@ export default defineConfig({
                 description: "Bash shell",
             },
         },
-        sudo: false,
     },
 })

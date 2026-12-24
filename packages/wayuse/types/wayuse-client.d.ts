@@ -17,7 +17,7 @@ export declare namespace WayuseClient {
         }
         timezone: string
         /** The user the container runs as. */
-        user: {name: string, uid: number}
+        user: {name: string, uid: number, sudo: boolean}
         /** The size a screen has until a client resizes it, and the bounds of a resize. */
         screen: {outputs: number, width: number, height: number, minWidth: number, minHeight: number, maxWidth: number, maxHeight: number}
         packages: string[]
@@ -57,7 +57,6 @@ export declare namespace WayuseClient {
 
     interface TerminalConfig {
         run?: Record<string, {description?: string}>
-        sudo?: boolean
     }
 
     /** A screen: one sway output, HEADLESS-1 and up. */

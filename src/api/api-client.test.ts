@@ -27,7 +27,7 @@ describe(TITLE, () => {
         const config = resolveConfig({terminal: {run}}, "wayuse.config.ts")
         const {jwt, fetch} = createFakeServer({config})
         const published = await createClient({url: "http://wayuse.test/", token: jwt, fetch}).getConfig()
-        assert.deepEqual(published.terminal, {run: {bash: {}, session: {description: "Resume"}}, sudo: false})
+        assert.deepEqual(published.terminal, {run: {bash: {}, session: {description: "Resume"}}})
         assert.deepEqual(config.terminal?.run, run)
     })
 
