@@ -154,10 +154,7 @@ ${headerOf(config)}
 set -eu
 umask 077
 
-case \${XDG_CONFIG_HOME:-} in
-    /*) dir="$XDG_CONFIG_HOME/wayuse/ssh" ;;
-    *)  dir="$HOME/.config/wayuse/ssh" ;;
-esac
+dir="$HOME/.config/wayuse/ssh"
 mkdir -p "$dir"
 key="$dir/ssh_host_ed25519_key"
 

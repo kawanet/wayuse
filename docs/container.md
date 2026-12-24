@@ -55,7 +55,7 @@ For each phase, the container runs scripts from `/opt/wayuse/` (image) then `/et
 | `poststart.d/` | In the background alongside the services. | The log names it. |
 | `service.d/` | Under the process supervisor. | It is started again. |
 
-With [SSH](terminal.md#ssh) enabled, `/opt/wayuse/prestart.d/ssh-host-key.sh` creates the host key once in `~/.config/wayuse/ssh/` (or `$XDG_CONFIG_HOME/wayuse/ssh/`). Containers sharing the home volume also share this identity.
+With [SSH](terminal.md#ssh) enabled, `/opt/wayuse/prestart.d/ssh-host-key.sh` creates the host key once in `~/.config/wayuse/ssh/`. Containers sharing the home volume also share this identity.
 
 Scripts run at every start as the configured user (`wayuse` by default) with the container environment.
 A file is run as `bash <file>`, so no mode of its own is needed, and a name that does not end in `.sh` is left alone.

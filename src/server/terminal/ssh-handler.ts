@@ -4,7 +4,6 @@ import {homedir} from "node:os"
 import {join} from "node:path"
 import type {Duplex} from "node:stream"
 import {WebSocketServer} from "ws"
-import {configHomeOf} from "../../utils/config-home.ts"
 import {refuse} from "../auth/auth-upgrade.ts"
 import {keepAlive} from "../utils/keep-alive.ts"
 
@@ -14,8 +13,7 @@ const MAX_CONNECTIONS = 64
 /** One SSH transport per WebSocket. Only sshd reads the SSH protocol and authenticates the user. */
 export const createSshHandler = (user: string, log: (message: string) => void, keepAliveMsec?: number) => {
     const wss = new WebSocketServer({noServer: true, maxPayload: 1024 * 1024})
-    const config = configHomeOf(process.env) ?? join(homedir(), ".config")
-    const key = join(config, "wayuse", "ssh", "ssh_host_ed25519_key")
+    const key = join(homedir(), ".config", "wayuse", "ssh", "ssh_host_ed25519_key")
     const args = [
         "-i", "-e", "-f", "/dev/null", "-h", key,
         "-o", `AllowUsers=${user}`,
