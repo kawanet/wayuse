@@ -159,6 +159,19 @@ describe(TITLE, () => {
         assert.deepEqual(JSON.parse(files["rootfs/opt/wayuse/package.json"]!).dependencies, {"@wayuse/server": rangeOf(VERSION), "html-slim": "^0.5.0", "wayuse": rangeOf(VERSION)})
     })
 
+    it("installs OpenSSH and prepares a persistent host key only for SSH", () => {
+        const script = "rootfs/opt/wayuse/prestart.d/ssh-host-key.sh"
+        const without = generatedFilesOf(config)
+        assert.equal(without[script], undefined)
+        assert.doesNotMatch(without["Dockerfile"]!, /openssh-server/)
+
+        const files = generatedFilesOf(resolveConfig({terminal: {ssh: {}}}, "wayuse.config.ts"))
+        assert.match(files["Dockerfile"]!, /openssh-server && \\\n    rm -f \/etc\/ssh\/ssh_host_\*_key\*/)
+        assert.doesNotMatch(files["rootfs/opt/wayuse/package.json"]!, /node-pty/)
+        assert.match(files[script]!, /ssh-keygen -q -t ed25519/)
+        assert.match(files[script]!, /if \[ ! -f "\$key" \]/)
+    })
+
     it("installs node-pty for exec or named commands", () => {
         const dependenciesOf = (config: ImageConfig) => JSON.parse(generatedFilesOf(config)["rootfs/opt/wayuse/package.json"]!).dependencies
         for (const terminal of [{exec: {}}, {run: {check: {command: "true"}}}]) {
@@ -286,7 +299,7 @@ describe(TITLE, () => {
         const start = readFileSync(new URL("../../packages/build/assets/rootfs/opt/wayuse/bin/container-start.sh", import.meta.url), "utf8")
         const made = generatedFilesOf(config)["Dockerfile"]!.match(/^RUN install -d (\/etc\/.+)$/m)![1]!.split(" ")
         assert.deepEqual(made, ["/etc/wayuse/prestart.d", "/etc/wayuse/poststart.d", "/etc/wayuse/service.d"])
-        for (const dir of [...made, "/opt/wayuse/service.d"]) assert.ok(start.includes(`${dir}/*.sh`), dir)
+        for (const dir of made) assert.ok(start.includes(`${dir.replace("/etc/", "/opt/")}/*.sh ${dir}/*.sh`), dir)
     })
 
     // A wayvnc that ends is started again alone, by a supervise.sh of its own.

@@ -24,11 +24,11 @@ export declare namespace WayuseBuild {
         screen?: ScreenConfig
         /** Additional apt packages, fonts among them. */
         packages?: string[]
-        /** `false` allows anonymous HTTP access and disables WebSockets. */
+        /** `false` allows anonymous HTTP access and disables JWT-protected WebSockets. */
         auth?: AuthConfig | false
         /** The console's pages. `false` leaves the console out of the image, which then has the API alone. */
         console?: ConsoleConfig | false
-        /** Lets the server run commands in the container, for whoever has a token. Default: it runs none. */
+        /** Enable direct commands, named commands or SSH independently. All are off by default. */
         terminal?: TerminalConfig
     }
 
@@ -142,6 +142,8 @@ export declare namespace WayuseBuild {
     interface TerminalConfig {
         /** Set to {} to allow arbitrary commands through /exec. */
         exec?: Record<string, never>
+        /** Set to {} for SSH with public key authentication through /ssh. */
+        ssh?: Record<string, never>
         /** Named commands for the console and wayuse run. */
         run?: Record<string, RunConfig>
     }

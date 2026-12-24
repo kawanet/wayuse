@@ -56,6 +56,7 @@ Terminal:
   -t, --tty                       allocate a terminal
   -w, --workdir <dir>             set the working directory (absolute container path)
   run [<name>]                    list named commands or start one in a terminal
+  ssh-proxy                       connect OpenSSH to the container as a ProxyCommand
 
 Tokens:
   jwt keygen [--format env|json] [-o <file>]

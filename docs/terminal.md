@@ -1,6 +1,7 @@
 # The terminal
 
-Enable `terminal.exec` and `terminal.run` independently in [the configuration](configuration.md#the-items). Both require authentication.
+Enable `exec`, `run` and [SSH](#ssh) independently in [the configuration](configuration.md#the-items).
+`exec` and `run` use tokens. SSH uses public keys.
 
 ## WAYUSE RUN
 
@@ -50,7 +51,7 @@ When its output closes first, as in `| head -1`, it exits with `141` and hangs u
 
 ## THE COMMAND
 
-Commands inherit the server's environment and run as `user.name` (default `wayuse`).
+`exec` and `run` inherit the server's environment and run as `user.name` (default `wayuse`).
 They start in `/home/<user>`, or in the [workspace folder](container.md#workspace-folder) when the configuration gives one. `exec -w` specifies another directory.
 Install tools in `~/.local/bin` to keep them on `PATH` in the [home volume](container.md#home-volume).
 
@@ -62,6 +63,49 @@ npx wayuse exec sudo apt-get update
 
 A package that `apt-get` installs this way is in the container alone, and goes with it.
 One to keep belongs in `packages` of the [configuration](configuration.md#the-items).
+
+## SSH
+
+Enable SSH in `wayuse.config.ts` and rebuild the image.
+
+```ts
+terminal: {
+    ssh: {},
+},
+```
+
+From the Compose project, add your SSH public key to the container. Replace `~/.ssh/id_ed25519.pub` with your public key file if it differs.
+
+```sh
+docker compose exec -T wayuse sh -c 'umask 077; mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys' < ~/.ssh/id_ed25519.pub
+```
+
+Connect with the [Quickstart](quickstart.md) defaults. OpenSSH substitutes the host for `%h` and the port for `%p`.
+
+```sh
+ssh -p 9580 -o 'ProxyCommand=env WAYUSE_URL=http://%h:%p/ npx wayuse ssh-proxy' wayuse@127.0.0.1
+```
+
+Or add this host to `~/.ssh/config`.
+
+```sshconfig
+Host wayuse-dev
+    HostName 127.0.0.1
+    Port 9580
+    User wayuse
+    ProxyCommand env WAYUSE_URL=http://%h:%p/ npx wayuse ssh-proxy
+```
+
+For a remote server, set `HostName` and `Port` to its reachable wayuse HTTP address and `User` to the container's `user.name`.
+
+```sh
+ssh wayuse-dev whoami
+ssh -N -L 8080:localhost:3000 wayuse-dev    # local :8080 to a container service on :3000
+ssh -N -R 9000:localhost:8000 wayuse-dev    # container :9000 to a local service on :8000
+```
+
+`ssh-proxy` relays SSH bytes over `/ssh` without sending a JWT. Each connection starts `sshd -i` as the container user.
+OpenSSH verifies your public key and starts sessions in your home directory. No SSH port is published.
 
 ## THE CONSOLE
 

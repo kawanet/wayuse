@@ -119,9 +119,11 @@ The server relays the WebSocket to the wayvnc of the screen, which listens insid
 |---|---|---|
 | `/exec` | `terminal.exec` | Client-supplied arguments, with pipes or a TTY |
 | `/run` | `terminal.run` | A configured name, always with a TTY |
+| `/ssh` | `terminal.ssh` | OpenSSH with public key authentication |
 
-Both run as the server's user in its environment and working directory. Only `/exec` accepts a different directory.
-[docs/terminal.md](https://github.com/kawanet/wayuse/blob/main/docs/terminal.md#protocol) shows the messages on the WebSocket.
+`/exec` and `/run` run as the server's user in its environment and working directory. Only `/exec` accepts a different directory.
+The [SSH proxy](https://github.com/kawanet/wayuse/blob/main/docs/terminal.md#ssh) relays binary messages directly to `sshd -i` without a token.
+See the [exec and run protocol](https://github.com/kawanet/wayuse/blob/main/docs/terminal.md#protocol) for message formats.
 
 ## CHROME DEVTOOLS
 

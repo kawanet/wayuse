@@ -44,6 +44,11 @@ export const sendInput = (ws: InputSocket, input: Input | undefined, {high, low,
         return {hold: () => 0, stop: () => 0}
     }
 
+    return pipeInput(ws, input, {high, low, fail}, chunk => ws.send(frameOf(STDIN, chunk)), () => ws.send(EOF))
+}
+
+/** Keep a pipe in step with the WebSocket, leaving message framing and EOF to the caller. */
+export const pipeInput = (ws: InputSocket, input: Input, {high, low, fail}: ExecInputOptions, send: (data: Uint8Array<ArrayBuffer>) => void, onEnd: () => void): ExecInput => {
     let held = false
     let full = false
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -56,16 +61,14 @@ export const sendInput = (ws: InputSocket, input: Input | undefined, {high, low,
     }
 
     // A closing WebSocket drops what is sent, and counts none of it. Read on, the input would run unheld.
-    const onData = (chunk: Uint8Array) => {
+    const onData = (chunk: Uint8Array<ArrayBuffer>) => {
         if (ws.readyState !== WebSocket.OPEN) return stop()
-        ws.send(frameOf(STDIN, chunk))
+        send(chunk)
         if (full || ws.bufferedAmount <= high) return
         full = true
         update()
         timer = setTimeout(poll, POLL_MS)
     }
-
-    const onEnd = () => ws.send(EOF)
 
     const stop = () => {
         clearTimeout(timer)

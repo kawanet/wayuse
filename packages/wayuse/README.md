@@ -28,8 +28,8 @@ npx wayuse run                              # list the named commands in the ima
 npx wayuse run bash                         # open Bash in the sample image
 ```
 
-Enable `terminal.exec` and `terminal.run` independently in [the image configuration](https://github.com/kawanet/wayuse/blob/main/docs/configuration.md#the-items).
-[The terminal](https://github.com/kawanet/wayuse/blob/main/docs/terminal.md) shows how to name commands and pass input.
+Enable `terminal.exec`, `terminal.run` and `terminal.ssh` independently in [the image configuration](https://github.com/kawanet/wayuse/blob/main/docs/configuration.md#the-items).
+[The terminal](https://github.com/kawanet/wayuse/blob/main/docs/terminal.md) shows how to name commands, pass input and connect over SSH.
 
 A server on the host, such as `wrangler dev`, is opened as `http://host.docker.internal:<port>/`.
 The container and the server each need a setting for that: see [docs/container.md](https://github.com/kawanet/wayuse/blob/main/docs/container.md#a-server-on-the-host).
@@ -100,6 +100,7 @@ Terminal:
   -t, --tty                       allocate a terminal
   -w, --workdir <dir>             set the working directory (absolute container path)
   run [<name>]                    list named commands or start one in a terminal
+  ssh-proxy                       connect OpenSSH to the container as a ProxyCommand
 
 Tokens:
   jwt keygen [--format env|json] [-o <file>]

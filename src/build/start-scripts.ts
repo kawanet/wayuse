@@ -146,3 +146,22 @@ set -eu
 exec /opt/wayuse/bin/supervise.sh \\
 ${redirsOf(config)}
 `.trimStart()
+
+/** /opt/wayuse/prestart.d/ssh-host-key.sh */
+export const sshHostKeyOf = (config: Resolved): string => `
+#!/bin/bash
+${headerOf(config)}
+set -eu
+umask 077
+
+dir="$HOME/.config/wayuse/ssh"
+mkdir -p "$dir"
+key="$dir/ssh_host_ed25519_key"
+
+# Two containers may start with the same home volume.
+exec 9<"$dir"
+flock 9
+if [ ! -f "$key" ]; then
+    ssh-keygen -q -t ed25519 -N '' -f "$key"
+fi
+`.trimStart()

@@ -84,12 +84,13 @@ describe(TITLE, () => {
         assert.deepEqual(resolveConfig({console}, "wayuse.config.ts").console, {})
     })
 
-    it("enables exec and named commands independently", () => {
+    it("enables exec, named commands and SSH independently", () => {
         assert.equal(resolveConfig({terminal: {}}, "wayuse.config.ts").terminal, undefined)
         assert.equal(resolveConfig({terminal: {run: {}}}, "wayuse.config.ts").terminal, undefined)
         assert.deepEqual(resolveConfig({terminal: {exec: {}}}, "wayuse.config.ts").terminal, {exec: {}})
         const run = {bash: {command: "/usr/bin/bash"}, session: {command: "tmux attach || tmux", description: "Resume"}}
         assert.deepEqual(resolveConfig({terminal: {run}}, "wayuse.config.ts").terminal, {run})
+        assert.deepEqual(resolveConfig({auth: false, terminal: {ssh: {}}}, "wayuse.config.ts").terminal, {ssh: {}})
         const terminal = null as unknown as undefined
         assert.equal(resolveConfig({terminal}, "wayuse.config.ts").terminal, undefined)
     })
@@ -160,6 +161,9 @@ describe(TITLE, () => {
         ["an unknown run item", {terminal: {run: {test: {command: "ls", cwd: "/"}}}}],
         ["sudo that is not true or false", {user: {sudo: "yes"}}],
         ["terminal.sudo", {terminal: {sudo: true}}],
+        ["a boolean ssh", {terminal: {ssh: true}}],
+        ["an unknown ssh item", {terminal: {ssh: {port: 22}}}],
+        ["exec alongside SSH without tokens", {auth: false, terminal: {exec: {}, ssh: {}}}],
         ["a boolean exec", {terminal: {exec: true}}],
         ["an unknown exec item", {terminal: {exec: {shell: "bash"}}}],
         ["exec without tokens", {auth: false, terminal: {exec: {}}}],

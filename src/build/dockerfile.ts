@@ -170,6 +170,8 @@ export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): stri
         // What no setting changes comes first, then one layer per setting: Chrome ahead, so no other setting moves its version.
         aptInstall([...BASE_PACKAGES, ...SCREEN_PACKAGES]),
         chrome && chromeInstall(chrome.channel),
+        // Debian generates host keys on install. Keep them out of every image layer.
+        config.terminal?.ssh && aptInstall(["openssh-server"]) + " && \\\n    rm -f /etc/ssh/ssh_host_*_key*",
         // Ahead of Node.js, so a new version of it installs none of them again.
         config.packages.length > 0 && aptInstall(config.packages),
         // After the packages, so turning it on or off installs none of them again.

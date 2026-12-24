@@ -60,6 +60,7 @@ Start from [the quickstart sample](samples/quickstart/wayuse.config.ts) or custo
 | Host files | `docker: {volumes: ["./downloads:/home/wayuse/Downloads"]}` |
 | Screens | `screen: {outputs: 2, width: 1920, height: 1080}` |
 | opencode | `apps: {opencode: {}}` |
+| SSH | `terminal: {ssh: {}}` |
 | Direct commands | `terminal: {exec: {}}` |
 | Named commands | `terminal: {run: {bash: {command: "/usr/bin/bash"}}}` |
 
