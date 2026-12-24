@@ -1,8 +1,8 @@
-import childProcess from "node:child_process"
+import {type ChildProcessByStdio, spawn} from "node:child_process"
 import type {IncomingMessage} from "node:http"
 import {homedir} from "node:os"
 import {join} from "node:path"
-import type {Duplex} from "node:stream"
+import type {Duplex, Readable, Writable} from "node:stream"
 import {WebSocketServer} from "ws"
 import {refuse} from "../auth/auth-upgrade.ts"
 import {keepAlive} from "../utils/keep-alive.ts"
@@ -11,8 +11,23 @@ import {sshSetEnvOf} from "./ssh-env.ts"
 // In inetd mode there is no listening sshd to enforce MaxStartups before authentication.
 const MAX_CONNECTIONS = 64
 
+/** Starts the sshd of one connection. Its STDERR is the log of the server. */
+export type Sshd = (args: string[]) => ChildProcessByStdio<Writable, Readable, null>
+
+export interface SshHandlerOptions {
+    /** The only user sshd lets in. */
+    user: string
+    /** Default: the sshd of the image. */
+    sshd?: Sshd
+    log(message: string): void
+    /** The milliseconds between the pings of each WebSocket. */
+    keepAliveMsec?: number
+}
+
+const imageSshd: Sshd = args => spawn("/usr/sbin/sshd", args, {stdio: ["pipe", "pipe", "inherit"]})
+
 /** One SSH transport per WebSocket. Only sshd reads the SSH protocol and authenticates the user. */
-export const createSshHandler = (user: string, log: (message: string) => void, keepAliveMsec?: number) => {
+export const createSshHandler = ({user, sshd = imageSshd, log, keepAliveMsec}: SshHandlerOptions) => {
     const wss = new WebSocketServer({noServer: true, maxPayload: 1024 * 1024})
     const key = join(homedir(), ".config", "wayuse", "ssh", "ssh_host_ed25519_key")
     const args = [
@@ -30,7 +45,7 @@ export const createSshHandler = (user: string, log: (message: string) => void, k
         wss.handleUpgrade(req, socket, head, ws => {
             keepAlive(ws, keepAliveMsec)
             ws.on("error", error => log(`ssh ${error}`))
-            const child = childProcess.spawn("/usr/sbin/sshd", args, {stdio: ["pipe", "pipe", "inherit"]})
+            const child = sshd(args)
             const fail = (error: Error) => {
                 log(`ssh ${error}`)
                 ws.close(1011, "sshd failed")

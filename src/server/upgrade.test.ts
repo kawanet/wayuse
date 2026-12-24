@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import childProcess, {spawn} from "node:child_process"
+import {spawn} from "node:child_process"
 import {once} from "node:events"
 import http from "node:http"
 import net from "node:net"
@@ -79,11 +79,11 @@ describe(TITLE, () => {
     }
 
     for (const exec of [false, true]) for (const run of [false, true]) for (const ssh of [false, true]) {
-        it(`routes terminal requests independently (exec=${exec}, run=${run}, ssh=${ssh})`, async t => {
-            t.mock.method(childProcess, "spawn", () => spawn(process.execPath, ["-e", "process.stdin.resume()"]))
+        it(`routes terminal requests independently (exec=${exec}, run=${run}, ssh=${ssh})`, async () => {
+            const sshd = () => spawn(process.execPath, ["-e", "process.stdin.resume()"], {stdio: ["pipe", "pipe", "inherit"]})
             const terminal = {...(exec && {exec: {}}), ...(ssh && {ssh: {}}), ...(run && {run: {check: {command: "true"}}})}
             const config = resolveConfig({terminal}, "wayuse.config.ts")
-            const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, log: () => 0})
+            const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, sshd, log: () => 0})
             const other = http.createServer().on("upgrade", handler)
             await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
             try {
@@ -98,12 +98,16 @@ describe(TITLE, () => {
     }
 
     it("passes only binary SSH to a fixed sshd and stops it on disconnect", async t => {
-        const child = spawn(process.execPath, ["-e", "process.stdin.pipe(process.stdout)"])
+        const child = spawn(process.execPath, ["-e", "process.stdin.pipe(process.stdout)"], {stdio: ["pipe", "pipe", "inherit"]})
         t.after(() => child.kill())
         const closed = once(child, "close")
-        const start = t.mock.method(childProcess, "spawn", () => child)
+        const started: string[][] = []
+        const sshd = (args: string[]) => {
+            started.push(args)
+            return child
+        }
         const config = resolveConfig({user: {name: "node"}, terminal: {ssh: {}}}, "wayuse.config.ts")
-        const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, log: () => 0})
+        const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, sshd, log: () => 0})
         const other = http.createServer().on("upgrade", handler)
         await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
         t.after(() => other.close())
@@ -111,11 +115,10 @@ describe(TITLE, () => {
         const ticket = tickets.issue()
         assert.equal(await statusOf(url, `v1.wayuse, ticket.${ticket}`), 400)
         assert.equal(tickets.take(ticket), true)
-        assert.equal(start.mock.callCount(), 0)
+        assert.equal(started.length, 0)
 
         const ws = await connect(url, [])
-        const [file, args] = start.mock.calls[0]!.arguments
-        assert.equal(file, "/usr/sbin/sshd")
+        const [args] = started
         assert.ok(args)
         assert.deepEqual(args.slice(0, 5), ["-i", "-e", "-f", "/dev/null", "-h"])
         assert.ok(args.includes("AllowUsers=node"))
@@ -132,10 +135,10 @@ describe(TITLE, () => {
         await closed
     })
 
-    it("allows only SSH when auth is false and SSH is enabled", async t => {
-        t.mock.method(childProcess, "spawn", () => spawn(process.execPath, ["-e", "process.stdin.resume()"]))
+    it("allows only SSH when auth is false and SSH is enabled", async () => {
+        const sshd = () => spawn(process.execPath, ["-e", "process.stdin.resume()"], {stdio: ["pipe", "pipe", "inherit"]})
         const config = resolveConfig({apps: {chrome: {}}, auth: false, terminal: {ssh: {}}}, "wayuse.config.ts")
-        const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, log: () => 0})
+        const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, sshd, log: () => 0})
         const other = http.createServer().on("upgrade", handler)
         await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
         try {
