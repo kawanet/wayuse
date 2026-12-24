@@ -74,32 +74,34 @@ terminal: {
 },
 ```
 
-Add your **public** key to the container user's `~/.ssh/authorized_keys`. With Docker Compose:
+From the Compose project, add your SSH public key to the container. Replace `~/.ssh/id_ed25519.pub` with your public key file if it differs.
 
 ```sh
 docker compose exec -T wayuse sh -c 'umask 077; mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys' < ~/.ssh/id_ed25519.pub
 ```
 
-Use OpenSSH with the container's `user.name`. This example uses the host and port from the SSH command:
+Connect with the [Quickstart](quickstart.md) defaults. OpenSSH substitutes the host for `%h` and the port for `%p`.
 
 ```sh
-ssh -p 9580 -o 'ProxyCommand=env WAYUSE_URL=http://%h:%p/ npx wayuse ssh-proxy' wayuse@dev.example.com
+ssh -p 9580 -o 'ProxyCommand=env WAYUSE_URL=http://%h:%p/ npx wayuse ssh-proxy' wayuse@127.0.0.1
 ```
 
-Or add this host to `~/.ssh/config`. Replace `dev.example.com` with your server's hostname and set `Port` to its wayuse HTTP port.
+Or add this host to `~/.ssh/config`.
 
 ```sshconfig
 Host wayuse-dev
-    HostName dev.example.com
+    HostName 127.0.0.1
     Port 9580
     User wayuse
     ProxyCommand env WAYUSE_URL=http://%h:%p/ npx wayuse ssh-proxy
 ```
 
+For a remote server, set `HostName` and `Port` to its reachable wayuse HTTP address and `User` to the container's `user.name`.
+
 ```sh
 ssh wayuse-dev whoami
-ssh -N -L 8080:localhost:3000 wayuse-dev    # reach a service in the container
-ssh -N -R 9000:localhost:8000 wayuse-dev    # reach a local service from the container
+ssh -N -L 8080:localhost:3000 wayuse-dev    # local :8080 to a container service on :3000
+ssh -N -R 9000:localhost:8000 wayuse-dev    # container :9000 to a local service on :8000
 ```
 
 `ssh-proxy` relays SSH bytes over `/ssh` without sending a JWT. Each connection starts `sshd -i` as the container user.
