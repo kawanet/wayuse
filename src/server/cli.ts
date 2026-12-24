@@ -109,7 +109,7 @@ export const CLI: typeof declared.CLI = async ({args}) => {
     }
 
     const publicKey = WAYUSE_JWT_PUBLIC_KEY ? parsePublicKey(WAYUSE_JWT_PUBLIC_KEY) : undefined
-    if (!publicKey) process.stderr.write("config.auth is false: HTTP APIs are open, WebSockets are disabled\n")
+    if (!publicKey) process.stderr.write("config.auth is false: HTTP APIs are open, JWT-protected WebSockets are disabled\n")
 
     // auth false has no audience, nor does the configuration of an earlier build.
     const auth = {publicKey, audience: (config.auth && config.auth.audience) || DEFAULT_AUDIENCE}

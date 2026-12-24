@@ -1,4 +1,6 @@
 import assert from "node:assert/strict"
+import childProcess, {spawn} from "node:child_process"
+import {once} from "node:events"
 import http from "node:http"
 import net from "node:net"
 import {after, before, describe, it} from "node:test"
@@ -6,7 +8,7 @@ import {WebSocketServer} from "ws"
 import {resolveConfig} from "../build/config.ts"
 import {generateKeyPair, signJwt} from "../jwt/jwt-sign.ts"
 import {parsePublicKey} from "../jwt/jwt-verify.ts"
-import {socketOf, statusOf, upgradeOf} from "../test-utils/ws-client.ts"
+import {connect, socketOf, statusOf, upgradeOf} from "../test-utils/ws-client.ts"
 import {createAuthTickets} from "./auth/auth-ticket.ts"
 import {createUpgradeHandler} from "./upgrade.ts"
 
@@ -76,9 +78,10 @@ describe(TITLE, () => {
         })
     }
 
-    for (const exec of [false, true]) for (const run of [false, true]) {
-        it(`routes terminal requests independently (exec=${exec}, run=${run})`, async () => {
-            const terminal = {...(exec && {exec: {}}), ...(run && {run: {check: {command: "true"}}})}
+    for (const exec of [false, true]) for (const run of [false, true]) for (const ssh of [false, true]) {
+        it(`routes terminal requests independently (exec=${exec}, run=${run}, ssh=${ssh})`, async t => {
+            t.mock.method(childProcess, "spawn", () => spawn(process.execPath, ["-e", "process.stdin.resume()"]))
+            const terminal = {...(exec && {exec: {}}), ...(ssh && {ssh: {}}), ...(run && {run: {check: {command: "true"}}})}
             const config = resolveConfig({terminal}, "wayuse.config.ts")
             const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, log: () => 0})
             const other = http.createServer().on("upgrade", handler)
@@ -87,20 +90,57 @@ describe(TITLE, () => {
                 const url = `http://127.0.0.1:${(other.address() as net.AddressInfo).port}`
                 assert.equal(await statusOf(`${url}/exec`, undefined, bearer), exec ? 101 : 404)
                 assert.equal(await statusOf(`${url}/run`, undefined, bearer), run ? 101 : 404)
+                assert.equal(await statusOf(`${url}/ssh`), ssh ? 101 : 404)
             } finally {
                 other.close()
             }
         })
     }
 
-    it("exposes no WebSockets when auth is false", async () => {
-        const config = resolveConfig({apps: {chrome: {}}, auth: false}, "wayuse.config.ts")
+    it("passes only binary SSH to a fixed sshd and stops it on disconnect", async t => {
+        const child = spawn(process.execPath, ["-e", "process.stdin.pipe(process.stdout)"])
+        t.after(() => child.kill())
+        const closed = once(child, "close")
+        const start = t.mock.method(childProcess, "spawn", () => child)
+        const config = resolveConfig({user: {name: "node"}, terminal: {ssh: {}}}, "wayuse.config.ts")
+        const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, log: () => 0})
+        const other = http.createServer().on("upgrade", handler)
+        await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
+        t.after(() => other.close())
+        const url = `http://127.0.0.1:${(other.address() as net.AddressInfo).port}/ssh`
+        const ticket = tickets.issue()
+        assert.equal(await statusOf(url, `v1.wayuse, ticket.${ticket}`), 400)
+        assert.equal(tickets.take(ticket), true)
+        assert.equal(start.mock.callCount(), 0)
+
+        const ws = await connect(url, [])
+        const [file, args] = start.mock.calls[0]!.arguments
+        assert.equal(file, "/usr/sbin/sshd")
+        assert.ok(args)
+        assert.deepEqual(args.slice(0, 5), ["-i", "-e", "-f", "/dev/null", "-h"])
+        assert.ok(args.includes("AllowUsers=node"))
+        assert.ok(args.includes("AuthenticationMethods=publickey"))
+        assert.ok(args.includes("AuthorizedKeysFile=.ssh/authorized_keys"))
+        const bytes = Buffer.from([0, 1, 255, 13, 10])
+        const message = once(ws, "message")
+        ws.send(bytes)
+        assert.deepEqual(Buffer.from((await message)[0].data), bytes)
+        const close = once(ws, "close")
+        ws.send(JSON.stringify({command: ["whoami"]}))
+        assert.equal((await close)[0].code, 1003)
+        await closed
+    })
+
+    it("allows only SSH when auth is false and SSH is enabled", async t => {
+        t.mock.method(childProcess, "spawn", () => spawn(process.execPath, ["-e", "process.stdin.resume()"]))
+        const config = resolveConfig({apps: {chrome: {}}, auth: false, terminal: {ssh: {}}}, "wayuse.config.ts")
         const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, log: () => 0})
         const other = http.createServer().on("upgrade", handler)
         await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
         try {
             const {port} = other.address() as net.AddressInfo
-            for (const path of ["/exec", "/run", "/wayvnc/HEADLESS-1", "/app/chrome/devtools/browser"]) {
+            assert.equal(await statusOf(`http://127.0.0.1:${port}/ssh`), 101)
+            for (const path of ["/ssh/", "/ssh?command=id", "/exec", "/run", "/wayvnc/HEADLESS-1", "/app/chrome/devtools/browser"]) {
                 const url = `http://127.0.0.1:${port}${path}`
                 assert.equal(await statusOf(url), 404)
                 assert.equal(await statusOf(url, undefined, bearer), 404)
@@ -128,7 +168,7 @@ describe(TITLE, () => {
 
     it("answers 404 for unknown paths and leaves the ticket unused", async () => {
         const ticket = tickets.issue()
-        for (const path of ["/", "/nosuch", "/exec/", "/run/", "/wayvnc", "/app/chrome/devtools/browser/", "/app/chrome/devtools/page/1"]) {
+        for (const path of ["/", "/nosuch", "/ssh", "/exec/", "/run/", "/wayvnc", "/app/chrome/devtools/browser/", "/app/chrome/devtools/page/1"]) {
             assert.equal(await statusOf(`http://${origin}${path}`, `v1.wayuse, ticket.${ticket}`), 404, path)
         }
         const socket = await socketOf(`http://${origin}/exec`, `v1.wayuse, ticket.${ticket}`)
