@@ -16,21 +16,24 @@ export const sshProxyCommand: CommandHandler = async (args, io) => {
         const ws = new WebSocket(url)
         ws.binaryType = "arraybuffer"
         let input: ExecInput | undefined
-        let done = false
+        let closed = false
+        let failed = false
         let pending = 0
 
-        const finish = (message?: string) => {
-            if (done) return
-            done = true
-            input?.stop()
-            if (!pending) stdout.off?.("error", fail)
-            if (message) stderr.write(`ssh-proxy: ${message}\n`)
-            resolve(message ? EXIT_FAILURE : 0)
+        // A clean close can arrive before the last write to the SSH client completes.
+        const settle = () => {
+            if (failed || !closed || pending) return
+            stdout.off?.("error", fail)
+            resolve(0)
         }
 
         const fail = (error: Error) => {
-            finish(error.message)
+            if (failed) return
+            failed = true
+            input?.stop()
+            stderr.write(`ssh-proxy: ${error.message}\n`)
             ws.close()
+            resolve(EXIT_FAILURE)
         }
 
         ws.addEventListener("open", () => {
@@ -40,7 +43,7 @@ export const sshProxyCommand: CommandHandler = async (args, io) => {
         })
 
         ws.addEventListener("message", ({data}) => {
-            if (done) return
+            if (failed) return
             if (typeof data === "string") return fail(new Error("expected SSH bytes"))
             // SSH manages its own channel windows. A broken peer must not queue unlimited output.
             const bytes = new Uint8Array(data as ArrayBuffer)
@@ -48,12 +51,16 @@ export const sshProxyCommand: CommandHandler = async (args, io) => {
             pending += bytes.length
             stdout.write(bytes, error => {
                 pending -= bytes.length
-                if (done && !pending && !error) stdout.off?.("error", fail)
+                if (error) return fail(error)
+                settle()
             })
         })
-        ws.addEventListener("error", () => finish(`could not connect to ${url}`))
+        ws.addEventListener("error", () => fail(new Error(`could not connect to ${url}`)))
         ws.addEventListener("close", ({code, wasClean}) => {
-            finish(wasClean && (code === 1000 || code === 1005) ? undefined : `${url} closed (${code})`)
+            if (!wasClean || (code !== 1000 && code !== 1005)) return fail(new Error(`${url} closed (${code})`))
+            closed = true
+            input?.stop()
+            settle()
         })
     })
 }

@@ -5,7 +5,7 @@ import http from "node:http"
 import type net from "node:net"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
-import {PassThrough} from "node:stream"
+import {PassThrough, Writable} from "node:stream"
 import {describe, it} from "node:test"
 import {WebSocketServer} from "ws"
 import {runCLI} from "./cli.ts"
@@ -42,6 +42,27 @@ describe(TITLE, () => {
         assert.deepEqual(io.stdout.read(), out)
         assert.equal(io.stderr.read(), null)
         assert.equal(io.stdin.listenerCount("data"), 0)
+    })
+
+    it("waits for the last output write and reports a late failure", async t => {
+        const wss = new WebSocketServer({host: "127.0.0.1", port: 0})
+        t.after(() => wss.close())
+        await once(wss, "listening")
+        const {port} = wss.address() as net.AddressInfo
+        wss.on("connection", ws => {
+            ws.send(Buffer.from("last"))
+            ws.close(1000)
+        })
+        const io = pipes()
+        const stdout = new Writable({
+            write: (_chunk, _encoding, callback) => {
+                // pipeInput removes its listeners when the WebSocket closes.
+                io.stdin.once("pause", () => setImmediate(() => callback(new Error("output failed"))))
+            },
+        })
+        const code = await runCLI(["ssh-proxy"], {...io, stdout, env: {WAYUSE_URL: `http://127.0.0.1:${port}/`}})
+        assert.equal(code, 95)
+        assert.match(String(io.stderr.read()), /output failed/)
     })
 
     it("closes the WebSocket on EOF without sending a terminal control message", async t => {
