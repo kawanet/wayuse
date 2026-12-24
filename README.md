@@ -17,6 +17,7 @@ Run terminal commands, chat with opencode, or connect Puppeteer and Playwright t
 
 - [Configure the image](docs/configuration.md) and [run the container](docs/container.md).
 - [Use the console](docs/console.md) and [launch terminal commands](docs/terminal.md).
+- [Connect over SSH and forward ports](docs/terminal.md#ssh).
 - [Work with opencode](docs/opencode.md) in the browser.
 - [Issue tokens](docs/tokens.md) and [switch servers with profiles](docs/profiles.md).
 

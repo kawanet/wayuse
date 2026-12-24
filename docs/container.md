@@ -47,14 +47,15 @@ noVNC is under the MPL 2.0. It comes from its own package and is in none of wayu
 
 ## STARTUP
 
-One script starts one process, and the directories the container looks in are what it runs:
+For each phase, the container runs scripts from `/opt/wayuse/` (image) then `/etc/wayuse/` (project), in name order within each directory.
 
 | Directory | When its `*.sh` run | If one fails |
 |---|---|---|
-| `/etc/wayuse/prestart.d/` | Before the services, in name order, each to its end. | The container ends. |
-| `/etc/wayuse/poststart.d/` | Beside the services, each left to end on its own. | The log names it. |
-| `/etc/wayuse/service.d/` | Beside the services, and started again whenever one ends. | It is started again. |
-| `/opt/wayuse/service.d/` | The services of the image itself, which a build writes. | It is started again. |
+| `prestart.d/` | Before the services, one at a time. | The container ends. |
+| `poststart.d/` | In the background alongside the services. | The log names it. |
+| `service.d/` | Under the process supervisor. | It is started again. |
+
+With [SSH](terminal.md#ssh) enabled, `/opt/wayuse/prestart.d/ssh-host-key.sh` creates the host key once in `~/.config/wayuse/ssh/` (or `$XDG_CONFIG_HOME/wayuse/ssh/`). Containers sharing the home volume also share this identity.
 
 Scripts run at every start as the configured user (`wayuse` by default) with the container environment.
 A file is run as `bash <file>`, so no mode of its own is needed, and a name that does not end in `.sh` is left alone.
@@ -375,7 +376,7 @@ npm install
 
 Use any directory name from [samples/](../packages/build/samples/).
 The test image installs the server and CLI from tarballs packed from the checkout. A regular build still installs them from npm.
-The test disables authentication and omits the terminal, which requires it.
+The test disables authentication and omits `terminal.exec` and `terminal.run`, which require it.
 It checks for a hostname from `GET /wayuse/status` and at least one screen from `GET /slot/`, then removes the container and its home volume.
 
 ## CHROME DEVTOOLS PROTOCOL
@@ -385,7 +386,7 @@ Instead, an image built with `apps.chrome` and authentication enabled relays Chr
 
 Clients such as Puppeteer and Playwright connect on the server's own port (`9580` by default) with `Authorization: Bearer <JWT>`, requiring no extra port mapping or `apps.redir`.
 The path stays fixed across Chrome restarts.
-With `auth: false`, `/app/chrome/devtools/browser` returns 404 along with the other WebSockets.
+With `auth: false`, `/app/chrome/devtools/browser` returns 404 along with the other JWT-protected WebSockets.
 See [@wayuse/server](../packages/server/README.md#chrome-devtools) for Puppeteer and Playwright connection examples.
 
 The relay passes the frames between the client and Chrome as bytes. A ping from the client reaches Chrome, and Chrome answers it.

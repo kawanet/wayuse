@@ -57,6 +57,7 @@ export default defineConfig({
     ],
     terminal: {
         exec: {},
+        // ssh: {},
         run: {
             bash: {
                 command: "/usr/bin/bash",

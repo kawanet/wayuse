@@ -88,13 +88,14 @@ The table shows the defaults before applying the sample configuration.
 | `screen.minWidth`, `screen.minHeight` | `768`, `768` | The smallest size a client may resize a screen to. |
 | `screen.maxWidth`, `screen.maxHeight` | `1920`, `1920` | The largest size a client may resize a screen to. |
 | `packages` | `[]` | Additional apt packages, fonts among them. |
-| `auth` | tokens are checked | `false` allows anonymous HTTP access and disables WebSockets. |
+| `auth` | tokens are checked | `false` allows anonymous HTTP access and disables JWT-protected WebSockets. |
 | `auth.audience` | `"wayuse"` | The `aud` a token must carry. |
 | `console` | in the image | `false` leaves the [console](console.md) out of the image. |
 | `console.vars` | `icon` and `title` | What the [console](console.md#icon-and-title)'s pages show as their icon and title. |
 | `console.terser` | `true` | Makes the console's scripts small with terser. |
 | `console.signIn` | none | Where the [console](console.md#sign-in)'s entry sends a visitor without a token. |
 | `terminal.exec` | off | `{}` lets token holders run arbitrary commands with `wayuse exec`. |
+| `terminal.ssh` | off | `{}` enables [SSH](terminal.md#ssh) with public key authentication. |
 | `terminal.run` | none | Token holders can start these [named commands](terminal.md#wayuse-run) from the console or `wayuse run`. |
 | `terminal.run.<name>.command` | required | An executable path or a shell command line in the container. |
 | `terminal.run.<name>.description` | none | One line shown beside the name. |
