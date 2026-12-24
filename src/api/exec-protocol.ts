@@ -1,4 +1,4 @@
-// The messages of the WebSocket at /exec, for the server and its clients alike. Web standards alone.
+// The messages of the WebSockets at /exec and /run, for the server and its clients alike. Web standards alone.
 
 import type {WayuseClient} from "wayuse"
 

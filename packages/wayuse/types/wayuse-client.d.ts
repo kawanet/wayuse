@@ -17,7 +17,7 @@ export declare namespace WayuseClient {
         }
         timezone: string
         /** The user the container runs as. */
-        user: {name: string, uid: number}
+        user: {name: string, uid: number, sudo: boolean}
         /** The size a screen has until a client resizes it, and the bounds of a resize. */
         screen: {outputs: number, width: number, height: number, minWidth: number, minHeight: number, maxWidth: number, maxHeight: number}
         packages: string[]
@@ -56,8 +56,9 @@ export declare namespace WayuseClient {
     }
 
     interface TerminalConfig {
+        /** Set to {} to allow arbitrary commands through /exec. */
+        exec?: Record<string, never>
         run?: Record<string, {description?: string}>
-        sudo?: boolean
     }
 
     /** A screen: one sway output, HEADLESS-1 and up. */
@@ -118,7 +119,7 @@ export declare namespace WayuseClient {
         expires_in: number
     }
 
-    /** A named command always runs in a terminal. */
+    /** The first message of /run selects a named command and its terminal size. */
     interface RunRequest {
         run: string
         tty: ExecTty
@@ -140,23 +141,23 @@ export declare namespace WayuseClient {
         rows: number
     }
 
-    /** A later message of the WebSocket at /exec, as text, from the client: the terminal is now this size. */
+    /** A later message of the WebSocket at /exec or /run, as text, from the client: the terminal is now this size. */
     interface ExecResize {
         tty: ExecTty
     }
 
-    /** A later message of the WebSocket at /exec, as text, either way: to hold back what the other side sends, or to let it go on. */
+    /** A later message of the WebSocket at /exec or /run, as text, either way: to hold back what the other side sends, or to let it go on. */
     interface ExecPause {
         /** true while the side that sends it cannot write out what comes as fast as it comes. */
         pause: boolean
     }
 
-    /** A later message of the WebSocket at /exec, as text, from the client: the end of the STDIN. */
+    /** A later message of the WebSocket at /exec or /run, as text, from the client: the end of the STDIN. */
     interface ExecEof {
         eof: true
     }
 
-    /** The last message of the WebSocket at /exec, as text: how the command ended. */
+    /** The last message of the WebSocket at /exec or /run, as text: how the command ended. */
     interface ExecExit {
         /** The exit code. For a signal, 128 and its number, as a shell says it. */
         code: number

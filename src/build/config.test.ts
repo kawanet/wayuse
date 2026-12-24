@@ -84,10 +84,12 @@ describe(TITLE, () => {
         assert.deepEqual(resolveConfig({console}, "wayuse.config.ts").console, {})
     })
 
-    it("enables exec independently of named commands and sudo", () => {
-        assert.deepEqual(resolveConfig({terminal: {}}, "wayuse.config.ts").terminal, {sudo: false})
+    it("enables exec and named commands independently", () => {
+        assert.equal(resolveConfig({terminal: {}}, "wayuse.config.ts").terminal, undefined)
+        assert.equal(resolveConfig({terminal: {run: {}}}, "wayuse.config.ts").terminal, undefined)
+        assert.deepEqual(resolveConfig({terminal: {exec: {}}}, "wayuse.config.ts").terminal, {exec: {}})
         const run = {bash: {command: "/usr/bin/bash"}, session: {command: "tmux attach || tmux", description: "Resume"}}
-        assert.deepEqual(resolveConfig({terminal: {run, sudo: true}}, "wayuse.config.ts").terminal, {run, sudo: true})
+        assert.deepEqual(resolveConfig({terminal: {run}}, "wayuse.config.ts").terminal, {run})
         const terminal = null as unknown as undefined
         assert.equal(resolveConfig({terminal}, "wayuse.config.ts").terminal, undefined)
     })
@@ -156,8 +158,12 @@ describe(TITLE, () => {
         ["a command with a NUL", {terminal: {run: {test: {command: "ls\0"}}}}],
         ["a non-string description", {terminal: {run: {test: {command: "ls", description: 1}}}}],
         ["an unknown run item", {terminal: {run: {test: {command: "ls", cwd: "/"}}}}],
-        ["sudo that is not true or false", {terminal: {sudo: "yes"}}],
-        ["a terminal in an image that checks no token", {auth: false, terminal: {}}],
+        ["sudo that is not true or false", {user: {sudo: "yes"}}],
+        ["terminal.sudo", {terminal: {sudo: true}}],
+        ["a boolean exec", {terminal: {exec: true}}],
+        ["an unknown exec item", {terminal: {exec: {shell: "bash"}}}],
+        ["exec without tokens", {auth: false, terminal: {exec: {}}}],
+        ["run without tokens", {auth: false, terminal: {run: {test: {command: "true"}}}}],
         ["a Chrome variable that the container sets itself", {apps: {chrome: {env: {PATH: "/usr/bin"}}}}],
         ["a Chrome variable of the image's sway", {apps: {chrome: {env: {WAYLAND_DISPLAY: "wayland-0"}}}}],
         ["a Chrome variable that the image always has", {apps: {chrome: {env: {LANG: "ja_JP.UTF-8"}}}}],

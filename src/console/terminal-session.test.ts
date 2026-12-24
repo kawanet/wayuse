@@ -65,13 +65,15 @@ const until = async (check: () => boolean) => {
 describe(TITLE, () => {
     let server: http.Server
     let url: string
+    let runUrl: string
     const tickets = createAuthTickets()
-    const config = resolveConfig({terminal: {run: {check: {command: "printf ready"}}}}, "wayuse.config.ts")
+    const config = resolveConfig({terminal: {exec: {}, run: {check: {command: "printf ready"}}}}, "wayuse.config.ts")
 
     before(async () => {
         server = http.createServer().on("upgrade", await createUpgradeHandler({auth: {audience: "wayuse"}, config, tickets, vncPort: () => 9, log: () => 0}))
         await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve))
         url = `ws://127.0.0.1:${(server.address() as net.AddressInfo).port}/exec`
+        runUrl = new URL("/run", url).href
     })
 
     after(() => new Promise(resolve => server.close(resolve)))
@@ -81,7 +83,7 @@ describe(TITLE, () => {
 
     it("asks the server to run a name with a one-time ticket", async () => {
         const terminal = terminalOf(80, 24)
-        const exit = await runInTerminal({url, protocols: ticketProtocolsOf(tickets.issue()), request: {run: "check"}, term: terminal.term})
+        const exit = await runInTerminal({url: runUrl, protocols: ticketProtocolsOf(tickets.issue()), request: {run: "check"}, term: terminal.term})
         assert.deepEqual(exit, {code: 0})
         assert.equal(terminal.shown(), "ready")
     })
@@ -160,7 +162,7 @@ describe(TITLE, () => {
 
     it("starts nothing when its signal has aborted already", async () => {
         const terminal = terminalOf(100, 30)
-        const exit = await runInTerminal({url, protocols: ticketProtocolsOf(tickets.issue()), request: {run: "check"}, term: terminal.term, signal: AbortSignal.abort()})
+        const exit = await runInTerminal({url: runUrl, protocols: ticketProtocolsOf(tickets.issue()), request: {run: "check"}, term: terminal.term, signal: AbortSignal.abort()})
         assert.equal(exit, undefined)
         assert.equal(terminal.shown(), "")
     })
@@ -174,7 +176,7 @@ describe(TITLE, () => {
     it("resolves to nothing when the WebSocket closes before the command ends", {timeout: 10000}, async () => {
         const terminal = terminalOf(100, 30)
         let opened = false
-        const exit = await runInTerminal({url, protocols: ticketProtocolsOf("wayuse-no-such-ticket"), request: {run: "check"}, term: terminal.term, onOpen: () => (opened = true)})
+        const exit = await runInTerminal({url: runUrl, protocols: ticketProtocolsOf("wayuse-no-such-ticket"), request: {run: "check"}, term: terminal.term, onOpen: () => (opened = true)})
         assert.equal(exit, undefined)
         assert.equal(opened, false)
         assert.equal(terminal.listening(), 0)

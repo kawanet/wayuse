@@ -30,7 +30,7 @@ Its first start installs opencode with the official installer, as `~/.opencode/b
 The `opencode` command in a terminal is the same program. Update it there, then restart the container.
 
 ```sh
-npx wayuse exec bash -c '~/.opencode/bin/opencode upgrade'   # with terminal: {}
+npx wayuse exec bash -c '~/.opencode/bin/opencode upgrade'   # with terminal.exec enabled
 ```
 
 Connect a model provider in the settings of opencode, or pass its API key when the container starts, e.g. `docker run -e ANTHROPIC_API_KEY`.

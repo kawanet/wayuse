@@ -13,6 +13,7 @@ export default defineConfig({
         chrome: {},
     },
     terminal: {
+        exec: {},
         run: {
             bash: {command: "/usr/bin/bash", description: "Open a Bash shell"},
         },
@@ -45,7 +46,7 @@ To extend the sample without copying its TypeScript file, import the packaged `.
 ```ts
 import config from "@wayuse/build/samples/quickstart/wayuse.config.mjs"
 
-config.terminal!.sudo = true
+config.user!.sudo = true
 
 export default config
 ```
@@ -81,6 +82,7 @@ The table shows the defaults before applying the sample configuration.
 | `timezone` | the time zone of the host that builds | IANA time zone of the container. |
 | `user.name` | `"wayuse"` | The name of the user the container runs as. Its home is `/home/<name>`. |
 | `user.uid` | the uid of the user that builds, or `1000` for one below it | The uid of that user. A directory the host mounts is then that user's in the container too. |
+| `user.sudo` | `false` | Allow passwordless sudo for the container user. |
 | `screen.outputs` | `1` | Number of screens (1–8). Override at startup with `WAYUSE_SCREEN_OUTPUTS`. |
 | `screen.width`, `screen.height` | `1280`, `960` | The size a screen has until a client resizes it. |
 | `screen.minWidth`, `screen.minHeight` | `768`, `768` | The smallest size a client may resize a screen to. |
@@ -92,8 +94,7 @@ The table shows the defaults before applying the sample configuration.
 | `console.vars` | `icon` and `title` | What the [console](console.md#icon-and-title)'s pages show as their icon and title. |
 | `console.terser` | `true` | Makes the console's scripts small with terser. |
 | `console.signIn` | none | Where the [console](console.md#sign-in)'s entry sends a visitor without a token. |
-| `terminal` | none | `{}` enables `wayuse exec`. Requires authentication and lets any token holder run arbitrary commands. |
-| `terminal.run` | none | [Named commands](terminal.md#wayuse-run) for the console and `wayuse run`. Each value is an object. |
+| `terminal.exec` | off | `{}` lets token holders run arbitrary commands with `wayuse exec`. |
+| `terminal.run` | none | Token holders can start these [named commands](terminal.md#wayuse-run) from the console or `wayuse run`. |
 | `terminal.run.<name>.command` | required | An executable path or a shell command line in the container. |
 | `terminal.run.<name>.description` | none | One line shown beside the name. |
-| `terminal.sudo` | `false` | Allow passwordless sudo for the container user. Any token holder can then run commands as root. |

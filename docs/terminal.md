@@ -1,7 +1,6 @@
 # The terminal
 
-Set `terminal: {}` in [the configuration](configuration.md#the-items) to enable `wayuse exec`.
-Omitting `terminal` disables both `exec` and `run`. Both require authentication.
+Enable `terminal.exec` and `terminal.run` independently in [the configuration](configuration.md#the-items). Both require authentication.
 
 ## WAYUSE RUN
 
@@ -27,9 +26,12 @@ terminal: {
 Use a simple absolute path to start a program directly. For pipelines, `||` and other shell syntax, write the command as you would in `/bin/sh`.
 Make sure the image has the programs you name. For example, `session` needs the `tmux` package.
 
-`wayuse config` lists names and descriptions only. Keep secrets out of `command` because token holders can use `exec` to read the full configuration.
+`wayuse config` lists names and descriptions only. The image contains the full command lines, so keep secrets out of them.
+A shell such as Bash lets token holders run arbitrary commands even when `terminal.exec` is off.
 
 ## WAYUSE EXEC
+
+Set `terminal: {exec: {}}` to let token holders run their own commands.
 
 ```sh
 npx wayuse exec ps aux                      # run a command in the container
@@ -52,7 +54,7 @@ Commands inherit the server's environment and run as `user.name` (default `wayus
 They start in `/home/<user>`, or in the [workspace folder](container.md#workspace-folder) when the configuration gives one. `exec -w` specifies another directory.
 Install tools in `~/.local/bin` to keep them on `PATH` in the [home volume](container.md#home-volume).
 
-With `terminal.sudo: true`, commands can use passwordless sudo.
+With `user.sudo: true`, commands can use passwordless sudo.
 
 ```sh
 npx wayuse exec sudo apt-get update
@@ -69,17 +71,17 @@ The terminal resizes with the window. Use Back or click the exit message to retu
 
 ## PROTOCOL
 
-Connect to [`ws://<host>/exec`](../packages/server/README.md#exec). Without `terminal`, the server returns 404.
+Connect to `ws://<host>/exec` for a direct command or `ws://<host>/run` for a named command. A disabled endpoint returns 404.
 `wayuse exec` and `wayuse run` send a Bearer token. The browser terminal uses a [one-time ticket](tokens.md#the-server).
 
-The first text message can select a name from `terminal.run` with a terminal size.
+On `/run`, send a name from `terminal.run` and the terminal size in the first text message.
 The server closes with 1008 for an unknown name, a missing or invalid size, or a request that also gives `command` or `cwd`.
 
 ```json
 {"run": "bash", "tty": {"cols": 80, "rows": 24}}
 ```
 
-For direct execution, send a program and its arguments. The server passes them as they are without a shell.
+On `/exec`, send a program and its arguments in the first text message. The server passes them as they are without a shell.
 
 ```json
 {"command": ["ls", "-l", "/tmp"]}

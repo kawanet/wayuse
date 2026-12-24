@@ -16,9 +16,11 @@ const DEFAULT_UID = 1000
  * The user of the configuration. host is the uid of the user that builds, which Windows does not have.
  */
 export const userOf = (value: unknown, host: number | undefined): WayuseClient.Config["user"] => {
-    const user = recordOf<WayuseBuild.UserConfig>(value, "config.user", ["name", "uid"])
+    const user = recordOf<WayuseBuild.UserConfig>(value, "config.user", ["name", "uid", "sudo"])
     const name = stringOf(user.name, "config.user.name", NAME, DEFAULT_NAME)
+    const sudo = user.sudo ?? false
+    if (typeof sudo !== "boolean") throw new ConfigError("config.user.sudo must be true or false")
     const uid = user.uid ?? Math.max(host ?? 0, DEFAULT_UID)
-    if (Number.isSafeInteger(uid) && (uid as number) >= 1) return {name, uid: uid as number}
+    if (Number.isSafeInteger(uid) && (uid as number) >= 1) return {name, uid: uid as number, sudo}
     throw new ConfigError(`config.user.uid must be an integer of 1 or more: ${JSON.stringify(uid)}`)
 }

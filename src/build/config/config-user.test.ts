@@ -39,10 +39,10 @@ describe(TITLE, () => {
     })
 
     it("names the user wayuse unless user.name says otherwise", () => {
-        assert.deepEqual(userOf(undefined, 1001), {name: "wayuse", uid: 1001})
-        assert.deepEqual(userOf({uid: 2000}, 1001), {name: "wayuse", uid: 2000})
-        assert.deepEqual(userOf({name: "alice"}, 1001), {name: "alice", uid: 1001})
-        assert.deepEqual(userOf({name: "_dev-1", uid: 2000}, 1001), {name: "_dev-1", uid: 2000})
+        assert.deepEqual(userOf(undefined, 1001), {name: "wayuse", uid: 1001, sudo: false})
+        assert.deepEqual(userOf({uid: 2000}, 1001), {name: "wayuse", uid: 2000, sudo: false})
+        assert.deepEqual(userOf({name: "alice"}, 1001), {name: "alice", uid: 1001, sudo: false})
+        assert.deepEqual(userOf({name: "_dev-1", uid: 2000}, 1001), {name: "_dev-1", uid: 2000, sudo: false})
         assert.equal(userOf({name: "a".repeat(32)}, 1001).name, "a".repeat(32))
     })
 

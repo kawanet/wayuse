@@ -15,12 +15,14 @@ const OPTIONS = {
     workdir: {type: "string", short: "w"},
 } as const
 
-type Target = {command: string[], cwd?: string, tty?: boolean} | {run: string, tty: true}
+type Target =
+    | {name: "exec", command: string[], cwd?: string, tty?: boolean}
+    | {name: "run", run: string, tty: true}
 type ExecExit = WayuseClient.ExecExit
 type ExecPause = WayuseClient.ExecPause
 type ExecResize = WayuseClient.ExecResize
 
-const NO_TERMINAL = "the image runs no command: its configuration has no terminal\n"
+const disabled = (name: Target["name"]) => `terminal.${name} is not enabled in this image\n`
 
 // The low mark keeps the output busy while the server hears it may go on. The high one bounds the memory. The STDIN waits on the same marks.
 const HIGH_WATER = 1024 * 1024
@@ -56,7 +58,7 @@ const execOf = (url: string, target: Target, io: CLIIO) => new Promise<ExecExit 
     ws.addEventListener("open", () => {
         opened = true
         if (tty) terminal = openTerminal(io, size => ws.send(JSON.stringify({tty: size} satisfies ExecResize)))
-        const request: WayuseClient.ExecRequest | WayuseClient.RunRequest = "run" in target
+        const request: WayuseClient.ExecRequest | WayuseClient.RunRequest = target.name === "run"
             ? {run: target.run, tty: terminal!.size}
             : {command: target.command, cwd: target.cwd, tty: terminal?.size}
         ws.send(JSON.stringify(request))
@@ -137,7 +139,7 @@ const runExec = async (target: Target, io: CLIIO): Promise<number> => {
     }
 
     const client = clientOf(io)
-    const url = client.wsUrlOf("exec")
+    const url = client.wsUrlOf(target.name)
     const exit = await execOf(url, target, io)
     if (exit) {
         if (exit.message) io.stderr.write(`${exit.message}\n`)
@@ -146,7 +148,7 @@ const runExec = async (target: Target, io: CLIIO): Promise<number> => {
 
     // A refusal says nothing of itself. The likeliest one is told from the configuration.
     const {terminal} = await client.getConfig()
-    io.stderr.write(terminal ? `${url} refused the WebSocket\n` : NO_TERMINAL)
+    io.stderr.write(terminal?.[target.name] ? `${url} refused the WebSocket\n` : disabled(target.name))
     return EXIT_FAILURE
 }
 
@@ -155,7 +157,7 @@ export const execCommand: CommandHandler = async (args, io) => {
     const end = commandAt(args, OPTIONS)
     const {values} = parseArgs({args: args.slice(0, end), allowPositionals: true, options: OPTIONS})
     if (end === args.length) throw new UsageError("exec takes a command")
-    return await runExec({command: args.slice(end), tty: values.tty, cwd: values.workdir}, withEnvFiles(io, values["env-file"]))
+    return await runExec({name: "exec", command: args.slice(end), tty: values.tty, cwd: values.workdir}, withEnvFiles(io, values["env-file"]))
 }
 
 /** Without a name, listing the choices needs no terminal. */
@@ -164,14 +166,14 @@ export const runNamedCommand: CommandHandler = async (args, io) => {
     if (positionals.length > 1) throw new UsageError("run takes at most one name")
     io = withEnvFiles(io, values["env-file"])
     const [name] = positionals
-    if (name != null) return await runExec({run: name, tty: true}, io)
+    if (name != null) return await runExec({name: "run", run: name, tty: true}, io)
 
     const {terminal} = await clientOf(io).getConfig()
-    if (!terminal) {
-        io.stderr.write(NO_TERMINAL)
+    if (!terminal?.run) {
+        io.stderr.write(disabled("run"))
         return EXIT_FAILURE
     }
-    for (const [key, {description}] of Object.entries(terminal.run ?? {})) {
+    for (const [key, {description}] of Object.entries(terminal.run)) {
         io.stdout.write(description ? `${key}  ${description}\n` : `${key}\n`)
     }
     return 0

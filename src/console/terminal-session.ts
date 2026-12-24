@@ -1,4 +1,4 @@
-// A command in a terminal of the console, over the WebSocket of /exec. It touches neither the page nor xterm.js, so a test runs it in Node.js.
+// A command in a terminal of the console, over the WebSocket of /run. It touches neither the page nor xterm.js, so a test runs it in Node.js.
 
 import type {WayuseClient} from "wayuse"
 import {STDERR, STDIN, STDOUT, frameOf} from "../api/exec-protocol.ts"

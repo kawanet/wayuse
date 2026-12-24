@@ -1,4 +1,4 @@
-// What a command run for /exec does alike, with pipes or in a terminal.
+// What a command run for /exec or /run does alike, with pipes or in a terminal.
 
 import {statSync} from "node:fs"
 import type {WayuseClient} from "wayuse"

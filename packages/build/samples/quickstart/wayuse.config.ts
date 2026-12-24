@@ -39,6 +39,7 @@ export default defineConfig({
     user: {
         name: "wayuse",
         uid: Math.max(process.getuid?.() ?? 0, 1000),
+        sudo: false,
     },
     screen: {
         outputs: 1,
@@ -55,12 +56,12 @@ export default defineConfig({
         "fonts-noto-core",
     ],
     terminal: {
+        exec: {},
         run: {
             bash: {
                 command: "/usr/bin/bash",
                 description: "Bash shell",
             },
         },
-        sudo: false,
     },
 })

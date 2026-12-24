@@ -54,6 +54,7 @@ export const resolveConfig = (input: Input, file: string): Resolved => {
         if (name != null) packages.push(stringOf(name, `config.packages[${i}]`, APT_PACKAGE, ""))
     })
 
+    const terminal = terminalOf(config.terminal)
     const resolved: Resolved = {
         wayuse: {build: {version: VERSION, config: file}},
         node: nodeOf(config.node),
@@ -65,8 +66,7 @@ export const resolveConfig = (input: Input, file: string): Resolved => {
         // Written out either way, so the server opens its APIs for false alone and never for a missing item.
         auth: auth ? {audience: stringOf(auth.audience, "config.auth.audience", AUDIENCE, DEFAULT_AUDIENCE)} : false,
         ...(pages && {console: pages}),
-        // Present only when given, so an image runs no command unless its owner says so.
-        ...(config.terminal != null && {terminal: terminalOf(config.terminal)}),
+        ...(terminal && {terminal}),
     }
 
     const problem = terminalProblemOf(resolved)

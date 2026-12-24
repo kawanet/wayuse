@@ -14,6 +14,7 @@ export default defineConfig({
     },
     user: {
         name: "wayuse",
+        sudo: true,
     },
     docker: {
         from: "node:26-trixie",
@@ -64,7 +65,7 @@ export default defineConfig({
         "vim",
     ],
     terminal: {
-        sudo: true,
+        exec: {},
         run: {
             bash: {
                 command: "/usr/bin/bash",

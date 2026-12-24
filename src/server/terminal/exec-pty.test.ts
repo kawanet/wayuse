@@ -50,17 +50,17 @@ describe(TITLE, () => {
     let server: http.Server
     let origin: string
 
-    const open = () => connect(`ws://${origin}/exec`, ["v1.wayuse", `ticket.${tickets.issue()}`])
+    const open = (path = "exec") => connect(`ws://${origin}/${path}`, ["v1.wayuse", `ticket.${tickets.issue()}`])
 
-    const exec = async (request: unknown): Promise<Received> => {
-        const ws = await open()
+    const exec = async (request: unknown, path = "exec"): Promise<Received> => {
+        const ws = await open(path)
         const received = receive(ws)
         ws.send(JSON.stringify(request))
         return received
     }
 
     before(async () => {
-        const config = resolveConfig({terminal: {run: {ok: {command: "/bin/true"}, test: {command: "false || printf hello | tr a-z A-Z"}, missing: {command: "/wayuse/no-such-file"}}}}, "wayuse.config.ts")
+        const config = resolveConfig({terminal: {exec: {}, run: {ok: {command: "/bin/true"}, test: {command: "false || printf hello | tr a-z A-Z"}, missing: {command: "/wayuse/no-such-file"}}}}, "wayuse.config.ts")
         server = http.createServer().on("upgrade", await createUpgradeHandler({auth: {audience: "wayuse"}, config, tickets, vncPort: () => 9, log: line => lines.push(line)}))
         await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve))
         origin = `127.0.0.1:${(server.address() as net.AddressInfo).port}`
@@ -83,18 +83,25 @@ describe(TITLE, () => {
         assert.equal(output, `xterm-256color ${process.env.SHELL}`)
     })
 
+    it("rejects requests sent to the other endpoint", async () => {
+        const invalid = {code: 1008, reason: "Invalid request"}
+        assert.deepEqual((await exec({run: "ok", tty: TTY})).close, invalid)
+        assert.deepEqual((await exec({command: ["true"], tty: TTY}, "run")).close, invalid)
+        assert.deepEqual((await exec({run: "ok", command: ["true"], tty: TTY})).close, invalid)
+    })
+
     it("resolves names to executable paths or shell lines on the server", async () => {
-        assert.deepEqual((await exec({run: "ok", tty: TTY})).exit, {code: 0})
-        assert.equal((await exec({run: "test", tty: TTY})).output, "HELLO")
-        assert.equal((await exec({run: "missing", tty: TTY})).exit?.code, 127)
+        assert.deepEqual((await exec({run: "ok", tty: TTY}, "run")).exit, {code: 0})
+        assert.equal((await exec({run: "test", tty: TTY}, "run")).output, "HELLO")
+        assert.equal((await exec({run: "missing", tty: TTY}, "run")).exit?.code, 127)
     })
 
     it("distinguishes unknown names from malformed requests after authentication", async () => {
         for (const run of ["unknown", "constructor", "__proto__"]) {
-            assert.deepEqual((await exec({run, tty: TTY})).close, {code: 1008, reason: "Unknown command name"})
+            assert.deepEqual((await exec({run, tty: TTY}, "run")).close, {code: 1008, reason: "Unknown command name"})
         }
         for (const request of [{run: "ok"}, {run: "unknown", tty: {}}, {run: 1, tty: TTY}, {run: "ok", tty: TTY, command: ["true"]}, {run: "ok", tty: TTY, cwd: "/"}]) {
-            assert.deepEqual((await exec(request)).close, {code: 1008, reason: "Invalid request"})
+            assert.deepEqual((await exec(request, "run")).close, {code: 1008, reason: "Invalid request"})
         }
     })
 

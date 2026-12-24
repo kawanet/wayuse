@@ -35,7 +35,7 @@ const terminalOf = (size?: {columns: number, rows: number}) => {
 }
 
 const listen = async () => {
-    const config = resolveConfig({terminal: {run: {check: {command: "test -t 0 && echo ready", description: "Check the TTY"}, other: {command: "true"}}}}, "wayuse.config.ts")
+    const config = resolveConfig({terminal: {exec: {}, run: {check: {command: "test -t 0 && echo ready", description: "Check the TTY"}, other: {command: "true"}}}}, "wayuse.config.ts")
     const tickets = createAuthTickets()
     const fake = createFakeServer({config})
     const server = http.createServer().on("upgrade", await createUpgradeHandler({config, auth: fake.auth, tickets, vncPort: () => 9, log: () => 0}))

@@ -43,7 +43,7 @@ const listen = async (handler: Awaited<ReturnType<typeof createUpgradeHandler>>)
 describe(TITLE, () => {
     const tickets = createAuthTickets()
     const lines: string[] = []
-    const config = resolveConfig({terminal: {}}, "wayuse.config.ts")
+    const config = resolveConfig({terminal: {exec: {}}}, "wayuse.config.ts")
     let server: http.Server
     let origin: string
 

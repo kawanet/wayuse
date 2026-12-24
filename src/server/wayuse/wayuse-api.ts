@@ -8,7 +8,7 @@ import {getStatus} from "./status.ts"
 export const createWayuseApp = ({config}: Pick<ServerDeps, "config">): Hono => {
     const app = new Hono()
 
-    // Publish only the label of each entry. The same config resolves names for /exec.
+    // Publish only the label of each entry. The same config resolves names for /run.
     const run = config.terminal?.run
     const visible = run ? Object.fromEntries(Object.entries(run).map(([name, {description}]) => [name, {description}])) : undefined
     const published = visible ? {...config, terminal: {...config.terminal, run: visible}} : config
