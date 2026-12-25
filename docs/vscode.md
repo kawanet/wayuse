@@ -54,11 +54,11 @@ VS Code checks a token of its own, and knows nothing of the tokens of wayuse.
 2. The server returns the connection token of VS Code.
 3. The page goes on to `<URL of VS Code>/?tkn=<token>`. VS Code keeps the token in a cookie, and takes it off the URL.
 
-The connection token is made when the container starts, and stays the same until the container is made again.
-A browser signs in again after that, and stays signed in when VS Code alone starts again.
+The connection token is made when the container starts, and stays in the container.
+A browser signs in again after the container restarts, and stays signed in when VS Code alone does.
 
 ## WHO CAN USE IT
 
 - VS Code has a terminal. Anyone with a token of wayuse can run commands as the user of the container, even without `terminal`.
-- A browser that has signed in keeps its access until the container is made again, even if its token of wayuse expires.
+- A browser that has signed in keeps its access until the container restarts, even if its token of wayuse expires.
 - The cookie belongs to the host name, whatever the port. Two containers that a browser reaches under one host name take turns: opening one signs the other out.

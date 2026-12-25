@@ -275,7 +275,7 @@ export declare namespace WayuseClient {
         videoGeometry?: string
     }
 
-    /** The token that signs a browser in to VS Code: "/?tkn=<token>" of VS Code. It works until the container is made again. */
+    /** The token that signs a browser in to VS Code: "/?tkn=<token>" of VS Code. It works until the container restarts. */
     interface VscodeToken {
         token: string
     }
