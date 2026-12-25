@@ -1,11 +1,8 @@
 // The controls of the API form. They hold what is entered, and show the status, the response and the picture.
 
 import {HTML} from "html-ele"
-import {type Field, type Values, CLICKABLE, optionsOf} from "./api-endpoints.ts"
+import {type Values, CLICKABLE, INPUTS, SELECTS, optionsOf} from "./api-endpoints.ts"
 import {$} from "./console-client.ts"
-
-export const SELECTS: Field[] = ["slot", "id", "context"]
-export const INPUTS: Field[] = ["url", "width", "height", "x", "y", "button", "keys", "text", "expression"]
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 

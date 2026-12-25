@@ -1,12 +1,16 @@
 // The APIs the console's form offers, each with the wayuse command that does the same.
 
 import {type ENode, EN} from "html-ele"
+import type {WayuseClient} from "wayuse"
 import {CHROME_CLICKABLE, CHROME_ENDPOINTS} from "./api-endpoints-chrome.ts"
 
 /** The form's fields. A path takes them as `:name`, a body as its items, a command as its arguments. */
-export type Field = "slot" | "id" | "url" | "width" | "height" | "context" | "x" | "y" | "button" | "keys" | "text" | "expression"
+export type Field = "slot" | "id" | "url" | "width" | "height" | "context" | "x" | "y" | "button" | "keys" | "text" | "key" | "expression"
 
 export type Values = Partial<Record<Field, string>>
+
+export const SELECTS: Field[] = ["slot", "id", "context"]
+export const INPUTS: Field[] = ["url", "width", "height", "x", "y", "button", "keys", "text", "key", "expression"]
 
 export interface Endpoint {
     method: "GET" | "PUT" | "POST" | "DELETE"
@@ -38,6 +42,7 @@ export const ENDPOINTS: Endpoint[] = [
     {method: "POST", path: "app/opencode/pair", app: "opencode", note: "Issues a code that signs one browser in to opencode, at x/opencode/#pair=<code>."},
     {method: "GET", path: "clipboard", cli: ["clipboard", "get"], note: "The text on the clipboard, which all screens share."},
     {method: "PUT", path: "clipboard", body: ["text"], cli: ["clipboard", "set"], stdin: "text", note: "Puts the text on the clipboard. Pasting it is a key press: ctrl+v."},
+    {method: "POST", path: "ssh/authorized_keys", body: ["key"], note: "Adds one OpenSSH public key to ~/.ssh/authorized_keys."},
     {method: "GET", path: "wayuse/status", cli: ["status"], note: "The load and the memory of the host."},
     {method: "GET", path: "wayuse/config", cli: ["config"], note: "The configuration the image was built from."},
     {method: "GET", path: "auth/me", cli: ["auth", "me"], note: "The claims of the token, as the server reads them."},
@@ -47,6 +52,15 @@ export const ENDPOINTS: Endpoint[] = [
 
 /** What tells one endpoint from another, for the form to remember the choice by. */
 export const keyOf = (endpoint: Endpoint): string => `${endpoint.method} ${endpoint.path}`
+
+/** The endpoints the server exposes under this image's configuration. */
+export const endpointsFor = (config: WayuseClient.Config): Endpoint[] => ENDPOINTS.filter(endpoint => {
+    if (endpoint.app && !config.apps[endpoint.app]) return false
+    // Adding an SSH key or issuing a WebSocket ticket is refused when tokens are disabled.
+    if (endpoint.path === "ssh/authorized_keys" && (!config.terminal?.ssh || config.auth === false)) return false
+    if (endpoint.path === "auth/ticket" && config.auth === false) return false
+    return true
+})
 
 /** The capture a click on the shown picture is sent to, by the path of the capture it came from. */
 export const CLICKABLE: Record<string, {field: "slot" | "id", click: string}> = {
