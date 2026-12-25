@@ -132,6 +132,7 @@ terminal: {
 
 sshd reads them beside `~/.ssh/authorized_keys`. To change them, edit the configuration and build again.
 It reads `/etc/wayuse/config/authorized_keys` too, which the build does not write. Mount a file there to add keys without a build.
+Removing a key here does not remove one that `ssh-key add` put in `~/.ssh/authorized_keys`.
 
 ### The context of the server
 
