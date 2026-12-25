@@ -1,9 +1,9 @@
 // The form that tries each API: it shows the request, the wayuse command that does the same, and the response.
 
 import {HTML} from "html-ele"
-import {INPUTS, SELECTS, clearImage, control, copy, fill, image, pretty, setStatus, showImage, values} from "./api-controls.ts"
+import {INPUTS, SELECTS, clearImage, control, fill, image, pretty, setStatus, showImage, values} from "./api-controls.ts"
 import {type Endpoint, type Field, CLICKABLE, ENDPOINTS, cliOf, endpointGroupsOf, fieldsOf, keyOf, requestOf} from "./api-endpoints.ts"
-import {$, BASE, createConsoleClient, showHost, showTabs} from "./console-client.ts"
+import {$, BASE, copyField, createConsoleClient, showHost, showTabs} from "./console-client.ts"
 import {imagePixelOf} from "./console-util.ts"
 
 const client = createConsoleClient()
@@ -155,7 +155,7 @@ const init = async (): Promise<void> => {
     for (const id of ["endpoint", ...SELECTS]) control(id).addEventListener("change", update)
     for (const id of INPUTS) control(id).addEventListener("input", update)
     $("reload").addEventListener("click", () => void loadOptions(hasChrome).then(update))
-    $("copy").addEventListener("click", () => void copy())
+    $("copy").addEventListener("click", () => void copyField($<HTMLTextAreaElement>("cli"), $("copy")))
     $("run").addEventListener("click", () => void run())
     image().addEventListener("click", event => void clickImage(event))
 }
