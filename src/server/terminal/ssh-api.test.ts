@@ -70,7 +70,9 @@ describe(TITLE, () => {
         const {post} = sshServer(homeDir)
         const file = join(homeDir, ".ssh", "authorized_keys")
         await mkdir(file, {recursive: true})
-        assert.equal((await post(JSON.stringify({key: ED25519}))).status, 500)
+        const res = await post(JSON.stringify({key: ED25519}))
+        assert.equal(res.status, 409)
+        assert.deepEqual(await res.json(), {error: {message: "Cannot read authorized_keys: EISDIR"}})
         assert.equal((await stat(file)).isDirectory(), true)
     }))
 
