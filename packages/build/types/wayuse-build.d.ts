@@ -71,6 +71,7 @@ export declare namespace WayuseBuild {
         chrome?: ChromeConfig
         opencode?: OpencodeConfig
         redir?: RedirConfig
+        vscode?: VscodeConfig
     }
 
     interface ChromeConfig {
@@ -86,6 +87,9 @@ export declare namespace WayuseBuild {
 
     /** The web UI of opencode, on a port of its own. Whoever has a token can run commands through it, as with terminal. It has no items yet: give {}. */
     type OpencodeConfig = Record<string, never>
+
+    /** VS Code for the web, on a port of its own. Whoever has a token can run commands through it, as with terminal. It has no items yet: give {}. */
+    type VscodeConfig = Record<string, never>
 
     interface RedirConfig {
         /** The ports to listen on, each with where it forwards to, such as {8787: "host.docker.internal:8787"}. Without one, redir is not installed. */

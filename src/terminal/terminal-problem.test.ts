@@ -26,4 +26,9 @@ describe(TITLE, () => {
         assert.equal(terminalProblemOf({auth: false, apps: {chrome: {channel: "stable", env: {}, policies: {}}}}), undefined)
         assert.equal(terminalProblemOf({auth: {audience: "wayuse"}, apps: {opencode: {}}}), undefined)
     })
+
+    it("refuses VS Code in an image that checks no token, and lets it be in any other", () => {
+        assert.match(terminalProblemOf({auth: false, apps: {vscode: {}}})!, /^config\.auth is false, and config\.apps\.vscode is set\. /)
+        assert.equal(terminalProblemOf({auth: {audience: "wayuse"}, apps: {vscode: {}}}), undefined)
+    })
 })

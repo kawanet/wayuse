@@ -13,6 +13,7 @@ const rollupConfig: RollupOptions = {
         vnc: "../src/console/vnc.ts",
         terminal: "../src/console/terminal.ts",
         opencode: "../src/console/opencode.ts",
+        vscode: "../src/console/vscode.ts",
     },
 
     // Bare specifiers stay external; only relative paths are bundled.

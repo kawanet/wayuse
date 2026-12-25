@@ -13,6 +13,7 @@ import {screenOf} from "./config/config-screen.ts"
 import {terminalOf} from "./config/config-terminal.ts"
 import {timezoneOf} from "./config/config-timezone.ts"
 import {userOf} from "./config/config-user.ts"
+import {vscodeOf} from "./config/config-vscode.ts"
 import {VERSION} from "./version.ts"
 
 type Input = WayuseBuild.Config
@@ -32,12 +33,13 @@ export const defineConfig: typeof declared.defineConfig = config => config
  */
 export const resolveConfig = (input: Input, file: string): Resolved => {
     const config = recordOf<Input>(input ?? {}, "config", ["output", "docker", "devcontainer", "node", "apps", "timezone", "user", "screen", "packages", "auth", "console", "terminal"])
-    const apps = recordOf<WayuseBuild.AppsConfig>(config.apps, "config.apps", ["chrome", "opencode", "redir"])
+    const apps = recordOf<WayuseBuild.AppsConfig>(config.apps, "config.apps", ["chrome", "opencode", "redir", "vscode"])
     const pages = consoleOf(config.console)
 
     const installed: Resolved["apps"] = {}
     if (apps.chrome != null) installed.chrome = chromeOf(apps.chrome)
     if (apps.opencode != null) installed.opencode = opencodeOf(apps.opencode, pages)
+    if (apps.vscode != null) installed.vscode = vscodeOf(apps.vscode, pages)
     // A redir with no port would have nothing to run, so each port can be commented out alone.
     const redir = apps.redir == null ? undefined : redirOf(apps.redir)
     if (redir && Object.keys(redir.ports).length) installed.redir = redir

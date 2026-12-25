@@ -26,6 +26,14 @@ export const pairingLinkOf = (address: string, code: string): string | undefined
     return new URL(`auth/connect/${encodeURIComponent(code)}`, base).href
 }
 
+/** The link that signs a browser in to VS Code, at the address where that browser reaches it. What the address asks to open, such as ?folder=, is kept. */
+export const tokenLinkOf = (address: string, token: string): string | undefined => {
+    const link = URL.parse(address)
+    if (link?.protocol !== "http:" && link?.protocol !== "https:") return
+    link.searchParams.set("tkn", token)
+    return link.href
+}
+
 /** Whether the server itself refused the token. A server that is down, or a proxy's own error, says nothing of the token. */
 export const isRefusal = (error: unknown): boolean => (error as {status?: unknown} | null)?.status === 401
 

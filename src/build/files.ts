@@ -11,7 +11,7 @@ import {devcontainerOf} from "./devcontainer.ts"
 import {dockerBuildOf, dockerRunOf} from "./docker-scripts.ts"
 import {type BuildOptions, dockerfileOf} from "./dockerfile.ts"
 import {npmPackageOf} from "./npm-package.ts"
-import {chromeStartOf, opencodeStartOf, redirStartOf, sshHostKeyOf, swayStartOf, wayvncStartOf} from "./start-scripts.ts"
+import {chromeStartOf, opencodeStartOf, redirStartOf, sshHostKeyOf, swayStartOf, vscodeStartOf, wayvncStartOf} from "./start-scripts.ts"
 import {SWAY_CONFIG, swayConfigOf} from "./sway-config.ts"
 import {TERSER, bundleVendor} from "./vendor.ts"
 
@@ -68,12 +68,13 @@ export const generatedFilesOf = (config: Resolved, options: BuildOptions = {}): 
     const keys = config.terminal?.ssh?.authorizedKeys
     if (keys) files[`rootfs${BUILT_KEYS_FILE}`] = keys.join("\n") + "\n"
 
-    const {chrome, opencode, redir} = config.apps
+    const {chrome, opencode, redir, vscode} = config.apps
     if (chrome) files[`${SERVICE}/chrome-start.sh`] = chromeStartOf(config)
     // One file holds every policy. Chrome does not say which wins when two files name the same one.
     if (chrome) files[POLICIES] = JSON.stringify(chrome.policies, null, 2) + "\n"
     if (opencode) files[`${SERVICE}/opencode-start.sh`] = opencodeStartOf(config)
     if (redir) files[`${SERVICE}/redir-start.sh`] = redirStartOf(config)
+    if (vscode) files[`${SERVICE}/vscode-start.sh`] = vscodeStartOf(config)
 
     return files
 }

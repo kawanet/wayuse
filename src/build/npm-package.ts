@@ -9,6 +9,7 @@ export const APP_PACKAGES: Record<keyof WayuseClient.Config["apps"], Record<stri
     chrome: {"html-slim": "^0.5.0"},
     opencode: {},
     redir: {},
+    vscode: {},
 }
 
 /** What @wayuse/server needs for a terminal, as an optional peer too. Pinned, as a beta of the first version with builds for Linux. */

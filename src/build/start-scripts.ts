@@ -129,6 +129,30 @@ export OPENCODE_PASSWORD
 exec "$opencode" serve --hostname 127.0.0.1 --port 4096 --print-logs --log-level warn
 `.trimStart()
 
+/**
+ * /opt/wayuse/service.d/vscode-start.sh, for an image with VS Code.
+ */
+export const vscodeStartOf = (config: Resolved): string => `
+#!/bin/bash
+${headerOf(config)}
+# Starts VS Code for the web on a port of its own.
+set -euo pipefail
+
+# Kept while the container runs, so that browsers stay signed in after VS Code is started again.
+token=$XDG_RUNTIME_DIR/vscode-token
+[ -s "$token" ] || (umask 077; head -c 32 /dev/urandom | base64 -w0 | tr +/ -_ | tr -d = > "$token")
+
+# The server prints its URL with the token, which is kept out of the log of the container.
+exec /opt/vscode-server/bin/code-server \\
+    --host 127.0.0.1 \\
+    --port 8000 \\
+    --connection-token-file "$token" \\
+    --accept-server-license-terms \\
+    --default-folder "$PWD" \\
+    --log warn \\
+    > >(grep --line-buffered -v "tkn=")
+`.trimStart()
+
 const redirsOf = (config: Resolved): string => {
     const lines = Object.entries(config.apps.redir?.ports ?? {}).map(([port, target]) => `    "redir -n :${port} ${target}"`)
     return lines.join(" \\\n")

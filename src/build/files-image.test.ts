@@ -4,7 +4,7 @@ import {mkdtemp, readFile, readdir, rm, stat} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {describe, it} from "node:test"
-import {DEFAULT_CONFIG, DEFAULT_OPENCODE_ORIGIN, OPENCODE_PASSWORD_FILE} from "../server/defaults.ts"
+import {DEFAULT_CONFIG, DEFAULT_OPENCODE_ORIGIN, OPENCODE_PASSWORD_FILE, VSCODE_TOKEN_FILE} from "../server/defaults.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
 import {ECDSA_LINE, ED25519_LINE} from "../test-utils/ssh-public-keys.ts"
 import {resolveConfig} from "./config.ts"
@@ -143,6 +143,20 @@ describe(TITLE, () => {
         // The home is a volume, which would hide what the image has there.
         assert.doesNotMatch(files["Dockerfile"]!, /opencode/)
         assert.equal(generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))[name], undefined)
+    })
+
+    it("installs VS Code in the image, starts it on loopback alone, and only in an image with it", () => {
+        const name = "rootfs/opt/wayuse/service.d/vscode-start.sh"
+        const files = generatedFilesOf(resolveConfig({apps: {vscode: {}}}, "wayuse.config.ts"))
+        assert.match(files["Dockerfile"]!, /^ {4}curl .*\/server-linux-\$\{ARCH\}-web\/stable" \| tar zxf - --strip-components=1 -C \/opt\/vscode-server && \\$/m)
+        assert.match(files["Dockerfile"]!, /^ {4}sed -i '\/"nlsCoreBaseUrl":\/d' \/opt\/vscode-server\/product\.json$/m)
+        assert.match(files[name]!, /^exec \/opt\/vscode-server\/bin\/code-server \\\n {4}--host 127\.0\.0\.1 \\\n/m)
+        assert.ok(files[name]!.includes(`\ntoken=$XDG_RUNTIME_DIR/${VSCODE_TOKEN_FILE}\n`))
+        assert.ok(files[name]!.includes(' --connection-token-file "$token" '))
+        assert.ok(files[name]!.endsWith(' > >(grep --line-buffered -v "tkn=")\n'))
+        const without = generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))
+        assert.doesNotMatch(without["Dockerfile"]!, /vscode/)
+        assert.equal(without[name], undefined)
     })
 
     it("takes any patch of the build's minor for a wayuse package", () => {

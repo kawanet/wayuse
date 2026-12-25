@@ -77,6 +77,7 @@ The table shows the defaults before applying the sample configuration.
 | `apps.chrome.userAgent` | Chrome's own | Chrome's User-Agent. |
 | `apps.chrome.policies` | the two of the [sample](../packages/build/samples/quickstart/wayuse.config.ts) | Chrome's [managed policies](https://chromeenterprise.google/policies/). Given, they replace the defaults. |
 | `apps.opencode` | not installed | Runs the web UI of [opencode](opencode.md). Requires authentication and the console, and lets any token holder run arbitrary commands. |
+| `apps.vscode` | not installed | Runs [VS Code](vscode.md) for the web. Requires authentication and the console, and lets any token holder run arbitrary commands. |
 | `apps.redir` | not installed | Installs [redir](https://github.com/troglobit/redir) when at least one port is configured. |
 | `apps.redir.ports` | `{}` | The ports to listen on, each with where it forwards to, such as `{8787: "host.docker.internal:8787"}`. |
 | `timezone` | the time zone of the host that builds | IANA time zone of the container. |

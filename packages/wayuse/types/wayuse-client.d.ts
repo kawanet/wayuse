@@ -14,6 +14,7 @@ export declare namespace WayuseClient {
             chrome?: ChromeConfig
             opencode?: OpencodeConfig
             redir?: RedirConfig
+            vscode?: VscodeConfig
         }
         timezone: string
         /** The user the container runs as. */
@@ -40,6 +41,9 @@ export declare namespace WayuseClient {
 
     /** The web UI of opencode, on a port of its own. It has no items yet. */
     type OpencodeConfig = Record<string, never>
+
+    /** VS Code for the web, on a port of its own. It has no items yet. */
+    type VscodeConfig = Record<string, never>
 
     interface RedirConfig {
         ports: Record<number, string>
@@ -271,6 +275,11 @@ export declare namespace WayuseClient {
         videoGeometry?: string
     }
 
+    /** The token that signs a browser in to VS Code: "/?tkn=<token>" of VS Code. It works until the container restarts. */
+    interface VscodeToken {
+        token: string
+    }
+
     /** A code that signs one browser in to opencode, once: "/auth/connect/<code>" of opencode. */
     interface OpencodePair {
         code: string
@@ -357,6 +366,8 @@ export declare namespace WayuseClient {
         evaluateChromeTab(id: string, expression: string, options?: ChromeWaitOptions): Promise<ChromeEvaluateResult>
 
         pairOpencode(): Promise<OpencodePair>
+
+        getVscodeToken(): Promise<VscodeToken>
     }
 
     interface CLIOptions {

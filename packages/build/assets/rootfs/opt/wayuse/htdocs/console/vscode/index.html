@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} vscode</title>
+  <link rel="stylesheet" href="../css/console.css">
+  <link rel="stylesheet" href="../../custom/styles.css">
+  <script type="module" src="../js/vscode.js"></script>
+  <script type="module" src="../../custom/script.js"></script>
+</head>
+<body id="wayuse-vscode">
+<header class="header">
+  <div class="header-brand">
+    <span class="header-icon">{{icon}}</span>
+    <span class="header-title" id="name">{{title}}</span>
+    <span class="header-badge" id="host"></span>
+  </div>
+  <nav class="header-tabs">
+    <!-- The script shows a hidden tab in an image that has its page. -->
+    <a class="header-tab" id="opencode" href="../opencode/" hidden>OpenCode</a>
+    <a class="header-tab header-tab-on" id="vscode" href="./" aria-current="page">VS Code</a>
+    <a class="header-tab" id="terminal" href="../terminal/" hidden>Terminal</a>
+    <a class="header-tab" href="../monitor/">Monitor</a>
+    <a class="header-tab" href="../api/">API</a>
+  </nav>
+</header>
+
+<main class="dialog-main">
+  <form class="card dialog-card" id="form">
+    <ol class="dialog-steps">
+      <li>
+        <label for="url">Enter the URL where this browser opens VS Code.</label>
+        <input type="text" id="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:8000/">
+      </li>
+      <li>
+        <label for="open">Open VS Code, signed in.</label>
+        <!-- Enabled once the URL above is one to go to. -->
+        <button type="submit" class="button-main" id="open" disabled>Open VS Code</button>
+      </li>
+    </ol>
+    <p class="dialog-message is-error" id="message" hidden></p>
+  </form>
+</main>
+</body>
+</html>

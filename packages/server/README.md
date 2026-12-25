@@ -77,6 +77,12 @@ An image built with `apps.opencode` runs [opencode](https://github.com/kawanet/w
 |---|---|
 | `POST /app/opencode/pair` | A code that signs one browser in, as `{"code": "...", "expires_in": 300}`. Open `/auth/connect/<code>` of opencode with it. |
 
+An image built with `apps.vscode` runs [VS Code](https://github.com/kawanet/wayuse/blob/main/docs/vscode.md) on a port of its own, and has this.
+
+| Request | Response |
+|---|---|
+| `GET /app/vscode/token` | The token that signs a browser in, as `{"token": "..."}`. Open `/?tkn=<token>` of VS Code with it. |
+
 An error is answered as `{"error": {"message": "..."}}` with its status.
 The server takes its routes from `/`. A reverse proxy may put a path ahead of them.
 
