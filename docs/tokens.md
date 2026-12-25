@@ -71,4 +71,4 @@ JWT-protected WebSockets and `POST /auth/ticket` return 404. [SSH](terminal.md#s
 
 ## OUT OF SERVICE
 
-The server returns `503` even for `/ok` and the console if authentication is enabled without a public key, or if `auth: false` is combined with a JWT public key, `terminal.exec`, `terminal.run` or opencode.
+The server returns `503` even for `/ok` and the console if authentication is enabled without a public key, or if `auth: false` is combined with a JWT public key, `terminal.exec`, `terminal.run`, opencode or VS Code.
