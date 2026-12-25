@@ -22,7 +22,12 @@ export default defineConfig({
             EDITOR: "vim",
         },
         ports: [
+            // wayuse
             "0.0.0.0:9580:9580",
+            // OpenCode
+            // "127.0.0.1:4096:14096",
+            // CDP
+            // "127.0.0.1:9222:19222",
         ],
         hostname: pkg.name,
         homeVolume: "wayuse_home_wayuse",
@@ -47,6 +52,14 @@ export default defineConfig({
             },
         },
         opencode: {},
+        redir: {
+            ports: {
+                // OpenCode
+                // 14096: "127.0.0.1:4096",
+                // CDP
+                // 19222: "127.0.0.1:9222",
+            },
+        },
     },
     timezone: "Asia/Tokyo",
     screen: {
