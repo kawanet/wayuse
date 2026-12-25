@@ -121,6 +121,11 @@ describe(TITLE, () => {
         assert.deepEqual(resolveConfig({apps: {opencode: undefined}}, "wayuse.config.ts").apps, {})
     })
 
+    it("has VS Code only in an image that asks for it", () => {
+        assert.deepEqual(resolveConfig({apps: {vscode: {}}}, "wayuse.config.ts").apps, {vscode: {}})
+        assert.deepEqual(resolveConfig({apps: {vscode: undefined}}, "wayuse.config.ts").apps, {})
+    })
+
     it("keeps the build directory out of the resolved configuration", () => {
         assert.deepEqual(resolveConfig({output: {dir: "my-wayuse"}}, "wayuse.config.ts"), resolveConfig({}, "wayuse.config.ts"))
     })
@@ -142,6 +147,9 @@ describe(TITLE, () => {
         ["an opencode that is only said to be there", {apps: {opencode: true}}],
         ["opencode in an image that checks no token", {auth: false, apps: {opencode: {}}}],
         ["opencode in an image without the console", {console: false, apps: {opencode: {}}}],
+        ["an item of VS Code", {apps: {vscode: {port: 8000}}}],
+        ["VS Code in an image that checks no token", {auth: false, apps: {vscode: {}}}],
+        ["VS Code in an image without the console", {console: false, apps: {vscode: {}}}],
         ["a redir port that is not a number", {apps: {redir: {ports: {cdp: "127.0.0.1:9222"}}}}],
         ["a redir port below 1024", {apps: {redir: {ports: {80: "127.0.0.1:8080"}}}}],
         ["a redir target with shell syntax", {apps: {redir: {ports: {9223: "127.0.0.1:9222; id"}}}}],

@@ -14,6 +14,7 @@ export declare namespace WayuseClient {
             chrome?: ChromeConfig
             opencode?: OpencodeConfig
             redir?: RedirConfig
+            vscode?: VscodeConfig
         }
         timezone: string
         /** The user the container runs as. */
@@ -40,6 +41,9 @@ export declare namespace WayuseClient {
 
     /** The web UI of opencode, on a port of its own. It has no items yet. */
     type OpencodeConfig = Record<string, never>
+
+    /** VS Code for the web, on a port of its own. It has no items yet. */
+    type VscodeConfig = Record<string, never>
 
     interface RedirConfig {
         ports: Record<number, string>

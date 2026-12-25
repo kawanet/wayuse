@@ -17,3 +17,6 @@ export const DEFAULT_OPENCODE_ORIGIN = "http://127.0.0.1:4096"
 
 // Where the start script of opencode leaves the password for this server, under XDG_RUNTIME_DIR.
 export const OPENCODE_PASSWORD_FILE = "opencode-password"
+
+// Where the start script of VS Code leaves its connection token for this server, under XDG_RUNTIME_DIR.
+export const VSCODE_TOKEN_FILE = "vscode-token"

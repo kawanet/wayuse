@@ -129,6 +129,40 @@ export OPENCODE_PASSWORD
 exec "$opencode" serve --hostname 127.0.0.1 --port 4096 --print-logs --log-level warn
 `.trimStart()
 
+/**
+ * /opt/wayuse/service.d/vscode-start.sh, for an image with VS Code.
+ */
+export const vscodeStartOf = (config: Resolved): string => `
+#!/bin/bash
+${headerOf(config)}
+# Starts VS Code for the web on a port of its own. Its first start installs it in the home volume.
+set -euo pipefail
+
+server=$HOME/.vscode/server-web
+case $(uname -m) in aarch64) arch=arm64 ;; *) arch=x64 ;; esac
+if [ ! -x "$server/bin/code-server" ]; then
+    # Moved into place when it is whole, so a download that stopped is not taken for an installed one.
+    rm -rf "$server.tmp"
+    mkdir -p "$server.tmp"
+    curl -fsSL "https://update.code.visualstudio.com/latest/server-linux-$arch-web/stable" | tar xz --strip-components=1 -C "$server.tmp"
+    mv "$server.tmp" "$server"
+fi
+
+# Kept while the container runs, so that browsers stay signed in after VS Code is started again.
+token=$XDG_RUNTIME_DIR/vscode-token
+[ -s "$token" ] || (umask 077; head -c 32 /dev/urandom | base64 -w0 | tr +/ -_ | tr -d = > "$token")
+
+# The server prints its URL with the token, which is kept out of the log of the container.
+exec "$server/bin/code-server" \\
+    --host 127.0.0.1 \\
+    --port 8000 \\
+    --connection-token-file "$token" \\
+    --accept-server-license-terms \\
+    --default-folder "$PWD" \\
+    --log warn \\
+    > >(grep --line-buffered -v "tkn=")
+`.trimStart()
+
 const redirsOf = (config: Resolved): string => {
     const lines = Object.entries(config.apps.redir?.ports ?? {}).map(([port, target]) => `    "redir -n :${port} ${target}"`)
     return lines.join(" \\\n")

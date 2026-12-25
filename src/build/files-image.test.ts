@@ -4,7 +4,7 @@ import {mkdtemp, readFile, readdir, rm, stat} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {describe, it} from "node:test"
-import {DEFAULT_CONFIG, DEFAULT_OPENCODE_ORIGIN, OPENCODE_PASSWORD_FILE} from "../server/defaults.ts"
+import {DEFAULT_CONFIG, DEFAULT_OPENCODE_ORIGIN, OPENCODE_PASSWORD_FILE, VSCODE_TOKEN_FILE} from "../server/defaults.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
 import {ECDSA_LINE, ED25519_LINE} from "../test-utils/ssh-public-keys.ts"
 import {resolveConfig} from "./config.ts"
@@ -142,6 +142,20 @@ describe(TITLE, () => {
         assert.ok(files[name]!.endsWith(" --print-logs --log-level warn\n"))
         // The home is a volume, which would hide what the image has there.
         assert.doesNotMatch(files["Dockerfile"]!, /opencode/)
+        assert.equal(generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))[name], undefined)
+    })
+
+    it("installs VS Code at its first start, on loopback alone, and only in an image with it", () => {
+        const name = "rootfs/opt/wayuse/service.d/vscode-start.sh"
+        const files = generatedFilesOf(resolveConfig({apps: {vscode: {}}}, "wayuse.config.ts"))
+        assert.match(files[name]!, /^if \[ ! -x "\$server\/bin\/code-server" \]; then$/m)
+        assert.match(files[name]!, /^ {4}curl .*\/server-linux-\$arch-web\/stable" \| tar xz /m)
+        assert.match(files[name]!, /^exec "\$server\/bin\/code-server" \\\n {4}--host 127\.0\.0\.1 \\\n/m)
+        // Where the server looks for it.
+        assert.ok(files[name]!.includes(`\ntoken=$XDG_RUNTIME_DIR/${VSCODE_TOKEN_FILE}\n`))
+        assert.ok(files[name]!.includes(' --connection-token-file "$token" '))
+        assert.ok(files[name]!.endsWith(' > >(grep --line-buffered -v "tkn=")\n'))
+        assert.doesNotMatch(files["Dockerfile"]!, /vscode/)
         assert.equal(generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))[name], undefined)
     })
 
