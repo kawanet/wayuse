@@ -12,6 +12,7 @@ import {jwtCommand} from "./cli-jwt.ts"
 import {packageOf, runPackage} from "./cli-package.ts"
 import {profileFileOf} from "./cli-profile.ts"
 import {slotCommand} from "./cli-slot.ts"
+import {sshKeyCommand} from "./cli-ssh-key.ts"
 import {sshProxyCommand} from "./cli-ssh-proxy.ts"
 import {CLIENT_USAGE} from "./usage.ts"
 import {VERSION} from "./version.ts"
@@ -35,6 +36,7 @@ const COMMANDS: Record<string, CommandHandler> = {
     jwt: jwtCommand,
     exec: execCommand,
     run: runNamedCommand,
+    "ssh-key": sshKeyCommand,
     "ssh-proxy": sshProxyCommand,
     help: runHelp,
 }
