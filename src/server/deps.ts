@@ -11,6 +11,8 @@ export interface ServerDeps {
     exec: Exec
     /** XDG_RUNTIME_DIR, where the wayvnc service puts the control socket of each wayvnc. */
     runtimeDir: string
+    /** The home of the server's user, where sshd reads .ssh/authorized_keys. */
+    homeDir: string
     /** Where Chrome's DevTools Protocol is reached. */
     cdpOrigin: string
     /** Where opencode is reached. */

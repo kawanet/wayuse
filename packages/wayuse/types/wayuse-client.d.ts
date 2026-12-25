@@ -174,6 +174,15 @@ export declare namespace WayuseClient {
         text: string
     }
 
+    /** A public key that SSH lets in. */
+    interface SshKey {
+        /** Such as "ssh-ed25519". */
+        keytype: string
+        /** As ssh-keygen -l prints it: "SHA256:...". */
+        fingerprint: string
+        comment: string
+    }
+
     /** The load and the memory of the host. */
     interface Status {
         /** From node:os. The hostname is the host's when the container runs with --uts=host. */
@@ -328,6 +337,8 @@ export declare namespace WayuseClient {
         getClipboard(): Promise<string>
         /** Resolves to the text as read back. Pasting it is keySlot() with "ctrl+v". */
         setClipboard(text: string): Promise<string>
+        /** Adds the one line of an OpenSSH public key file. Of a key that is there already it rejects with 409. */
+        addSshKey(key: string): Promise<SshKey>
         getStatus(): Promise<Status>
 
         getChromeTabs(): Promise<ChromeTab[]>
