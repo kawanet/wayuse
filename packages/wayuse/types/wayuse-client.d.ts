@@ -275,6 +275,11 @@ export declare namespace WayuseClient {
         videoGeometry?: string
     }
 
+    /** The token that signs a browser in to VS Code: "/?tkn=<token>" of VS Code. It works until the container is made again. */
+    interface VscodeToken {
+        token: string
+    }
+
     /** A code that signs one browser in to opencode, once: "/auth/connect/<code>" of opencode. */
     interface OpencodePair {
         code: string
@@ -361,6 +366,8 @@ export declare namespace WayuseClient {
         evaluateChromeTab(id: string, expression: string, options?: ChromeWaitOptions): Promise<ChromeEvaluateResult>
 
         pairOpencode(): Promise<OpencodePair>
+
+        getVscodeToken(): Promise<VscodeToken>
     }
 
     interface CLIOptions {

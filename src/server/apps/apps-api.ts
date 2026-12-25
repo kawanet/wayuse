@@ -12,6 +12,7 @@ export const createAppsApp = async (deps: ServerDeps): Promise<Hono> => {
     // Imported only then, so an image without an application loads neither its code nor what that depends on.
     if (deps.config.apps.chrome) app.route("/", (await import("../chrome/chrome-api.ts")).createChromeApp(deps))
     if (deps.config.apps.opencode) app.route("/", (await import("../opencode/opencode-api.ts")).createOpencodeApp(deps))
+    if (deps.config.apps.vscode) app.route("/", (await import("../vscode/vscode-api.ts")).createVscodeApp(deps))
 
     // Said in words, so a caller does not take it for a path that was misspelled.
     app.all("/app/:name/*", c => {

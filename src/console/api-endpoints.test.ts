@@ -130,7 +130,7 @@ describe(TITLE, () => {
     })
 
     it("lists no endpoint the server does not have", async () => {
-        const server = createFakeServer({config: resolveConfig({apps: {chrome: {}, opencode: {}}, terminal: {ssh: {}}}, "wayuse.config.ts")})
+        const server = createFakeServer({config: resolveConfig({apps: {chrome: {}, opencode: {}, vscode: {}}, terminal: {ssh: {}}}, "wayuse.config.ts")})
         for (const endpoint of ENDPOINTS) {
             const {method, path, body} = requestOf(endpoint, VALUES)
             const res = await server.fetch(new URL(path, "http://wayuse.test/"), {method, headers: {authorization: `Bearer ${server.jwt}`, "content-type": "application/json"}, body: body && JSON.stringify(body)})

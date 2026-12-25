@@ -25,7 +25,7 @@ export interface Endpoint {
     /** The field the command reads on its STDIN, and takes as no argument. */
     stdin?: Field
     /** Offered only by an image that has this application. */
-    app?: "chrome" | "opencode"
+    app?: "chrome" | "opencode" | "vscode"
     note: string
 }
 
@@ -40,6 +40,7 @@ export const ENDPOINTS: Endpoint[] = [
     {method: "POST", path: "slot/:slot/key", body: ["keys"], cli: ["slot", "key", ":keys", "--slot", ":slot"], note: "Sends keys to the screen, in the notation of sway's bindsym separated by spaces. Two dots pause for 200ms."},
     ...CHROME_ENDPOINTS,
     {method: "POST", path: "app/opencode/pair", app: "opencode", note: "Issues a code that signs one browser in to opencode, at auth/connect/<code> of opencode."},
+    {method: "GET", path: "app/vscode/token", app: "vscode", note: "The token that signs a browser in to VS Code, at ?tkn=<token> of VS Code."},
     {method: "GET", path: "clipboard", cli: ["clipboard", "get"], note: "The text on the clipboard, which all screens share."},
     {method: "PUT", path: "clipboard", body: ["text"], cli: ["clipboard", "set"], stdin: "text", note: "Puts the text on the clipboard. Pasting it is a key press: ctrl+v."},
     {method: "POST", path: "ssh/authorized_keys", body: ["key"], note: "Adds one OpenSSH public key to ~/.ssh/authorized_keys."},
