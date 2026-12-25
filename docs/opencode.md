@@ -21,6 +21,23 @@ Bring the port to your machine first, for example with [SSH](terminal.md#ssh). T
 ssh -N -L 4096:127.0.0.1:4096 wayuse-dev
 ```
 
+For a browser on the host of the container, [samples/opencode/](../packages/build/samples/opencode/) publishes the port with `apps.redir`:
+
+```ts
+export default defineConfig({
+    docker: {
+        ports: [
+            "127.0.0.1:9580:9580",
+            "127.0.0.1:4096:14096",
+        ],
+    },
+    apps: {
+        opencode: {},
+        redir: {ports: {14096: "127.0.0.1:4096"}},
+    },
+})
+```
+
 Then sign the browser in.
 
 1. Choose OpenCode in the header of the console, or open `/console/opencode/`.
