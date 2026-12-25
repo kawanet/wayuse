@@ -174,17 +174,12 @@ describe(TITLE, () => {
         assert.match(files[script]!, /if \[ ! -f "\$key" \]/)
     })
 
-    it("writes the keys of SSH to a file of the image, and makes the modes that sshd accepts", () => {
+    it("writes the keys of SSH to a file of the image", () => {
         const file = "rootfs/opt/wayuse/config/authorized_keys"
-        const without = generatedFilesOf(resolveConfig({terminal: {ssh: {}}}, "wayuse.config.ts"))
-        assert.equal(without[file], undefined)
-        assert.doesNotMatch(without["Dockerfile"]!, /chmod 644/)
-        assert.match(without["Dockerfile"]!, /^RUN chmod 755 \/etc \/opt \/opt\/wayuse \/opt\/wayuse\/config$/m)
-        assert.doesNotMatch(generatedFilesOf(config)["Dockerfile"]!, /chmod 755 \/etc/)
+        assert.equal(generatedFilesOf(resolveConfig({terminal: {ssh: {}}}, "wayuse.config.ts"))[file], undefined)
 
         const files = generatedFilesOf(resolveConfig({terminal: {ssh: {authorizedKeys: [`${ED25519_LINE}\n${ECDSA_LINE}`]}}}, "wayuse.config.ts"))
         assert.equal(files[file], `${ED25519_LINE}\n${ECDSA_LINE}\n`)
-        assert.match(files["Dockerfile"]!, /^RUN chmod 644 \/opt\/wayuse\/config\/authorized_keys$/m)
     })
 
     it("installs node-pty for exec or named commands", () => {
@@ -217,9 +212,14 @@ describe(TITLE, () => {
         assert.ok(dockerfile.lastIndexOf("apt-get install") < dockerfile.indexOf("nodejs.org"))
     })
 
+    // sshd refuses a key file below a directory that a group can write, as a umask of 002 on the build host makes.
+    it("copies rootfs without the write modes of a group and others", () => {
+        assert.match(generatedFilesOf(config)["Dockerfile"]!, /^COPY --chmod=go-w rootfs\/ \/$/m)
+    })
+
     it("makes the scripts executable in the image, whatever mode they came with", () => {
         const dockerfile = generatedFilesOf(config)["Dockerfile"]!
-        assert.match(dockerfile, /^COPY rootfs\/ \/\nRUN chmod 755 \/opt\/wayuse\/bin\/\*\.sh$/m)
+        assert.match(dockerfile, /^COPY --chmod=go-w rootfs\/ \/\nRUN chmod 755 \/opt\/wayuse\/bin\/\*\.sh$/m)
         assert.ok(dockerfile.indexOf("RUN chmod 755") < dockerfile.indexOf("\nUSER wayuse\n"))
     })
 
