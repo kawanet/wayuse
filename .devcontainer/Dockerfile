@@ -65,7 +65,7 @@ RUN npm install --prefix /opt/wayuse --omit=dev --no-audit --no-fund && \
 RUN ln -s /opt/wayuse/node_modules/.bin/wayuse /usr/local/bin/
 
 COPY rootfs/ /
-RUN chmod go+rx /opt/wayuse/bin/*.sh && \
+RUN chmod a+rx /opt/wayuse/bin/*.sh && \
     chmod go-w /etc /opt && \
     chmod -R go-w /opt/wayuse && \
     if [ -d /etc/wayuse ]; then chmod -R go-w /etc/wayuse; fi

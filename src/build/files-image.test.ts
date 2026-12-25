@@ -221,8 +221,8 @@ describe(TITLE, () => {
 
     it("makes the scripts executable in the image, whatever mode they came with", () => {
         const dockerfile = generatedFilesOf(config)["Dockerfile"]!
-        assert.match(dockerfile, /^COPY rootfs\/ \/\nRUN chmod go\+rx \/opt\/wayuse\/bin\/\*\.sh && \\$/m)
-        assert.ok(dockerfile.indexOf("RUN chmod go+rx") < dockerfile.indexOf("\nUSER wayuse\n"))
+        assert.match(dockerfile, /^COPY rootfs\/ \/\nRUN chmod a\+rx \/opt\/wayuse\/bin\/\*\.sh && \\$/m)
+        assert.ok(dockerfile.indexOf("RUN chmod a+rx") < dockerfile.indexOf("\nUSER wayuse\n"))
     })
 
     it("puts the commands of the user's home on the PATH, ahead of the image's own", () => {
