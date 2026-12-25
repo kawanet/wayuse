@@ -117,7 +117,7 @@ tini is PID 1 in the image, so `--init` is not needed.
 |---|---|
 | 9580 | @wayuse/server. Publish it with `-p` to reach the container from outside |
 | 9222 | Chrome DevTools Protocol, on 127.0.0.1 inside the container |
-| 4096 | [opencode](opencode.md), on 127.0.0.1 inside the container |
+| 4096 | [opencode](opencode.md), on 127.0.0.1 inside the container. The server does not relay it |
 | 5900 + n | wayvnc for `HEADLESS-n`, on 127.0.0.1 inside the container |
 
 ## ENVIRONMENT VARIABLES

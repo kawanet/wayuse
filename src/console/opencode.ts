@@ -1,15 +1,54 @@
-// The way into opencode: gets a code that signs this browser in there, and goes on with it.
+// The way into opencode: goes on to it signed in, at the address where this browser reaches it.
 
-import {$, BASE, createConsoleClient} from "./console-client.ts"
-import {opencodeUrlOf} from "./console-util.ts"
+import {$, BASE, createConsoleClient, showHost, showTabs} from "./console-client.ts"
+import {pairingLinkOf} from "./console-util.ts"
 
-const start = async (): Promise<void> => {
-    const {code} = await createConsoleClient().pairOpencode()
-    // Not kept in the history, where Back would lead here and on to opencode again.
-    location.replace(opencodeUrlOf(BASE, location.search, code))
+// Kept for each server, as those under one origin have an opencode each.
+const URL_KEY = `wayuse:opencode:${BASE}`
+
+const client = createConsoleClient()
+const url = (): HTMLInputElement => $<HTMLInputElement>("url")
+
+let asking = false
+let failure = ""
+
+const update = (): void => {
+    const address = url().value.trim()
+    const usable = !!pairingLinkOf(address, "")
+    const message = address && !usable ? "Start the URL with http:// or https://" : failure
+    $("message").textContent = message
+    $("message").hidden = !message
+    $<HTMLButtonElement>("open").disabled = asking || !usable
 }
 
-start().catch(error => {
-    $("message").textContent = (error as Error).message
-    $("message").hidden = false
+// The code is asked for at the press, so none waits and none expires on the page.
+const open = async (): Promise<void> => {
+    const address = url().value.trim()
+    if (asking || !pairingLinkOf(address, "")) return
+    asking = true
+    update()
+    try {
+        const {code} = await client.pairOpencode()
+        localStorage.setItem(URL_KEY, address)
+        failure = ""
+        // Kept in the history, so Back comes back to this page.
+        location.assign(pairingLinkOf(address, code)!)
+    } catch (error) {
+        failure = (error as Error).message
+    } finally {
+        asking = false
+        update()
+    }
+}
+
+url().value = localStorage.getItem(URL_KEY) ?? ""
+update()
+
+url().addEventListener("input", update)
+$("form").addEventListener("submit", event => {
+    event.preventDefault()
+    void open()
 })
+
+client.getStatus().then(status => showHost(status.os.hostname, "opencode"), error => console.warn(error))
+client.getConfig().then(showTabs, error => console.warn(error))

@@ -113,7 +113,7 @@ exec google-chrome \\
 export const opencodeStartOf = (config: Resolved): string => `
 #!/bin/bash
 ${headerOf(config)}
-# Starts opencode for @wayuse/server to relay. Its first start installs it in the home volume, where \`opencode upgrade\` can replace it.
+# Starts opencode on a port of its own. Its first start installs it in the home volume, where \`opencode upgrade\` can replace it.
 set -euo pipefail
 
 opencode=$HOME/.opencode/bin/opencode

@@ -38,7 +38,7 @@ export declare namespace WayuseClient {
         userAgent?: string
     }
 
-    /** The web UI of opencode at /x/opencode/. It has no items yet. */
+    /** The web UI of opencode, on a port of its own. It has no items yet. */
     type OpencodeConfig = Record<string, never>
 
     interface RedirConfig {
@@ -271,7 +271,7 @@ export declare namespace WayuseClient {
         videoGeometry?: string
     }
 
-    /** A code that signs one browser in to opencode, once: "/x/opencode/#pair=<code>". */
+    /** A code that signs one browser in to opencode, once: "/auth/connect/<code>" of opencode. */
     interface OpencodePair {
         code: string
         /** Seconds until an unused code expires. */

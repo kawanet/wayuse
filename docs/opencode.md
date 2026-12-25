@@ -1,6 +1,6 @@
 # opencode
 
-Use the web UI of [opencode](https://opencode.ai/) in the container, through the same server and the same sign-in as the console.
+Use the web UI of [opencode](https://opencode.ai/) in the container. It has a port of its own, and the console signs your browser in to it.
 
 ```ts
 export default defineConfig({
@@ -14,13 +14,25 @@ It needs [tokens](tokens.md) and the [console](console.md), so a build refuses i
 
 ## OPEN IT
 
-Choose OpenCode in the header of the console, or open `/console/opencode/`.
-The page signs the browser in to opencode and goes on to `/x/opencode/`.
+opencode listens on port 4096, on 127.0.0.1 inside the container. The server of wayuse does not relay it.
+Bring the port to your machine first, for example with [SSH](terminal.md#ssh). The local port can be any free one.
 
-You can bookmark `/x/opencode/` or a session in it. When the sign-in of opencode is no longer valid, the browser goes through `/console/opencode/` again and comes back.
-Without a token of wayuse, it stops at the console's sign-in.
+```sh
+ssh -N -L 4096:127.0.0.1:4096 wayuse-dev
+```
 
-If the page says that opencode has not started or is not running, load it again a little later. The first start with a new home volume downloads opencode.
+Then sign the browser in.
+
+1. Choose OpenCode in the header of the console, or open `/console/opencode/`.
+2. Enter the URL where your browser opens opencode, such as `http://127.0.0.1:4096/`. The browser remembers it.
+3. Press "Open opencode". The tab goes on to opencode, signed in.
+
+After that, bookmark the URL of opencode and open it directly. When opencode asks to connect to a server again, open it from the console.
+
+The server of wayuse does not know the URL that your browser uses, so the page asks for it.
+The page of opencode also names `opencode pair`. Do not use it here. It starts another opencode, and its link is for that one.
+
+If the console says that opencode has not started or is not running, try again a little later. The first start with a new home volume downloads opencode.
 
 ## THE PROGRAM
 
@@ -39,17 +51,14 @@ Connect a model provider in the settings of opencode, or pass its API key when t
 
 opencode checks a token of its own, and knows nothing of the tokens of wayuse.
 
-1. `/console/opencode/` calls `POST /app/opencode/pair` with the token of wayuse.
+1. `/console/opencode/` calls `POST /app/opencode/pair` with the token of wayuse, when you press the button.
 2. The server asks opencode for a pairing code, and returns it. The code works once, within 5 minutes.
-3. The page opens `/x/opencode/#pair=<code>`. opencode trades the code for its own token, and keeps it in the browser.
+3. The page goes on to `<URL of opencode>/auth/connect/<code>`. opencode trades the code for its own token, and keeps it in the browser.
 
 The password of `opencode serve` is made when the container starts, and stays in the container.
 A browser signs in again after the container restarts, and stays signed in when opencode alone does.
-
-When opencode refuses a browser, the server sets a cookie that lasts a minute at most. It leads the next page load to `/console/opencode/`, and holds no token.
 
 ## WHO CAN USE IT
 
 - opencode runs commands. Anyone with a token of wayuse can run them as the user of the container, even without `terminal`.
 - A browser that has signed in keeps its access until the container restarts, even if its token of wayuse expires.
-- `/x/opencode/` is on the origin of the console. A script there can read the token that the console keeps.

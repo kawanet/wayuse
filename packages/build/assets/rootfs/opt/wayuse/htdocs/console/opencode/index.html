@@ -13,13 +13,33 @@
 <header class="header">
   <div class="header-brand">
     <span class="header-icon">{{icon}}</span>
-    <span class="header-title">{{title}}</span>
+    <span class="header-title" id="name">{{title}}</span>
+    <span class="header-badge" id="host"></span>
   </div>
+  <nav class="header-tabs">
+    <!-- The script shows a hidden tab in an image that has its page. -->
+    <a class="header-tab header-tab-on" id="opencode" href="./" aria-current="page">OpenCode</a>
+    <a class="header-tab" id="terminal" href="../terminal/" hidden>Terminal</a>
+    <a class="header-tab" href="../monitor/">Monitor</a>
+    <a class="header-tab" href="../api/">API</a>
+  </nav>
 </header>
 
 <main class="dialog-main">
-  <!-- Hidden unless something is wrong: otherwise the page goes on to opencode by itself. -->
-  <p class="card dialog-card dialog-message is-error" id="message" hidden></p>
+  <form class="card dialog-card" id="form">
+    <ol class="dialog-steps">
+      <li>
+        <label for="url">Enter the URL where this browser opens opencode.</label>
+        <input type="text" id="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:4096/">
+      </li>
+      <li>
+        <label for="open">Open opencode, signed in.</label>
+        <!-- Enabled once the URL above is one to go to. -->
+        <button type="submit" class="button-main" id="open" disabled>Open opencode</button>
+      </li>
+    </ol>
+    <p class="dialog-message is-error" id="message" hidden></p>
+  </form>
 </main>
 </body>
 </html>

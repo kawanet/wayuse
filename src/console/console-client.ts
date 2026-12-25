@@ -30,6 +30,20 @@ export const showTabs = ({apps, terminal}: WayuseClient.Config): void => {
     $("terminal").hidden = !Object.keys(terminal?.run ?? {}).length
 }
 
+/** Copies the text of a field to the clipboard, and says so on the button for a moment. */
+export const copyField = async (field: HTMLTextAreaElement, button: HTMLElement): Promise<void> => {
+    field.select()
+    try {
+        await navigator.clipboard.writeText(field.value)
+    } catch {
+        // navigator.clipboard is there only over https or on localhost.
+        document.execCommand("copy")
+    }
+    const label = button.textContent
+    button.textContent = "✓ Copied"
+    setTimeout(() => button.textContent = label, 1200)
+}
+
 /**
  * A client for a page behind the login: a refused token sends the browser back to the entry, where a new one is given.
  */

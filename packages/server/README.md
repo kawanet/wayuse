@@ -71,11 +71,11 @@ Use `wait` to capture a page after it loads or to follow navigation after a clic
 | `GET /app/chrome/tab/:id`, `capture.jpg`, `capture.html` | `?wait=load` | the current page, including events that already fired. |
 | `POST .../click`, `POST .../evaluate` | `"wait": "load"` in the body | the next navigation triggered by the action. |
 
-An image built with `apps.opencode` serves [opencode](https://github.com/kawanet/wayuse/blob/main/docs/opencode.md) at `/x/opencode/`, and has this.
+An image built with `apps.opencode` runs [opencode](https://github.com/kawanet/wayuse/blob/main/docs/opencode.md) on a port of its own, and has this.
 
 | Request | Response |
 |---|---|
-| `POST /app/opencode/pair` | A code that signs one browser in, as `{"code": "...", "expires_in": 300}`. Open `/x/opencode/#pair=<code>` with it. |
+| `POST /app/opencode/pair` | A code that signs one browser in, as `{"code": "...", "expires_in": 300}`. Open `/auth/connect/<code>` of opencode with it. |
 
 An error is answered as `{"error": {"message": "..."}}` with its status.
 The server takes its routes from `/`. A reverse proxy may put a path ahead of them.

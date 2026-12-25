@@ -119,6 +119,7 @@ describe(TITLE, () => {
             assert.match(apiPage, /<a class="header-tab" id="terminal" href="\.\.\/terminal\/" hidden>/)
             const opencode = await readFile(join(console, "opencode/index.html"), "utf8")
             assert.match(opencode, /<body id="wayuse-opencode">/)
+            assert.match(opencode, /<a class="header-tab" id="terminal" href="\.\.\/terminal\/" hidden>/)
             assert.match(opencode, /src="\.\.\/js\/opencode\.js"><\/script>\n +<script type="module" src="\.\.\/\.\.\/custom\/script\.js">/)
             assert.match(await readFile(join(console, "vnc/index.html"), "utf8"), /<body id="wayuse-vnc">/)
             const terminal = await readFile(join(console, "terminal/index.html"), "utf8")

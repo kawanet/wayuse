@@ -49,18 +49,3 @@ export const clearImage = (): void => {
     image().dataset.target = ""
     image().classList.remove("clickable")
 }
-
-export const copy = async (): Promise<void> => {
-    const cli = $<HTMLTextAreaElement>("cli")
-    cli.select()
-    try {
-        await navigator.clipboard.writeText(cli.value)
-    } catch {
-        // navigator.clipboard is there only over https or on localhost.
-        document.execCommand("copy")
-    }
-    const button = $("copy")
-    const label = button.textContent
-    button.textContent = "✓ Copied"
-    setTimeout(() => button.textContent = label, 1200)
-}
