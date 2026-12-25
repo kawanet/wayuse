@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {ApiError} from "../api/api-client.ts"
-import {basePathOf, buttonOf, failureOf, hashParams, imagePixelOf, isFromOrigin, isRefusal, loadLineOf, loginUrlOf, opencodeUrlOf, signInUrlOf, titleOf, tokenOfHash} from "./console-util.ts"
+import {basePathOf, buttonOf, failureOf, hashParams, imagePixelOf, isFromOrigin, isRefusal, loadLineOf, loginUrlOf, pairingLinkOf, signInUrlOf, titleOf, tokenOfHash} from "./console-util.ts"
 
 const TITLE = "console/console-util.test.ts"
 
@@ -28,9 +28,17 @@ describe(TITLE, () => {
         assert.equal(new URL(url, "https://wayuse.test/").searchParams.get("next") + "JWT", "/some/prefix/console/#!?jwt=JWT")
     })
 
-    it("leads to opencode with the code, under a reverse proxy's prefix too, and keeps the query", () => {
-        assert.equal(opencodeUrlOf("/", "", "a-b_c"), "/x/opencode/#pair=a-b_c")
-        assert.equal(opencodeUrlOf("/some/prefix/", "?session=1", "a-b_c"), "/some/prefix/x/opencode/?session=1#pair=a-b_c")
+    it("makes the pairing link at the address of opencode, whatever its port and path", () => {
+        assert.equal(pairingLinkOf("http://127.0.0.1:4096/", "a-b_c"), "http://127.0.0.1:4096/auth/connect/a-b_c")
+        assert.equal(pairingLinkOf("http://127.0.0.1:14096", "a-b_c"), "http://127.0.0.1:14096/auth/connect/a-b_c")
+        assert.equal(pairingLinkOf("https://example.test/some/prefix", "a-b_c"), "https://example.test/some/prefix/auth/connect/a-b_c")
+        assert.equal(pairingLinkOf("http://localhost:4096/?session=1#top", "a/b"), "http://localhost:4096/auth/connect/a%2Fb")
+    })
+
+    it("makes no pairing link of what is not an http address", () => {
+        for (const address of ["", "127.0.0.1:4096", "/opencode/", "javascript:alert(1)", "file:///tmp/", "http://"]) {
+            assert.equal(pairingLinkOf(address, "a-b_c"), undefined, address)
+        }
     })
 
     // A token is shared by every server under one origin, and one that is down must not take it away.

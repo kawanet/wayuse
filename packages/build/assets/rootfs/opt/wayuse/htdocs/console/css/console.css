@@ -261,6 +261,24 @@ button {
   color: var(--ng);
 }
 
+.dialog-result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.dialog-result[hidden] {
+  display: none;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
 /* ---- API ---- */
 
 .api-main {

@@ -84,7 +84,7 @@ export declare namespace WayuseBuild {
         userAgent?: string
     }
 
-    /** The web UI of opencode at /x/opencode/. Whoever has a token can run commands through it, as with terminal. It has no items yet: give {}. */
+    /** The web UI of opencode, on a port of its own. Whoever has a token can run commands through it, as with terminal. It has no items yet: give {}. */
     type OpencodeConfig = Record<string, never>
 
     interface RedirConfig {

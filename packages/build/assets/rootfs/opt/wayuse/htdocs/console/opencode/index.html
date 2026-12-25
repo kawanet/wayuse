@@ -13,13 +13,33 @@
 <header class="header">
   <div class="header-brand">
     <span class="header-icon">{{icon}}</span>
-    <span class="header-title">{{title}}</span>
+    <span class="header-title" id="name">{{title}}</span>
+    <span class="header-badge" id="host"></span>
   </div>
+  <nav class="header-tabs">
+    <!-- The script shows a hidden tab in an image that has its page. -->
+    <a class="header-tab header-tab-on" id="opencode" href="./" aria-current="page">OpenCode</a>
+    <a class="header-tab" id="terminal" href="../terminal/" hidden>Terminal</a>
+    <a class="header-tab" href="../monitor/">Monitor</a>
+    <a class="header-tab" href="../api/">API</a>
+  </nav>
 </header>
 
 <main class="dialog-main">
-  <!-- Hidden unless something is wrong: otherwise the page goes on to opencode by itself. -->
-  <p class="card dialog-card dialog-message is-error" id="message" hidden></p>
+  <form class="card dialog-card" id="form">
+    <p class="dialog-message" id="message">Enter the URL where this browser opens opencode.</p>
+    <input type="text" id="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:4096/" aria-label="URL of opencode">
+    <button type="submit" class="button-main" id="pair">Get a pairing link</button>
+
+    <!-- Shown once a link is made: nothing is asked of opencode until the button is pressed. -->
+    <div class="dialog-result" id="result" hidden>
+      <textarea id="link" rows="3" readonly spellcheck="false" aria-label="Pairing link"></textarea>
+      <div class="dialog-actions">
+        <button type="button" class="button-sub" id="copy">📋 Copy the link</button>
+        <a id="open" target="_blank" rel="noopener">Open opencode with it</a>
+      </div>
+    </div>
+  </form>
 </main>
 </body>
 </html>

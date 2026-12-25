@@ -17,8 +17,12 @@ export const loginUrlOf = (url: string, jwt: string): string => `${url.endsWith(
 /** Where a visitor goes for a token: the sign-in address, with the entry's own path and "#!?jwt=" at its end for the token to be added to. */
 export const signInUrlOf = (signIn: string, pathname: string): string => signIn + encodeURIComponent(`${pathname}#!?jwt=`)
 
-/** Where opencode takes the code of a browser. It keeps the query, which names the session to open. */
-export const opencodeUrlOf = (base: string, search: string, code: string): string => `${base}x/opencode/${search}#${new URLSearchParams({pair: code})}`
+/** The link that signs a browser in to opencode, at the address where that browser reaches it. Of an address that is not an http one there is none. */
+export const pairingLinkOf = (address: string, code: string): string | undefined => {
+    const base = URL.parse(address.endsWith("/") ? address : `${address}/`)
+    if (base?.protocol !== "http:" && base?.protocol !== "https:") return
+    return new URL(`auth/connect/${encodeURIComponent(code)}`, base).href
+}
 
 /** Whether the server itself refused the token. A server that is down, or a proxy's own error, says nothing of the token. */
 export const isRefusal = (error: unknown): boolean => (error as {status?: unknown} | null)?.status === 401
