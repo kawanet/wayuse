@@ -498,12 +498,14 @@ textarea.api-editable {
 
 .clipboard-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
 .clipboard-row button {
   justify-content: center;
+  white-space: normal;
+  text-align: center;
 }
 
 .clipboard-text {
