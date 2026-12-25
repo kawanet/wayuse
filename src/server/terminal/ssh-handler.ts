@@ -16,6 +16,8 @@ export type Sshd = (args: string[]) => ChildProcessByStdio<Writable, Readable, n
 export interface SshHandlerOptions {
     /** The only user sshd lets in. */
     user: string
+    /** Whether sessions start with the environment and the directory of this process. */
+    inheritContext?: boolean
     /** Default: the sshd of the image. */
     sshd?: Sshd
     log(message: string): void
@@ -26,7 +28,7 @@ export interface SshHandlerOptions {
 const imageSshd: Sshd = args => spawn("/usr/sbin/sshd", args, {stdio: ["pipe", "pipe", "inherit"]})
 
 /** One SSH transport per WebSocket. Only sshd reads the SSH protocol and authenticates the user. */
-export const createSshHandler = ({user, sshd = imageSshd, log, keepAliveMsec}: SshHandlerOptions) => {
+export const createSshHandler = ({user, inheritContext, sshd = imageSshd, log, keepAliveMsec}: SshHandlerOptions) => {
     const wss = new WebSocketServer({noServer: true, maxPayload: 1024 * 1024})
     const key = join(homedir(), ".config", "wayuse", "ssh", "ssh_host_ed25519_key")
     const args = [
@@ -34,10 +36,10 @@ export const createSshHandler = ({user, sshd = imageSshd, log, keepAliveMsec}: S
         "-o", `AllowUsers=${user}`,
         "-o", "AuthenticationMethods=publickey",
         "-o", "AuthorizedKeysFile=.ssh/authorized_keys",
-        // ForceCommand runs SFTP too, and it can start only a program.
-        "-o", "Subsystem=sftp /usr/lib/openssh/sftp-server",
-        "-o", `ForceCommand=/opt/wayuse/bin/ssh-session.sh ${process.pid}`,
     ]
+    // ForceCommand runs SFTP too, and it can start only a program.
+    if (inheritContext) args.push("-o", "Subsystem=sftp /usr/lib/openssh/sftp-server", "-o", `ForceCommand=/opt/wayuse/bin/ssh-session.sh ${process.pid}`)
+    else args.push("-o", "Subsystem=sftp internal-sftp")
 
     return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
         if (req.headers["sec-websocket-protocol"]) return refuse(socket, "400 Bad Request")

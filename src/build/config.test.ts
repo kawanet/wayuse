@@ -91,6 +91,8 @@ describe(TITLE, () => {
         const run = {bash: {command: "/usr/bin/bash"}, session: {command: "tmux attach || tmux", description: "Resume"}}
         assert.deepEqual(resolveConfig({terminal: {run}}, "wayuse.config.ts").terminal, {run})
         assert.deepEqual(resolveConfig({auth: false, terminal: {ssh: {}}}, "wayuse.config.ts").terminal, {ssh: {}})
+        assert.deepEqual(resolveConfig({terminal: {ssh: {inheritContext: false}}}, "wayuse.config.ts").terminal, {ssh: {}})
+        assert.deepEqual(resolveConfig({terminal: {ssh: {inheritContext: true}}}, "wayuse.config.ts").terminal, {ssh: {inheritContext: true}})
         const terminal = null as unknown as undefined
         assert.equal(resolveConfig({terminal}, "wayuse.config.ts").terminal, undefined)
     })
@@ -163,6 +165,7 @@ describe(TITLE, () => {
         ["terminal.sudo", {terminal: {sudo: true}}],
         ["a boolean ssh", {terminal: {ssh: true}}],
         ["an unknown ssh item", {terminal: {ssh: {port: 22}}}],
+        ["inheritContext that is not true or false", {terminal: {ssh: {inheritContext: "yes"}}}],
         ["exec alongside SSH without tokens", {auth: false, terminal: {exec: {}, ssh: {}}}],
         ["a boolean exec", {terminal: {exec: true}}],
         ["an unknown exec item", {terminal: {exec: {shell: "bash"}}}],

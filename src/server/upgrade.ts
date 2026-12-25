@@ -31,7 +31,7 @@ export interface UpgradeOptions {
  * The handler of the HTTP server's "upgrade": a WebSocket never reaches the application, and is answered here by its path.
  */
 export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpOrigin = DEFAULT_CDP_ORIGIN, opencodeOrigin = DEFAULT_OPENCODE_ORIGIN, sshd, log, keepAliveMsec}: UpgradeOptions) => {
-    const ssh = config.terminal?.ssh && createSshHandler({user: config.user.name, sshd, log, keepAliveMsec})
+    const ssh = config.terminal?.ssh && createSshHandler({user: config.user.name, inheritContext: config.terminal.ssh.inheritContext, sshd, log, keepAliveMsec})
     // SSH checks its own keys. Every other WebSocket needs a token.
     if (config.auth === false) {
         return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
