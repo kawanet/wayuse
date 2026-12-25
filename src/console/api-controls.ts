@@ -5,7 +5,7 @@ import {type Field, type Values, CLICKABLE, optionsOf} from "./api-endpoints.ts"
 import {$} from "./console-client.ts"
 
 export const SELECTS: Field[] = ["slot", "id", "context"]
-export const INPUTS: Field[] = ["url", "width", "height", "x", "y", "button", "keys", "text", "expression"]
+export const INPUTS: Field[] = ["url", "width", "height", "x", "y", "button", "keys", "text", "key", "expression"]
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 

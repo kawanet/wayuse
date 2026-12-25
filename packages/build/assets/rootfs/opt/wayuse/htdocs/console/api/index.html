@@ -104,6 +104,11 @@
       <input type="text" id="text" value="https://example.com/" spellcheck="false">
     </div>
 
+    <div class="api-field" data-field="key">
+      <label for="key">key <span class="api-hint">(one OpenSSH public key line, such as id_ed25519.pub)</span></label>
+      <textarea id="key" class="api-editable" rows="3" spellcheck="false" placeholder="ssh-ed25519 AAAA... user@example.com"></textarea>
+    </div>
+
     <div class="api-field" data-field="expression">
       <label for="expression">expression <span class="api-hint">(JavaScript for the tab's page. A promise is awaited)</span></label>
       <textarea id="expression" class="api-editable" rows="4" spellcheck="false">({title: document.title, url: location.href})</textarea>

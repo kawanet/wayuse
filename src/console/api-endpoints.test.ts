@@ -1,10 +1,11 @@
 import assert from "node:assert/strict"
+import {readFileSync} from "node:fs"
 import {Readable} from "node:stream"
 import {describe, it} from "node:test"
 import {resolveConfig} from "../build/config.ts"
 import {runCLI} from "../client/cli.ts"
 import {createFakeServer} from "../test-utils/fake-server.ts"
-import {type Values, CLICKABLE, ENDPOINTS, cliOf, endpointGroupsOf, fieldsOf, keyOf, optionsOf, requestOf} from "./api-endpoints.ts"
+import {type Values, CLICKABLE, ENDPOINTS, cliOf, endpointGroupsOf, endpointsFor, fieldsOf, keyOf, optionsOf, requestOf} from "./api-endpoints.ts"
 
 const TITLE = "console/api-endpoints.test.ts"
 
@@ -16,13 +17,14 @@ const shellSplit = (command: string): string[] =>
 
 const VALUES: Values = {
     slot: "HEADLESS-2", id: "0123456789ABCDEF0123456789ABCDEF", url: "https://example.test/?a=1&b=2", width: "1024", height: "768", context: "temporary",
-    x: "100", y: "200", button: "ctrl+button1", keys: "ctrl+l .. Return", text: "it's a text", expression: "document.title",
+    x: "100", y: "200", button: "ctrl+button1", keys: "ctrl+l .. Return", text: "it's a text", key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI0example user@example.test", expression: "document.title",
 }
 
 describe(TITLE, () => {
     it("puts the values into the path, and into the body as numbers where they are", () => {
         assert.deepEqual(requestOf(find("GET slot/:slot/capture.png"), VALUES), {method: "GET", path: "slot/HEADLESS-2/capture.png"})
         assert.deepEqual(requestOf(find("POST slot/:slot/click"), VALUES), {method: "POST", path: "slot/HEADLESS-2/click", body: {x: 100, y: 200, button: "ctrl+button1"}})
+        assert.deepEqual(requestOf(find("POST ssh/authorized_keys"), VALUES), {method: "POST", path: "ssh/authorized_keys", body: {key: VALUES.key}})
         assert.deepEqual(requestOf(find("PUT app/chrome/tab/"), VALUES).body, {url: VALUES.url, slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary"})
     })
 
@@ -35,6 +37,7 @@ describe(TITLE, () => {
         assert.equal(cliOf(find("POST slot/:slot/key"), VALUES), "npx wayuse slot key 'ctrl+l .. Return' --slot HEADLESS-2")
         assert.equal(cliOf(find("PUT clipboard"), VALUES), `printf %s 'it'\\''s a text' | npx wayuse clipboard set`)
         assert.equal(cliOf(find("POST app/chrome/tab/"), VALUES), "npx wayuse chrome open 'https://example.test/?a=1&b=2' --new-window --slot HEADLESS-2 --size 1024x768 --context temporary")
+        assert.equal(cliOf(find("POST ssh/authorized_keys"), VALUES), undefined)
         assert.equal(cliOf(find("GET ok"), VALUES), undefined)
     })
 
@@ -45,9 +48,22 @@ describe(TITLE, () => {
 
     it("lists each endpoint once, and takes only fields the form has", () => {
         assert.equal(new Set(ENDPOINTS.map(keyOf)).size, ENDPOINTS.length)
+        const html = readFileSync(new URL("../../packages/build/assets/rootfs/opt/wayuse/htdocs/console/api/index.html", import.meta.url), "utf8")
         for (const endpoint of ENDPOINTS) {
-            for (const field of fieldsOf(endpoint)) assert.ok(field in VALUES, `${keyOf(endpoint)}: ${field}`)
+            for (const field of fieldsOf(endpoint)) {
+                assert.ok(field in VALUES, `${keyOf(endpoint)}: ${field}`)
+                assert.ok(html.includes(`data-field="${field}"`), `index.html missing data-field="${field}"`)
+            }
         }
+    })
+
+    it("filters endpoints by the image configuration", () => {
+        const keys = (input: Parameters<typeof resolveConfig>[0]) => endpointsFor(resolveConfig(input, "wayuse.config.ts")).map(keyOf)
+        assert.ok(!keys({}).includes("POST ssh/authorized_keys"))
+        assert.ok(keys({}).includes("POST auth/ticket"))
+        assert.ok(keys({terminal: {ssh: {}}}).includes("POST ssh/authorized_keys"))
+        assert.ok(!keys({auth: false, terminal: {ssh: {}}}).includes("POST ssh/authorized_keys"))
+        assert.ok(!keys({auth: false, terminal: {ssh: {}}}).includes("POST auth/ticket"))
     })
 
     // Only the paths tie a capture to its click, so a renamed endpoint would leave a click on the picture doing nothing.
@@ -113,7 +129,7 @@ describe(TITLE, () => {
     })
 
     it("lists no endpoint the server does not have", async () => {
-        const server = createFakeServer({config: resolveConfig({apps: {chrome: {}, opencode: {}}}, "wayuse.config.ts")})
+        const server = createFakeServer({config: resolveConfig({apps: {chrome: {}, opencode: {}}, terminal: {ssh: {}}}, "wayuse.config.ts")})
         for (const endpoint of ENDPOINTS) {
             const {method, path, body} = requestOf(endpoint, VALUES)
             const res = await server.fetch(new URL(path, "http://wayuse.test/"), {method, headers: {authorization: `Bearer ${server.jwt}`, "content-type": "application/json"}, body: body && JSON.stringify(body)})
