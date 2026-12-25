@@ -92,16 +92,12 @@ RUN curl -sSfo /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chrome
     rm -f /tmp/chrome.deb
 `.trim()
 
-// The current stable server of VS Code for the web: the version is whatever Microsoft serves when this layer is built.
+// The current stable server of VS Code for the web. With nlsCoreBaseUrl it would load translated texts that are numbered apart from its own.
 const VSCODE_INSTALL = `
 RUN ARCH="$(uname -m | sed -e s/x86_64/x64/ -e s/aarch64/arm64/)" && \\
     mkdir /opt/vscode-server && \\
-    curl -sSfL "https://update.code.visualstudio.com/latest/server-linux-\${ARCH}-web/stable" | tar zxf - --strip-components=1 -C /opt/vscode-server
-`.trim()
-
-// Without this line VS Code loads translated texts that are numbered apart from its own, and shows the wrong ones.
-const VSCODE_TEXTS = `
-RUN sed -i '/"nlsCoreBaseUrl":/d' /opt/vscode-server/product.json
+    curl -sSfL "https://update.code.visualstudio.com/latest/server-linux-\${ARCH}-web/stable" | tar zxf - --strip-components=1 -C /opt/vscode-server && \\
+    sed -i '/"nlsCoreBaseUrl":/d' /opt/vscode-server/product.json
 `.trim()
 
 // Where a project drops scripts of its own for the container to run. The image leaves them empty.
@@ -187,7 +183,6 @@ export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): stri
         aptInstall([...BASE_PACKAGES, ...SCREEN_PACKAGES]),
         chrome && chromeInstall(chrome.channel),
         vscode && VSCODE_INSTALL,
-        vscode && VSCODE_TEXTS,
         // Debian generates host keys on install. Keep them out of every image layer.
         config.terminal?.ssh && aptInstall(["openssh-server"]) + " && \\\n    rm -f /etc/ssh/ssh_host_*_key*",
         // Ahead of Node.js, so a new version of it installs none of them again.
