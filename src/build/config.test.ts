@@ -184,7 +184,7 @@ describe(TITLE, () => {
         ["an authorizedKeys item that is not a string", {terminal: {ssh: {authorizedKeys: [1]}}}],
         ["an authorizedKeys item without a key", {terminal: {ssh: {authorizedKeys: ["# comment only\n"]}}}],
         ["an authorizedKeys line that is not a public key", {terminal: {ssh: {authorizedKeys: [`${ED25519_LINE}\nnot a key`]}}}],
-        ["an authorizedKeys key that was cut short", {terminal: {ssh: {authorizedKeys: [ED25519_LINE.replace(/.{8} first@example$/, " first@example")]}}}],
+        ["an authorizedKeys key that was cut short", {terminal: {ssh: {authorizedKeys: [ED25519_LINE.replace(/.{8}( \S+)$/, "$1")]}}}],
         ["an authorizedKeys comment with a control character", {terminal: {ssh: {authorizedKeys: [`${ED25519_LINE}\x01`]}}}],
         ["exec alongside SSH without tokens", {auth: false, terminal: {exec: {}, ssh: {}}}],
         ["a boolean exec", {terminal: {exec: true}}],

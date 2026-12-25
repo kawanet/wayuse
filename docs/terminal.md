@@ -118,16 +118,20 @@ OpenSSH verifies your public key and starts sessions in your home directory. No 
 
 ### Keys in the image
 
-List public keys in `authorizedKeys` to let them in. Each item is text of one or more `authorized_keys` lines.
+List public keys in `authorizedKeys` to let them in. Each item is text of `authorized_keys` lines, so a file of the build host can be read as it is.
 
 ```ts
-terminal: {
-    ssh: {
-        authorizedKeys: [
-            "ssh-ed25519 AAAA... me@host",
-        ],
+import {defineConfig} from "@wayuse/build"
+import fs from "node:fs"
+import os from "node:os"
+
+export default defineConfig({
+    terminal: {
+        ssh: {
+            authorizedKeys: [fs.readFileSync(`${os.homedir()}/.ssh/authorized_keys`, "utf8")],
+        },
     },
-},
+})
 ```
 
 sshd reads them beside `~/.ssh/authorized_keys`. To change them, edit the configuration and build again.
