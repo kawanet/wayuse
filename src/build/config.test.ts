@@ -1,6 +1,7 @@
 import type {WayuseBuild} from "@wayuse/build"
 import assert from "node:assert/strict"
 import {describe, it} from "node:test"
+import {ECDSA_LINE, ED25519_LINE} from "../test-utils/ssh-public-keys.ts"
 import {resolveConfig} from "./config.ts"
 import {ConfigError} from "./config/config-check.ts"
 import {DEFAULT_POLICIES} from "./config/config-chrome.ts"
@@ -97,6 +98,19 @@ describe(TITLE, () => {
         assert.equal(resolveConfig({terminal}, "wayuse.config.ts").terminal, undefined)
     })
 
+    it("takes the key lines of SSH, and leaves out blank lines and comments", () => {
+        const ssh = (authorizedKeys: string[]) => resolveConfig({terminal: {ssh: {authorizedKeys}}}, "wayuse.config.ts").terminal
+        assert.deepEqual(ssh([`# mine\n\n${ED25519_LINE}\r\n${ECDSA_LINE}\n`, ED25519_LINE]), {ssh: {authorizedKeys: [ED25519_LINE, ECDSA_LINE, ED25519_LINE]}})
+        assert.deepEqual(ssh([]), {ssh: {}})
+        const both = resolveConfig({terminal: {ssh: {inheritContext: true, authorizedKeys: [ECDSA_LINE]}}}, "wayuse.config.ts").terminal
+        assert.deepEqual(both, {ssh: {inheritContext: true, authorizedKeys: [ECDSA_LINE]}})
+    })
+
+    it("does not show a line of authorizedKeys in its error, as the line may be a private key", () => {
+        const input = {terminal: {ssh: {authorizedKeys: ["-----BEGIN OPENSSH PRIVATE KEY-----"]}}}
+        assert.throws(() => resolveConfig(input, "wayuse.config.ts"), error => error instanceof ConfigError && /authorizedKeys\[0\]/.test(error.message) && !error.message.includes("PRIVATE"))
+    })
+
     it("leaves out a package without a value", () => {
         const packages = ["curl", null, undefined, "git"] as string[]
         assert.deepEqual(resolveConfig({packages}, "wayuse.config.ts").packages, ["curl", "git"])
@@ -166,6 +180,12 @@ describe(TITLE, () => {
         ["a boolean ssh", {terminal: {ssh: true}}],
         ["an unknown ssh item", {terminal: {ssh: {port: 22}}}],
         ["inheritContext that is not true or false", {terminal: {ssh: {inheritContext: "yes"}}}],
+        ["authorizedKeys that is not an array", {terminal: {ssh: {authorizedKeys: ED25519_LINE}}}],
+        ["an authorizedKeys item that is not a string", {terminal: {ssh: {authorizedKeys: [1]}}}],
+        ["an authorizedKeys item without a key", {terminal: {ssh: {authorizedKeys: ["# comment only\n"]}}}],
+        ["an authorizedKeys line that is not a public key", {terminal: {ssh: {authorizedKeys: [`${ED25519_LINE}\nnot a key`]}}}],
+        ["an authorizedKeys key that was cut short", {terminal: {ssh: {authorizedKeys: [ED25519_LINE.replace(/.{8} first@example$/, " first@example")]}}}],
+        ["an authorizedKeys comment with a control character", {terminal: {ssh: {authorizedKeys: [`${ED25519_LINE}\x01`]}}}],
         ["exec alongside SSH without tokens", {auth: false, terminal: {exec: {}, ssh: {}}}],
         ["a boolean exec", {terminal: {exec: true}}],
         ["an unknown exec item", {terminal: {exec: {shell: "bash"}}}],

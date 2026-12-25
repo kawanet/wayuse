@@ -4,6 +4,7 @@ import {homedir} from "node:os"
 import {join} from "node:path"
 import type {Duplex, Readable, Writable} from "node:stream"
 import {WebSocketServer} from "ws"
+import {BUILT_KEYS_FILE, GIVEN_KEYS_FILE} from "../../terminal/ssh-keys.ts"
 import {refuse} from "../auth/auth-upgrade.ts"
 import {keepAlive} from "../utils/keep-alive.ts"
 
@@ -35,7 +36,8 @@ export const createSshHandler = ({user, inheritContext, sshd = imageSshd, log, k
         "-i", "-e", "-f", "/dev/null", "-h", key,
         "-o", `AllowUsers=${user}`,
         "-o", "AuthenticationMethods=publickey",
-        "-o", "AuthorizedKeysFile=.ssh/authorized_keys",
+        // One option holds every file. sshd takes the first of a repeated option and drops the rest.
+        "-o", `AuthorizedKeysFile=.ssh/authorized_keys ${BUILT_KEYS_FILE} ${GIVEN_KEYS_FILE}`,
     ]
     // ForceCommand runs SFTP too, and it can start only a program.
     if (inheritContext) args.push("-o", "Subsystem=sftp /usr/lib/openssh/sftp-server", "-o", `ForceCommand=/opt/wayuse/bin/ssh-session.sh ${process.pid}`)

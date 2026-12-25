@@ -4,6 +4,7 @@ import {dirname, join, relative} from "node:path"
 import {fileURLToPath} from "node:url"
 import {minify} from "terser"
 import type {ImageConfig} from "../terminal/image-config.ts"
+import {BUILT_KEYS_FILE} from "../terminal/ssh-keys.ts"
 import {composeOf} from "./compose.ts"
 import {DEFAULT_VARS} from "./config/config-console.ts"
 import {devcontainerOf} from "./devcontainer.ts"
@@ -64,6 +65,8 @@ export const generatedFilesOf = (config: Resolved, options: BuildOptions = {}): 
     if (config.console) files[`${CONSOLE}/config.json`] = JSON.stringify(config.console, null, 2) + "\n"
 
     if (config.terminal?.ssh) files[`${OWNED}/prestart.d/ssh-host-key.sh`] = sshHostKeyOf(config)
+    const keys = config.terminal?.ssh?.authorizedKeys
+    if (keys) files[`rootfs${BUILT_KEYS_FILE}`] = keys.join("\n") + "\n"
 
     const {chrome, opencode, redir} = config.apps
     if (chrome) files[`${SERVICE}/chrome-start.sh`] = chromeStartOf(config)

@@ -1,8 +1,9 @@
-import type {WayuseClient} from "wayuse"
+import type {ImageConfig} from "../terminal/image-config.ts"
+import {BUILT_KEYS_FILE} from "../terminal/ssh-keys.ts"
 import {homeOf, runtimeSetup, sudoSetup, userPathOf, userSetup} from "./dockerfile-user.ts"
 import {generatedBy} from "./generated.ts"
 
-type Resolved = WayuseClient.Config
+type Resolved = ImageConfig
 
 /** What runs the image, which decides the files a build writes beside the Dockerfile. */
 export type Runner = "compose" | "sh" | "devcontainer"
@@ -116,10 +117,13 @@ RUN ln -s /opt/wayuse/node_modules/.bin/wayuse /usr/local/bin/
 `.trim()
 
 // The modes of a build directory may be lost on the way, as in a zip, and tini then cannot start a script.
-const ROOTFS_COPY = `
-COPY rootfs/ /
-RUN chmod 755 /opt/wayuse/bin/*.sh
-`.trim()
+const rootfsCopyOf = ({terminal}: Resolved): string => [
+    "COPY rootfs/ /",
+    "RUN chmod 755 /opt/wayuse/bin/*.sh",
+    // sshd refuses a key file that a group can write, or one below a directory that a group can write.
+    terminal?.ssh && "RUN chmod 755 /etc /opt /opt/wayuse /opt/wayuse/config",
+    terminal?.ssh?.authorizedKeys && `RUN chmod 644 ${BUILT_KEYS_FILE}`,
+].filter(line => line).join("\n")
 
 /** The port the server listens on in the image. */
 export const PORT = 9580
@@ -187,7 +191,7 @@ export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): stri
         // Last of the installs: the server's range changes with each version of the build.
         NPM_INSTALL,
         CLI_LINK,
-        ROOTFS_COPY,
+        rootfsCopyOf(config),
         runtimeOf(config, options),
         // After the variables of every image, so that one given here wins.
         Object.keys(env).length > 0 && envSetup(env),
