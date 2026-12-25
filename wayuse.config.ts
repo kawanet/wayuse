@@ -26,6 +26,8 @@ export default defineConfig({
             "0.0.0.0:9580:9580",
             // OpenCode
             // "127.0.0.1:4096:14096",
+            // VS Code
+            // "127.0.0.1:8000:18000",
             // CDP
             // "127.0.0.1:9222:19222",
         ],
@@ -56,10 +58,13 @@ export default defineConfig({
             ports: {
                 // OpenCode
                 // 14096: "127.0.0.1:4096",
+                // VS Code
+                // 18000: "127.0.0.1:8000",
                 // CDP
                 // 19222: "127.0.0.1:9222",
             },
         },
+        vscode: {},
     },
     timezone: "Asia/Tokyo",
     screen: {
