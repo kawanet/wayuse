@@ -92,6 +92,13 @@ RUN curl -sSfo /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chrome
     rm -f /tmp/chrome.deb
 `.trim()
 
+// The current stable server of VS Code for the web: the version is whatever Microsoft serves when this layer is built.
+const VSCODE_INSTALL = `
+RUN ARCH="$(uname -m | sed -e s/x86_64/x64/ -e s/aarch64/arm64/)" && \\
+    mkdir /opt/vscode-server && \\
+    curl -sSfL "https://update.code.visualstudio.com/latest/server-linux-\${ARCH}-web/stable" | tar zxf - --strip-components=1 -C /opt/vscode-server
+`.trim()
+
 // Where a project drops scripts of its own for the container to run. The image leaves them empty.
 const DROP_IN_DIRS = `
 RUN install -d /etc/wayuse/prestart.d /etc/wayuse/poststart.d /etc/wayuse/service.d
@@ -165,7 +172,7 @@ CMD ${JSON.stringify(["/opt/wayuse/bin/container-start.sh"])}
  * The Dockerfile, ordered so that a changed setting rebuilds as few layers as it can.
  */
 export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): string => {
-    const {chrome, redir} = config.apps
+    const {chrome, redir, vscode} = config.apps
     const sudo = config.user.sudo
     const env = options.docker?.env ?? {}
 
@@ -174,6 +181,7 @@ export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): stri
         // What no setting changes comes first, then one layer per setting: Chrome ahead, so no other setting moves its version.
         aptInstall([...BASE_PACKAGES, ...SCREEN_PACKAGES]),
         chrome && chromeInstall(chrome.channel),
+        vscode && VSCODE_INSTALL,
         // Debian generates host keys on install. Keep them out of every image layer.
         config.terminal?.ssh && aptInstall(["openssh-server"]) + " && \\\n    rm -f /etc/ssh/ssh_host_*_key*",
         // Ahead of Node.js, so a new version of it installs none of them again.

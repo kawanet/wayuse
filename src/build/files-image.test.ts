@@ -145,18 +145,18 @@ describe(TITLE, () => {
         assert.equal(generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))[name], undefined)
     })
 
-    it("installs VS Code at its first start, on loopback alone, and only in an image with it", () => {
+    it("installs VS Code in the image, starts it on loopback alone, and only in an image with it", () => {
         const name = "rootfs/opt/wayuse/service.d/vscode-start.sh"
         const files = generatedFilesOf(resolveConfig({apps: {vscode: {}}}, "wayuse.config.ts"))
-        assert.match(files[name]!, /^if \[ ! -x "\$server\/bin\/code-server" \]; then$/m)
-        assert.match(files[name]!, /^ {4}curl .*\/server-linux-\$arch-web\/stable" \| tar xz /m)
-        assert.match(files[name]!, /^exec "\$server\/bin\/code-server" \\\n {4}--host 127\.0\.0\.1 \\\n/m)
+        assert.match(files["Dockerfile"]!, /^ {4}curl .*\/server-linux-\$\{ARCH\}-web\/stable" \| tar zxf - --strip-components=1 -C \/opt\/vscode-server$/m)
+        assert.match(files[name]!, /^exec \/opt\/vscode-server\/bin\/code-server \\\n {4}--host 127\.0\.0\.1 \\\n/m)
         // Where the server looks for it.
         assert.ok(files[name]!.includes(`\ntoken=$XDG_RUNTIME_DIR/${VSCODE_TOKEN_FILE}\n`))
         assert.ok(files[name]!.includes(' --connection-token-file "$token" '))
         assert.ok(files[name]!.endsWith(' > >(grep --line-buffered -v "tkn=")\n'))
-        assert.doesNotMatch(files["Dockerfile"]!, /vscode/)
-        assert.equal(generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))[name], undefined)
+        const without = generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))
+        assert.doesNotMatch(without["Dockerfile"]!, /vscode/)
+        assert.equal(without[name], undefined)
     })
 
     it("takes any patch of the build's minor for a wayuse package", () => {
