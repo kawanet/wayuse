@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The script puts the host's name between the two once it knows it. -->
+  <title>{{title}} clipboard</title>
+  <link rel="stylesheet" href="../css/console.css">
+  <link rel="stylesheet" href="../../custom/styles.css">
+  <script type="module" src="../js/clipboard.js"></script>
+  <script type="module" src="../../custom/script.js"></script>
+</head>
+<body id="wayuse-clipboard">
+<header class="header">
+  <div class="header-brand">
+    <span class="header-icon">{{icon}}</span>
+    <span class="header-title" id="name">{{title}}</span>
+    <span class="header-badge" id="host"></span>
+  </div>
+</header>
+
+<main class="clipboard-main">
+  <section class="card">
+    <h2>
+      Clipboard
+      <span class="status" id="status"></span>
+    </h2>
+    <div class="clipboard-row">
+      <button type="button" class="button-sub" id="read" title="Read from the wayuse clipboard">↓ Read from wayuse</button>
+      <button type="button" class="button-main" id="send" title="Send to the wayuse clipboard">↑ Send to wayuse</button>
+    </div>
+    <textarea id="text" class="api-editable clipboard-text" rows="10" spellcheck="false" placeholder="Paste or type text to send to wayuse, or read from it above." aria-label="Clipboard text"></textarea>
+    <div class="clipboard-row">
+      <button type="button" class="button-sub" id="clear">Clear</button>
+      <button type="button" class="button-sub" id="copy" title="Copy to your local clipboard">↓ Copy to local</button>
+    </div>
+    <p class="clipboard-hint">
+      Send puts this text on the wayuse clipboard (Ctrl+V in VNC). Read loads what you copied in VNC (Ctrl+C), and Copy puts it on your local clipboard.
+    </p>
+  </section>
+</main>
+</body>
+</html>

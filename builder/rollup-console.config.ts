@@ -8,6 +8,7 @@ const rollupConfig: RollupOptions = {
     input: {
         login: "../src/console/login.ts",
         monitor: "../src/console/monitor.ts",
+        clipboard: "../src/console/clipboard.ts",
         api: "../src/console/api.ts",
         vnc: "../src/console/vnc.ts",
         terminal: "../src/console/terminal.ts",

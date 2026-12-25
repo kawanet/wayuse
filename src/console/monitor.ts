@@ -1,6 +1,6 @@
 // The monitor: every screen as a still picture, side by side like a wall of security cameras, clicked to operate.
 
-import {$, createConsoleClient, showHost, showTabs} from "./console-client.ts"
+import {$, BASE, createConsoleClient, showHost, showTabs} from "./console-client.ts"
 import {loadLineOf} from "./console-util.ts"
 import {type Tile, capture, createTile, messageOf, setStatus} from "./monitor-tile.ts"
 
@@ -106,6 +106,8 @@ const init = async (): Promise<void> => {
         void loop()
     })
     $("recapture-all").addEventListener("click", () => void captureAll())
+    // Name the target after the server so opening Clipboard twice returns to its tab.
+    $<HTMLAnchorElement>("clipboard").target = `clipboard:${BASE}`
 
     await loadSlots()
     void loop()
