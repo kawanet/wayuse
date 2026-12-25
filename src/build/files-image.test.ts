@@ -137,8 +137,9 @@ describe(TITLE, () => {
         assert.match(files[name]!, /^\[ -x "\$opencode" \] \|\| curl /m)
         assert.match(files[name]!, /^exec "\$opencode" serve --hostname 127\.0\.0\.1 /m)
         // Where the server looks for both.
-        assert.ok(files[name]!.endsWith(` --port ${new URL(DEFAULT_OPENCODE_ORIGIN).port}\n`))
+        assert.ok(files[name]!.includes(` --port ${new URL(DEFAULT_OPENCODE_ORIGIN).port} `))
         assert.ok(files[name]!.includes(`\npassword=$XDG_RUNTIME_DIR/${OPENCODE_PASSWORD_FILE}\n`))
+        assert.ok(files[name]!.endsWith(" --print-logs --log-level warn\n"))
         // The home is a volume, which would hide what the image has there.
         assert.doesNotMatch(files["Dockerfile"]!, /opencode/)
         assert.equal(generatedFilesOf(resolveConfig({}, "wayuse.config.ts"))[name], undefined)

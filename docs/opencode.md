@@ -45,6 +45,8 @@ The `opencode` command in a terminal is the same program. Update it there, then 
 npx wayuse exec bash -c '~/.opencode/bin/opencode upgrade'   # with terminal.exec enabled
 ```
 
+The warnings and errors of opencode go to the log of the container, which `docker logs` shows.
+
 Connect a model provider in the settings of opencode, or pass its API key when the container starts, e.g. `docker run -e ANTHROPIC_API_KEY`.
 
 ## THE SIGN-IN

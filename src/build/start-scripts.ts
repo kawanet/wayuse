@@ -125,7 +125,8 @@ password=$XDG_RUNTIME_DIR/opencode-password
 OPENCODE_PASSWORD=$(< "$password")
 export OPENCODE_PASSWORD
 
-exec "$opencode" serve --hostname 127.0.0.1 --port 4096
+# Its warnings and errors go to the log of the container, with those of the other services.
+exec "$opencode" serve --hostname 127.0.0.1 --port 4096 --print-logs --log-level warn
 `.trimStart()
 
 const redirsOf = (config: Resolved): string => {
