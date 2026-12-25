@@ -58,6 +58,22 @@ describe(TITLE, () => {
         assert.equal(await readFile(join(dir, "authorized_keys"), "utf8"), `${before}\n${ECDSA} second\n`)
     }))
 
+    it("adds a key once when two requests bring it at the same time", () => withHome(async homeDir => {
+        const {post} = sshServer(homeDir)
+        const body = JSON.stringify({key: `${ED25519} twice`})
+        const statuses = (await Promise.all([post(body), post(body)])).map(res => res.status).sort()
+        assert.deepEqual(statuses, [201, 409])
+        assert.equal(await readFile(join(homeDir, ".ssh", "authorized_keys"), "utf8"), `${ED25519} twice\n`)
+    }))
+
+    it("adds nothing to a file it cannot read", () => withHome(async homeDir => {
+        const {post} = sshServer(homeDir)
+        const file = join(homeDir, ".ssh", "authorized_keys")
+        await mkdir(file, {recursive: true})
+        assert.equal((await post(JSON.stringify({key: ED25519}))).status, 500)
+        assert.equal((await stat(file)).isDirectory(), true)
+    }))
+
     it("refuses what is not one public key without options", () => withHome(async homeDir => {
         const {post} = sshServer(homeDir)
         const bodies = [
@@ -67,6 +83,7 @@ describe(TITLE, () => {
             [JSON.stringify({key: `${ED25519}\n${ECDSA}\n`}), "Expected one public key, found 2"],
             [JSON.stringify({key: "-----BEGIN OPENSSH PRIVATE KEY-----"}), "Not an OpenSSH public key"],
             [JSON.stringify({key: `${ED25519.slice(0, -1)} cut`}), "Not an OpenSSH public key"],
+            [JSON.stringify({key: `${ED25519.slice(0, -4)} cut`}), "Not an OpenSSH public key"],
             [JSON.stringify({key: `${ED25519} a\u001b[2Jb`}), "Not an OpenSSH public key"],
             [JSON.stringify({key: `command="true" ${ED25519}`}), "Options before the key type are not accepted"],
         ]
