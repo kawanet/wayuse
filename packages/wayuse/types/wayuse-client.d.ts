@@ -59,7 +59,7 @@ export declare namespace WayuseClient {
         /** Set to {} to allow arbitrary commands through /exec. */
         exec?: Record<string, never>
         /** Set to {} for SSH with public key authentication through /ssh. */
-        ssh?: Record<string, never>
+        ssh?: {inheritContext?: boolean}
         run?: Record<string, {description?: string}>
     }
 

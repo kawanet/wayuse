@@ -107,6 +107,20 @@ ssh -N -R 9000:localhost:8000 wayuse-dev    # container :9000 to a local service
 `ssh-proxy` relays SSH bytes over `/ssh` without sending a JWT. Each connection starts `sshd -i` as the container user.
 OpenSSH verifies your public key and starts sessions in your home directory. No SSH port is published.
 
+### The context of the server
+
+sshd gives each session a new environment, without the variables of the container.
+With `inheritContext`, sessions have the server's environment and directory, as `exec` and `run` do.
+
+```ts
+terminal: {
+    ssh: {inheritContext: true},
+},
+```
+
+A GUI application started over SSH then finds the screen. Relative paths of `sftp` and `scp` start in the server's directory too.
+It uses `ForceCommand` of sshd, so a `command=` in `authorized_keys` has no effect.
+
 ## THE CONSOLE
 
 Open [the console](console.md) and choose Terminal. Each named command is a link that can open in its own tab.

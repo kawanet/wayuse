@@ -139,11 +139,16 @@ export declare namespace WayuseBuild {
         description?: string
     }
 
+    interface SshConfig {
+        /** Whether sessions start with the server's environment and directory. A command= of authorized_keys then has no effect. Default: false. */
+        inheritContext?: boolean
+    }
+
     interface TerminalConfig {
         /** Set to {} to allow arbitrary commands through /exec. */
         exec?: Record<string, never>
         /** Set to {} for SSH with public key authentication through /ssh. */
-        ssh?: Record<string, never>
+        ssh?: SshConfig
         /** Named commands for the console and wayuse run. */
         run?: Record<string, RunConfig>
     }

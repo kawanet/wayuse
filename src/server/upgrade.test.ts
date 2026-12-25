@@ -124,6 +124,8 @@ describe(TITLE, () => {
         assert.ok(args.includes("AllowUsers=node"))
         assert.ok(args.includes("AuthenticationMethods=publickey"))
         assert.ok(args.includes("AuthorizedKeysFile=.ssh/authorized_keys"))
+        assert.ok(args.includes("Subsystem=sftp internal-sftp"))
+        assert.ok(!args.some(arg => arg.startsWith("ForceCommand=")))
         const bytes = Buffer.from([0, 1, 255, 13, 10])
         const message = once(ws, "message")
         ws.send(bytes)
@@ -132,6 +134,28 @@ describe(TITLE, () => {
         ws.send(JSON.stringify({command: ["whoami"]}))
         assert.equal((await close)[0].code, 1003)
         await closed
+    })
+
+    it("gives sshd the session script with inheritContext", async () => {
+        const started: string[][] = []
+        const sshd = (args: string[]) => {
+            started.push(args)
+            return spawn(process.execPath, ["-e", "process.stdin.resume()"], {stdio: ["pipe", "pipe", "inherit"]})
+        }
+        const config = resolveConfig({auth: false, terminal: {ssh: {inheritContext: true}}}, "wayuse.config.ts")
+        const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, sshd, log: () => 0})
+        const other = http.createServer().on("upgrade", handler)
+        await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
+        try {
+            const {port} = other.address() as net.AddressInfo
+            assert.equal(await statusOf(`http://127.0.0.1:${port}/ssh`), 101)
+            const [args] = started
+            assert.ok(args)
+            assert.ok(args.includes(`ForceCommand=/opt/wayuse/bin/ssh-session.sh ${process.pid}`))
+            assert.ok(args.includes("Subsystem=sftp /usr/lib/openssh/sftp-server"))
+        } finally {
+            other.close()
+        }
     })
 
     it("allows only SSH when auth is false and SSH is enabled", async () => {

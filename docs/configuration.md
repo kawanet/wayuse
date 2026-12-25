@@ -96,6 +96,7 @@ The table shows the defaults before applying the sample configuration.
 | `console.signIn` | none | Where the [console](console.md#sign-in)'s entry sends a visitor without a token. |
 | `terminal.exec` | off | `{}` lets token holders run arbitrary commands with `wayuse exec`. |
 | `terminal.ssh` | off | `{}` enables [SSH](terminal.md#ssh) with public key authentication. |
+| `terminal.ssh.inheritContext` | `false` | Start SSH sessions with [the server's environment and directory](terminal.md#the-context-of-the-server). |
 | `terminal.run` | none | Token holders can start these [named commands](terminal.md#wayuse-run) from the console or `wayuse run`. |
 | `terminal.run.<name>.command` | required | An executable path or a shell command line in the container. |
 | `terminal.run.<name>.description` | none | One line shown beside the name. |

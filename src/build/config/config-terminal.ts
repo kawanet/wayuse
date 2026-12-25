@@ -24,8 +24,9 @@ export const terminalOf = (value: unknown): WayuseBuild.TerminalConfig | undefin
         if (entries.length) terminal.run = Object.fromEntries(entries.map(([name, item]) => [name, runOf(name, item)]))
     }
     if (ssh != null) {
-        recordOf(ssh, "config.terminal.ssh", [])
-        terminal.ssh = {}
+        const {inheritContext} = recordOf<WayuseBuild.SshConfig>(ssh, "config.terminal.ssh", ["inheritContext"])
+        if (inheritContext != null && typeof inheritContext !== "boolean") throw new ConfigError("config.terminal.ssh.inheritContext must be true or false")
+        terminal.ssh = inheritContext ? {inheritContext} : {}
     }
     return terminal.exec || terminal.run || terminal.ssh ? terminal : undefined
 }
