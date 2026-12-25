@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {ApiError} from "../api/api-client.ts"
-import {basePathOf, buttonOf, failureOf, hashParams, imagePixelOf, isFromOrigin, isRefusal, loadLineOf, loginUrlOf, pairingLinkOf, signInUrlOf, titleOf, tokenOfHash} from "./console-util.ts"
+import {basePathOf, buttonOf, failureOf, hashParams, imagePixelOf, isFromOrigin, isRefusal, loadLineOf, loginUrlOf, pairingLinkOf, signInUrlOf, titleOf, tokenLinkOf, tokenOfHash} from "./console-util.ts"
 
 const TITLE = "console/console-util.test.ts"
 
@@ -35,6 +35,15 @@ describe(TITLE, () => {
         assert.equal(pairingLinkOf("http://localhost:4096/?session=1#top", "a/b"), "http://localhost:4096/auth/connect/a%2Fb")
         assert.equal(pairingLinkOf("https://example.test/some/prefix?session=1", "a-b_c"), "https://example.test/some/prefix/auth/connect/a-b_c")
         assert.equal(pairingLinkOf("https://example.test/some/prefix#top", "a-b_c"), "https://example.test/some/prefix/auth/connect/a-b_c")
+    })
+
+    it("adds the token of VS Code to the address of its browser, and keeps what the address opens", () => {
+        assert.equal(tokenLinkOf("http://127.0.0.1:8000/", "a-b_c"), "http://127.0.0.1:8000/?tkn=a-b_c")
+        assert.equal(tokenLinkOf("http://127.0.0.1:18000", "a-b_c"), "http://127.0.0.1:18000/?tkn=a-b_c")
+        assert.equal(tokenLinkOf("http://localhost:8000/?folder=/work", "a-b_c"), "http://localhost:8000/?folder=%2Fwork&tkn=a-b_c")
+        assert.equal(tokenLinkOf("http://localhost:8000/?tkn=old&folder=/work", "a-b_c"), "http://localhost:8000/?tkn=a-b_c&folder=%2Fwork")
+        assert.equal(tokenLinkOf("127.0.0.1:8000", "a-b_c"), undefined)
+        assert.equal(tokenLinkOf("javascript:alert(1)", "a-b_c"), undefined)
     })
 
     it("makes no pairing link of what is not an http address", () => {

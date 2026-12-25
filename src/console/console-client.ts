@@ -27,6 +27,7 @@ export const showHost = (hostname: string, page: string): void => {
 /** Shows the tabs of what the image has, which its pages have hidden. */
 export const showTabs = ({apps, terminal}: WayuseClient.Config): void => {
     $("opencode").hidden = !apps.opencode
+    $("vscode").hidden = !apps.vscode
     $("terminal").hidden = !Object.keys(terminal?.run ?? {}).length
 }
 
