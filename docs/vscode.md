@@ -42,6 +42,7 @@ The container runs it in the home directory of its user, or in the [workspace fo
 The [home volume](container.md#home-volume) keeps the settings and the extensions.
 
 Its warnings and errors go to the log of the container, which `docker logs` shows.
+The editor is in English, whatever the language of the browser.
 
 This is the editor for a browser, not a server for VS Code on the desktop.
 

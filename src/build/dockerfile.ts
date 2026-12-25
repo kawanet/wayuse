@@ -99,6 +99,11 @@ RUN ARCH="$(uname -m | sed -e s/x86_64/x64/ -e s/aarch64/arm64/)" && \\
     curl -sSfL "https://update.code.visualstudio.com/latest/server-linux-\${ARCH}-web/stable" | tar zxf - --strip-components=1 -C /opt/vscode-server
 `.trim()
 
+// Without this line VS Code loads translated texts that are numbered apart from its own, and shows the wrong ones.
+const VSCODE_TEXTS = `
+RUN sed -i '/"nlsCoreBaseUrl":/d' /opt/vscode-server/product.json
+`.trim()
+
 // Where a project drops scripts of its own for the container to run. The image leaves them empty.
 const DROP_IN_DIRS = `
 RUN install -d /etc/wayuse/prestart.d /etc/wayuse/poststart.d /etc/wayuse/service.d
@@ -182,6 +187,7 @@ export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): stri
         aptInstall([...BASE_PACKAGES, ...SCREEN_PACKAGES]),
         chrome && chromeInstall(chrome.channel),
         vscode && VSCODE_INSTALL,
+        vscode && VSCODE_TEXTS,
         // Debian generates host keys on install. Keep them out of every image layer.
         config.terminal?.ssh && aptInstall(["openssh-server"]) + " && \\\n    rm -f /etc/ssh/ssh_host_*_key*",
         // Ahead of Node.js, so a new version of it installs none of them again.
