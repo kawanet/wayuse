@@ -9,11 +9,14 @@ const ED25519 = "AAAAC3NzaC1lZDI1NTE5AAAAIFcEtQqrXlsR6in9o66hI9NPapd4UF2IPynP6vy
 const ED25519_FINGERPRINT = "SHA256:LMDkqm4Tuq46jeD/hpJR4aadCQxwEgAf6eq2kB9bfkc"
 const ECDSA = "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIp/XSEuRXRUL/cANp45jtHY4wtBQ6VnKb7yTmP/lhYCmc0BA5AaxpWiE1ZSWbgmz7NmZouIcN7PaZxCzeEniCk="
 const ECDSA_FINGERPRINT = "SHA256:LY7s3gx9neEDRl3GhCEND/seKbEpHCuiiDtdDrtf6ak"
+const RSA = "AAAAB3NzaC1yc2EAAAADAQABAAABAQCzw6wzoCTuHvzhqA6oKGprxiA9mQiggl90uyfF53nt+WVFmP46//qkdhB8bUn+Oqt4qdkORuF3VsaSWsEUrcboBUeycvM3xMg60Fecv+I6PMQD6znyWd0EY9g4JkgrNs3fd32ivyNzorLIIcGQisx8ZwRfYSLfbNCEHqcvqpWFRrukvA31oUIkkFUE4XvOlBxOqmOCjssIRVu8NuXaDByt3X/V6q+MMPNSkJcuuAb6UKxb5QsO2uBzU07se0SZiDGACJddlmT5pSJRzsam6ibmieoKB2YtJ3g6zYEVcDqveqyblGjzoYlWAfXDm8bLcNf+rggjItMwk+0K4oriu98J"
+const RSA_FINGERPRINT = "SHA256:A1MDmQtQ5jyytijaMLjnok4Je/9yI9z/NjLQJlHBFIU"
 
 describe(TITLE, () => {
     it("reads the type, the comment and the fingerprint of a public key", () => {
         assert.deepEqual(sshKeyLineOf(`ssh-ed25519 ${ED25519} demo key`), {options: "", keytype: "ssh-ed25519", key: ED25519, comment: "demo key", fingerprint: ED25519_FINGERPRINT})
         assert.deepEqual(sshKeyLineOf(`ecdsa-sha2-nistp256 ${ECDSA} second`), {options: "", keytype: "ecdsa-sha2-nistp256", key: ECDSA, comment: "second", fingerprint: ECDSA_FINGERPRINT})
+        assert.deepEqual(sshKeyLineOf(`ssh-rsa ${RSA} third`), {options: "", keytype: "ssh-rsa", key: RSA, comment: "third", fingerprint: RSA_FINGERPRINT})
     })
 
     it("reads a key with no comment, and one between tabs and spaces", () => {
@@ -34,6 +37,9 @@ describe(TITLE, () => {
             `ssh-ed25519${ED25519}`,
             `ssh-rsa ${ED25519}`,
             `ssh-ed25519 ${ED25519.slice(0, -1)}`,
+            `ssh-ed25519 ${ED25519.slice(0, -4)}`,
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5",
+            `ssh-rsa ${RSA.slice(0, -4)}`,
             `ssh-ed25519 ${ED25519}=`,
             "ssh-ed25519 AAAA",
             "-----BEGIN OPENSSH PRIVATE KEY-----",

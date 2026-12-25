@@ -15,12 +15,24 @@ export interface SshKeyLine {
 
 const CANDIDATE = /(?:^|[ \t])((?:ssh|ecdsa|sk)-[A-Za-z0-9@.-]+)[ \t]+([A-Za-z0-9+/]+={0,2})(?=[ \t]|$)/g
 
-// The key begins with the name of its own type, which a text that only looks like base64 would not.
+// A key is a row of parts, each a length and that many bytes. One that was cut does not end with a part.
+const partsOf = (blob: Buffer): Buffer[] => {
+    const parts: Buffer[] = []
+    let at = 0
+    while (at + 4 <= blob.length) {
+        const end = at + 4 + blob.readUInt32BE(at)
+        parts.push(blob.subarray(at + 4, end))
+        at = end
+    }
+    return at === blob.length ? parts : []
+}
+
+// The first part is the name of the key's own type, and the key follows it.
 const blobOf = (keytype: string, key: string): Buffer | undefined => {
     const blob = Buffer.from(key, "base64")
-    if (blob.toString("base64") !== key || blob.length < 4) return
-    const name = blob.subarray(4, 4 + blob.readUInt32BE(0))
-    if (name.toString("latin1") === keytype) return blob
+    if (blob.toString("base64") !== key) return
+    const parts = partsOf(blob)
+    if (parts.length > 1 && parts[0]!.toString("latin1") === keytype) return blob
 }
 
 /** The lines that may hold a key: neither empty nor a comment. */
