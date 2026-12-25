@@ -9,6 +9,9 @@ export type Field = "slot" | "id" | "url" | "width" | "height" | "context" | "x"
 
 export type Values = Partial<Record<Field, string>>
 
+export const SELECTS: Field[] = ["slot", "id", "context"]
+export const INPUTS: Field[] = ["url", "width", "height", "x", "y", "button", "keys", "text", "key", "expression"]
+
 export interface Endpoint {
     method: "GET" | "PUT" | "POST" | "DELETE"
     /** Relative to the server's root, with `:slot` and `:id` where the form's values go. */

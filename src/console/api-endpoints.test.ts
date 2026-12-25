@@ -5,7 +5,7 @@ import {describe, it} from "node:test"
 import {resolveConfig} from "../build/config.ts"
 import {runCLI} from "../client/cli.ts"
 import {createFakeServer} from "../test-utils/fake-server.ts"
-import {type Values, CLICKABLE, ENDPOINTS, cliOf, endpointGroupsOf, endpointsFor, fieldsOf, keyOf, optionsOf, requestOf} from "./api-endpoints.ts"
+import {type Values, CLICKABLE, ENDPOINTS, INPUTS, SELECTS, cliOf, endpointGroupsOf, endpointsFor, fieldsOf, keyOf, optionsOf, requestOf} from "./api-endpoints.ts"
 
 const TITLE = "console/api-endpoints.test.ts"
 
@@ -52,6 +52,7 @@ describe(TITLE, () => {
         for (const endpoint of ENDPOINTS) {
             for (const field of fieldsOf(endpoint)) {
                 assert.ok(field in VALUES, `${keyOf(endpoint)}: ${field}`)
+                assert.ok([...SELECTS, ...INPUTS].includes(field), `the form reads no ${field}`)
                 assert.ok(html.includes(`data-field="${field}"`), `index.html missing data-field="${field}"`)
             }
         }

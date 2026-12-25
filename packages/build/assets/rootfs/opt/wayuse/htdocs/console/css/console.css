@@ -310,7 +310,7 @@ button {
   gap: 8px;
 }
 
-/* The request, the command and the response are read only. The expression is written, so it is white like an input. */
+/* The request, the command and the response are read only. Editable fields stay white like an input. */
 textarea.api-editable {
   background: #fff;
 }
