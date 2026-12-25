@@ -128,7 +128,7 @@ import os from "node:os"
 export default defineConfig({
     terminal: {
         ssh: {
-            authorizedKeys: [fs.readFileSync(`${os.homedir()}/.ssh/authorized_keys`, "utf8")],
+            authorizedKeys: [fs.readFileSync(`${os.homedir()}/.ssh/id_ed25519.pub`, "utf8")],
         },
     },
 })
