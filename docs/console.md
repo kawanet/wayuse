@@ -8,7 +8,7 @@ Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console
 | `/console/monitor/` | View the host load and click a screenshot to interact with that screen. |
 | `/console/vnc/#!?slot=HEADLESS-1` | View and control one screen over VNC. Unavailable with `auth: false`. |
 | `/console/terminal/` | Choose a [named command](terminal.md#wayuse-run) to start in a terminal. |
-| `/console/opencode/` | Signs the browser in to [opencode](opencode.md), and opens it. |
+| `/console/opencode/` | Makes a link that signs the browser in to [opencode](opencode.md). |
 | `/console/api/` | Try API requests and see the corresponding `wayuse` commands. |
 
 The header has a tab for each page that the image can use: OpenCode with `apps.opencode`, and Terminal when `terminal.run` has at least one entry.

@@ -1,4 +1,4 @@
-// apps.opencode of the configuration, which runs the web UI of opencode behind the server.
+// apps.opencode of the configuration, which runs the web UI of opencode on a port of its own.
 
 import type {WayuseBuild} from "@wayuse/build"
 import type {WayuseClient} from "wayuse"
