@@ -140,7 +140,7 @@ export declare namespace WayuseBuild {
     }
 
     interface SshConfig {
-        /** Whether sessions start with the environment and the directory of the server, as exec and run do. Default: false. */
+        /** Whether sessions start with the server's environment and directory. A command= of authorized_keys then has no effect. Default: false. */
         inheritContext?: boolean
     }
 
