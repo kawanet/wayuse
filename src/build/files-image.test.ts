@@ -213,16 +213,16 @@ describe(TITLE, () => {
     })
 
     // sshd refuses a key file below a directory that a group can write, as a umask of 002 on the build host makes.
-    it("removes the write modes of a group and others from /etc and /opt after the copy", () => {
+    it("removes the write modes of a group and others from the paths of wayuse after the copy", () => {
         const dockerfile = generatedFilesOf(config)["Dockerfile"]!
-        assert.match(dockerfile, /^RUN find \/etc \/opt -perm \/022 ! -type l -exec chmod go-w \{\} \+$/m)
-        assert.ok(dockerfile.indexOf("\nCOPY rootfs/ /\n") < dockerfile.indexOf("\nRUN find "))
+        assert.match(dockerfile, /^    chmod go-w \/etc \/opt && \\\n    chmod -R go-w \/opt\/wayuse && \\\n    if \[ -d \/etc\/wayuse \]; then chmod -R go-w \/etc\/wayuse; fi$/m)
+        assert.ok(dockerfile.indexOf("\nCOPY rootfs/ /\n") < dockerfile.indexOf("\n    chmod go-w /etc /opt"))
     })
 
     it("makes the scripts executable in the image, whatever mode they came with", () => {
         const dockerfile = generatedFilesOf(config)["Dockerfile"]!
-        assert.match(dockerfile, /^COPY rootfs\/ \/\nRUN chmod 755 \/opt\/wayuse\/bin\/\*\.sh$/m)
-        assert.ok(dockerfile.indexOf("RUN chmod 755") < dockerfile.indexOf("\nUSER wayuse\n"))
+        assert.match(dockerfile, /^COPY rootfs\/ \/\nRUN chmod go\+rx \/opt\/wayuse\/bin\/\*\.sh && \\$/m)
+        assert.ok(dockerfile.indexOf("RUN chmod go+rx") < dockerfile.indexOf("\nUSER wayuse\n"))
     })
 
     it("puts the commands of the user's home on the PATH, ahead of the image's own", () => {

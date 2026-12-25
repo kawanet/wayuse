@@ -118,9 +118,11 @@ RUN ln -s /opt/wayuse/node_modules/.bin/wayuse /usr/local/bin/
 const ROOTFS_COPY = [
     "COPY rootfs/ /",
     // The modes of a build directory may be lost on the way, as in a zip, and tini then cannot start a script.
-    "RUN chmod 755 /opt/wayuse/bin/*.sh",
-    // A umask of 002 on the build host makes directories that a group can write, and sshd refuses a key file below them.
-    "RUN find /etc /opt -perm /022 ! -type l -exec chmod go-w {} +",
+    // A umask of 002 makes directories that a group can write, and sshd refuses a key file below them. Only the paths of wayuse change.
+    `RUN chmod go+rx /opt/wayuse/bin/*.sh && \\
+    chmod go-w /etc /opt && \\
+    chmod -R go-w /opt/wayuse && \\
+    if [ -d /etc/wayuse ]; then chmod -R go-w /etc/wayuse; fi`,
 ].join("\n")
 
 /** The port the server listens on in the image. */

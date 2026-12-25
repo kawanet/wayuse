@@ -65,8 +65,10 @@ RUN npm install --prefix /opt/wayuse --omit=dev --no-audit --no-fund && \
 RUN ln -s /opt/wayuse/node_modules/.bin/wayuse /usr/local/bin/
 
 COPY rootfs/ /
-RUN chmod 755 /opt/wayuse/bin/*.sh
-RUN find /etc /opt -perm /022 ! -type l -exec chmod go-w {} +
+RUN chmod go+rx /opt/wayuse/bin/*.sh && \
+    chmod go-w /etc /opt && \
+    chmod -R go-w /opt/wayuse && \
+    if [ -d /etc/wayuse ]; then chmod -R go-w /etc/wayuse; fi
 
 EXPOSE 9580
 USER wayuse
