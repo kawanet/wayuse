@@ -1,8 +1,8 @@
 // The form that tries each API: it shows the request, the wayuse command that does the same, and the response.
 
 import {HTML} from "html-ele"
-import {INPUTS, SELECTS, clearImage, control, fill, image, pretty, setStatus, showImage, values} from "./api-controls.ts"
-import {type Endpoint, type Field, CLICKABLE, ENDPOINTS, cliOf, endpointGroupsOf, fieldsOf, keyOf, requestOf} from "./api-endpoints.ts"
+import {clearImage, control, fill, image, pretty, setStatus, showImage, values} from "./api-controls.ts"
+import {type Endpoint, type Field, CLICKABLE, INPUTS, SELECTS, cliOf, endpointGroupsOf, endpointsFor, fieldsOf, keyOf, requestOf} from "./api-endpoints.ts"
 import {$, BASE, copyField, createConsoleClient, showHost, showTabs} from "./console-client.ts"
 import {imagePixelOf} from "./console-util.ts"
 
@@ -125,8 +125,7 @@ const init = async (): Promise<void> => {
     const config = await client.getConfig()
     hasChrome = !!config.apps.chrome
     showTabs(config)
-    endpoints = ENDPOINTS.filter(endpoint => !endpoint.app || config.apps[endpoint.app])
-    if (config.auth === false) endpoints = endpoints.filter(endpoint => endpoint.path !== "auth/ticket")
+    endpoints = endpointsFor(config)
     // The server refuses a size outside the image's bounds.
     const {screen} = config
     control("width").setAttribute("placeholder", String(screen.width))
