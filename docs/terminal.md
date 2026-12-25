@@ -74,7 +74,16 @@ terminal: {
 },
 ```
 
-From the Compose project, add your SSH public key to the container. Replace `~/.ssh/id_ed25519.pub` with your public key file if it differs.
+Add your SSH public key to the container. Replace `~/.ssh/id_ed25519.pub` with your public key file if it differs.
+
+```sh
+npx wayuse ssh-key add ~/.ssh/id_ed25519.pub
+```
+
+It prints the type, the fingerprint and the comment of the key, and fails for a key that is there already.
+The token goes over HTTP, so use it on the same machine or over a connection you trust.
+
+With `auth: false` there is no token. Add the key from the Compose project instead.
 
 ```sh
 docker compose exec -T wayuse sh -c 'umask 077; mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys' < ~/.ssh/id_ed25519.pub

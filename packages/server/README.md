@@ -23,6 +23,7 @@ The [Quickstart](https://github.com/kawanet/wayuse/blob/main/docs/quickstart.md)
 | `POST /slot/HEADLESS-1/key` | Sends keys to the screen: `{"keys": "ctrl+l .. ctrl+v .. Return"}`. |
 | `GET /clipboard` | The text on the clipboard, as `{"text": "..."}`. |
 | `PUT /clipboard` | Puts `{"text": "..."}` on the clipboard. |
+| `POST /ssh/authorized_keys` | Adds one SSH public key, `{"key": "ssh-ed25519 AAAA... comment"}`, in an image built with `terminal.ssh`. |
 
 `button` and `keys` are in the notation of sway's bindsym. A key is the name of an X11 keysym, such as `Return` or `at`, or the character itself.
 The modifiers are `shift`, `ctrl`, `mod1` (Alt) and `mod4` (Meta). In `keys`, two to ten dots pause for 100ms each.

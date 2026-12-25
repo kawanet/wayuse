@@ -1,5 +1,6 @@
 import {Hono} from "hono"
 import type {ContentfulStatusCode} from "hono/utils/http-status"
+import {homedir} from "node:os"
 import type {WayuseClient} from "wayuse"
 import {type AuthEnv, jwtCheck} from "../jwt/jwt-check-hono.ts"
 import type {AuthOptions} from "../jwt/jwt-verify.ts"
@@ -15,6 +16,7 @@ import {type Writer, logger} from "./logger.ts"
 import {createSlotApp} from "./slot/slot-api.ts"
 import {createStaticApp} from "./static.ts"
 import {createSwayLocks} from "./sway/sway-lock.ts"
+import {createSshApp} from "./terminal/ssh-api.ts"
 import {createWayuseApp} from "./wayuse/wayuse-api.ts"
 
 export interface AppOptions {
@@ -26,6 +28,8 @@ export interface AppOptions {
     auth: AuthOptions
     /** XDG_RUNTIME_DIR of the sway session. */
     runtimeDir: string
+    /** Default: the home of this process's user. */
+    homeDir?: string
     /** Runs sway's and wayvnc's commands. Default: the real ones. */
     exec?: Exec
     /** Default: Chrome in the same container. */
@@ -48,10 +52,10 @@ export const defaultVncPort = (n: number): number => 5900 + n
 /**
  * The application apart from the socket it listens on, so a test reaches it without one.
  */
-export const createApp = async ({config, stderr, auth, runtimeDir, exec = realExec, cdpOrigin = DEFAULT_CDP_ORIGIN, opencodeOrigin = DEFAULT_OPENCODE_ORIGIN, vncPort = defaultVncPort, tickets = createAuthTickets(), htdocsDir = HTDOCS_DIR}: AppOptions): Promise<Hono<AuthEnv>> => {
+export const createApp = async ({config, stderr, auth, runtimeDir, homeDir = homedir(), exec = realExec, cdpOrigin = DEFAULT_CDP_ORIGIN, opencodeOrigin = DEFAULT_OPENCODE_ORIGIN, vncPort = defaultVncPort, tickets = createAuthTickets(), htdocsDir = HTDOCS_DIR}: AppOptions): Promise<Hono<AuthEnv>> => {
     const app = new Hono<AuthEnv>()
 
-    const deps: ServerDeps = {config, exec, runtimeDir, cdpOrigin, opencodeOrigin, vncPort, tickets, locks: createSwayLocks(), log: message => stderr.write(`${message}\n`)}
+    const deps: ServerDeps = {config, exec, runtimeDir, homeDir, cdpOrigin, opencodeOrigin, vncPort, tickets, locks: createSwayLocks(), log: message => stderr.write(`${message}\n`)}
 
     app.use(logger({stderr}))
 
@@ -72,6 +76,7 @@ export const createApp = async ({config, stderr, auth, runtimeDir, exec = realEx
     app.route("/", createWayuseApp(deps))
     app.route("/", createSlotApp(deps))
     app.route("/", createClipboardApp(deps))
+    app.route("/", createSshApp(deps))
     app.route("/", await createAppsApp(deps))
 
     app.notFound(c => c.json({error: {message: "Not Found"}}, 404))

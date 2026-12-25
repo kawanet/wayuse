@@ -48,9 +48,11 @@ export interface FakeServerOptions {
     tickets?: AuthTickets
     /** A directory to serve as the image's htdocs. */
     htdocsDir?: string
+    /** A directory to stand for the home of the server's user. */
+    homeDir?: string
 }
 
-export const createFakeServer = ({exec = fakeExec, config = resolveConfig({apps: {chrome: {}}}, "wayuse.config.ts"), vncPort, tickets, htdocsDir}: FakeServerOptions = {}): FakeServer => {
+export const createFakeServer = ({exec = fakeExec, config = resolveConfig({apps: {chrome: {}}}, "wayuse.config.ts"), vncPort, tickets, htdocsDir, homeDir = "/nonexistent"}: FakeServerOptions = {}): FakeServer => {
     const pair = generateKeyPair()
     const auth = {publicKey: parsePublicKey(pair.publicKey), audience: "wayuse"}
     const lines: string[] = []
@@ -61,6 +63,7 @@ export const createFakeServer = ({exec = fakeExec, config = resolveConfig({apps:
         stderr: {write: text => lines.push(text)},
         auth,
         runtimeDir: "/run/test",
+        homeDir,
         exec,
         // Nothing listens there, so a route that reaches for Chrome answers that Chrome is not running.
         cdpOrigin: "http://127.0.0.1:9",
