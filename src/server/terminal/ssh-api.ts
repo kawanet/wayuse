@@ -2,10 +2,10 @@ import {Hono} from "hono"
 import {appendFile, mkdir, readFile} from "node:fs/promises"
 import {join} from "node:path"
 import type {WayuseClient} from "wayuse"
+import {sshKeyLineOf, sshKeyLinesOf} from "../../terminal/ssh-keys.ts"
 import type {ServerDeps} from "../deps.ts"
 import {HttpError} from "../http-error.ts"
 import {createSerializer} from "../utils/serialize.ts"
-import {sshKeyLineOf, sshKeyLinesOf} from "./ssh-keys.ts"
 
 /**
  * The routes of /ssh/: the public keys sshd lets in.

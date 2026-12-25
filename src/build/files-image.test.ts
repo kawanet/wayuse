@@ -6,6 +6,7 @@ import {join} from "node:path"
 import {describe, it} from "node:test"
 import {DEFAULT_CONFIG, DEFAULT_OPENCODE_ORIGIN, OPENCODE_PASSWORD_FILE} from "../server/defaults.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
+import {ECDSA_LINE, ED25519_LINE} from "../test-utils/ssh-public-keys.ts"
 import {resolveConfig} from "./config.ts"
 import {generatedFilesOf, writeBuildDir} from "./files.ts"
 import {APP_PACKAGES, TERMINAL_PACKAGES, rangeOf} from "./npm-package.ts"
@@ -171,6 +172,19 @@ describe(TITLE, () => {
         assert.doesNotMatch(files["rootfs/opt/wayuse/package.json"]!, /node-pty/)
         assert.match(files[script]!, /ssh-keygen -q -t ed25519/)
         assert.match(files[script]!, /if \[ ! -f "\$key" \]/)
+    })
+
+    it("writes the keys of SSH to a file of the image, and makes the modes that sshd accepts", () => {
+        const file = "rootfs/opt/wayuse/config/authorized_keys"
+        const without = generatedFilesOf(resolveConfig({terminal: {ssh: {}}}, "wayuse.config.ts"))
+        assert.equal(without[file], undefined)
+        assert.doesNotMatch(without["Dockerfile"]!, /chmod 644/)
+        assert.match(without["Dockerfile"]!, /^RUN chmod 755 \/etc \/opt \/opt\/wayuse \/opt\/wayuse\/config$/m)
+        assert.doesNotMatch(generatedFilesOf(config)["Dockerfile"]!, /chmod 755 \/etc/)
+
+        const files = generatedFilesOf(resolveConfig({terminal: {ssh: {authorizedKeys: [`${ED25519_LINE}\n${ECDSA_LINE}`]}}}, "wayuse.config.ts"))
+        assert.equal(files[file], `${ED25519_LINE}\n${ECDSA_LINE}\n`)
+        assert.match(files["Dockerfile"]!, /^RUN chmod 644 \/opt\/wayuse\/config\/authorized_keys$/m)
     })
 
     it("installs node-pty for exec or named commands", () => {

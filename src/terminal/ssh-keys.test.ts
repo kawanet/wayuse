@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {sshKeyLineOf, sshKeyLinesOf} from "./ssh-keys.ts"
 
-const TITLE = "server/terminal/ssh-keys.test.ts"
+const TITLE = "terminal/ssh-keys.test.ts"
 
 // Made for this test alone. The fingerprints are those ssh-keygen -l prints.
 const ED25519 = "AAAAC3NzaC1lZDI1NTE5AAAAIFcEtQqrXlsR6in9o66hI9NPapd4UF2IPynP6vy317Ce"

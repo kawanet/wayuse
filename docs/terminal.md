@@ -116,6 +116,28 @@ ssh -N -R 9000:localhost:8000 wayuse-dev    # container :9000 to a local service
 `ssh-proxy` relays SSH bytes over `/ssh` without sending a JWT. Each connection starts `sshd -i` as the container user.
 OpenSSH verifies your public key and starts sessions in your home directory. No SSH port is published.
 
+### Keys in the image
+
+List public keys in `authorizedKeys` to let them in. Each item is text of `authorized_keys` lines, so a file of the build host can be read as it is.
+
+```ts
+import {defineConfig} from "@wayuse/build"
+import fs from "node:fs"
+import os from "node:os"
+
+export default defineConfig({
+    terminal: {
+        ssh: {
+            authorizedKeys: [fs.readFileSync(`${os.homedir()}/.ssh/id_ed25519.pub`, "utf8")],
+        },
+    },
+})
+```
+
+sshd reads them beside `~/.ssh/authorized_keys`. To change them, edit the configuration and build again.
+It reads `/etc/wayuse/config/authorized_keys` too, which the build does not write. Mount a file there to add keys without a build.
+Removing a key here does not remove one that `ssh-key add` put in `~/.ssh/authorized_keys`.
+
 ### The context of the server
 
 sshd gives each session a new environment, without the variables of the container.

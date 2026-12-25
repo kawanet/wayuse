@@ -123,7 +123,7 @@ describe(TITLE, () => {
         assert.deepEqual(args.slice(0, 5), ["-i", "-e", "-f", "/dev/null", "-h"])
         assert.ok(args.includes("AllowUsers=node"))
         assert.ok(args.includes("AuthenticationMethods=publickey"))
-        assert.ok(args.includes("AuthorizedKeysFile=.ssh/authorized_keys"))
+        assert.ok(args.includes("AuthorizedKeysFile=.ssh/authorized_keys /opt/wayuse/config/authorized_keys /etc/wayuse/config/authorized_keys"))
         assert.ok(args.includes("Subsystem=sftp internal-sftp"))
         assert.ok(!args.some(arg => arg.startsWith("ForceCommand=")))
         const bytes = Buffer.from([0, 1, 255, 13, 10])

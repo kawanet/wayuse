@@ -142,6 +142,8 @@ export declare namespace WayuseBuild {
     interface SshConfig {
         /** Whether sessions start with the server's environment and directory. A command= of authorized_keys then has no effect. Default: false. */
         inheritContext?: boolean
+        /** Public keys that SSH lets in, as text of authorized_keys lines. Each item may hold several lines. */
+        authorizedKeys?: string[]
     }
 
     interface TerminalConfig {

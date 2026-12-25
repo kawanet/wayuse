@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {resolveConfig} from "../build/config.ts"
 import {PNG_SIGNATURE, createFakeServer, fakeExec} from "../test-utils/fake-server.ts"
+import {ED25519_LINE} from "../test-utils/ssh-public-keys.ts"
 import {ApiError, createClient} from "./api-client.ts"
 
 const TITLE = "api/api-client.test.ts"
@@ -29,6 +30,14 @@ describe(TITLE, () => {
         const published = await createClient({url: "http://wayuse.test/", token: jwt, fetch}).getConfig()
         assert.deepEqual(published.terminal, {exec: {}, run: {bash: {}, session: {description: "Resume"}}})
         assert.deepEqual(config.terminal?.run, run)
+    })
+
+    it("publishes no key of SSH", async () => {
+        const config = resolveConfig({terminal: {ssh: {inheritContext: true, authorizedKeys: [ED25519_LINE]}}}, "wayuse.config.ts")
+        const {jwt, fetch} = createFakeServer({config})
+        const published = await createClient({url: "http://wayuse.test/", token: jwt, fetch}).getConfig()
+        assert.deepEqual(published.terminal, {ssh: {inheritContext: true}})
+        assert.deepEqual(config.terminal?.ssh?.authorizedKeys, [ED25519_LINE])
     })
 
     it("getSlots() returns every screen by number, with its windows", async () => {
