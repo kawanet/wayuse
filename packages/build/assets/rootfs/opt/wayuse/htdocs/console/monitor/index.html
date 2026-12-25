@@ -27,13 +27,13 @@
 </header>
 
 <div class="monitor-toolbar">
-  <label for="auto">Refresh</label>
-  <select id="auto" title="HIGH waits a second after each picture and goes round all screens. LOW waits a minute after each round.">
+  <button type="button" class="button-sub" id="recapture-all" title="Capture every screen again">Refresh</button>
+  <select id="auto" aria-label="Auto refresh" title="HIGH waits a second after each picture and goes round all screens. LOW waits a minute after each round.">
     <option value="off">OFF</option>
     <option value="fast">HIGH</option>
     <option value="slow">LOW</option>
   </select>
-  <button type="button" class="button-sub" id="recapture-all" title="Capture every screen again">🔄</button>
+  <a class="button-sub" id="clipboard" href="../clipboard/" target="clipboard" title="Open the clipboard window">Clipboard</a>
   <span class="status" id="status"></span>
   <span class="monitor-load" id="load"></span>
 </div>

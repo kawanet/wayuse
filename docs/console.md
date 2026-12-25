@@ -6,6 +6,7 @@ Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console
 |---|---|
 | `/console/` | Prompts for a token if needed, then opens the monitor. |
 | `/console/monitor/` | View the host load and click a screenshot to interact with that screen. |
+| `/console/clipboard/` | Read from or send to the container's clipboard beside VNC, and copy to the local clipboard. |
 | `/console/vnc/#!?slot=HEADLESS-1` | View and control one screen over VNC. Unavailable with `auth: false`. |
 | `/console/terminal/` | Choose a [named command](terminal.md#wayuse-run) to start in a terminal. |
 | `/console/opencode/` | Opens [opencode](opencode.md) at its own URL, signed in. |
@@ -86,6 +87,7 @@ The `<body>` of each page has an id, which tells the pages apart for both:
 |---|---|
 | `/console/` | `wayuse-login` |
 | `/console/monitor/` | `wayuse-monitor` |
+| `/console/clipboard/` | `wayuse-clipboard` |
 | `/console/api/` | `wayuse-api` |
 | `/console/vnc/` | `wayuse-vnc` |
 | `/console/terminal/` | `wayuse-terminal` |
