@@ -261,22 +261,19 @@ button {
   color: var(--ng);
 }
 
-.dialog-result {
+.dialog-steps {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
   width: 100%;
+  margin: 0;
+  padding-left: 20px;
+  text-align: left;
 }
 
-.dialog-result[hidden] {
-  display: none;
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
+.dialog-steps label {
+  display: block;
+  margin-bottom: 8px;
 }
 
 /* ---- API ---- */

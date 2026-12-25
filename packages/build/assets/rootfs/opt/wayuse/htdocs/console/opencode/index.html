@@ -27,18 +27,18 @@
 
 <main class="dialog-main">
   <form class="card dialog-card" id="form">
-    <p class="dialog-message" id="message">Enter the URL where this browser opens opencode.</p>
-    <input type="text" id="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:4096/" aria-label="URL of opencode">
-    <button type="submit" class="button-main" id="pair">Get a pairing link</button>
-
-    <!-- Shown once a link is made: nothing is asked of opencode until the button is pressed. -->
-    <div class="dialog-result" id="result" hidden>
-      <textarea id="link" rows="3" readonly spellcheck="false" aria-label="Pairing link"></textarea>
-      <div class="dialog-actions">
-        <button type="button" class="button-sub" id="copy">📋 Copy the link</button>
-        <a id="open" target="_blank" rel="noopener">Open opencode with it</a>
-      </div>
-    </div>
+    <ol class="dialog-steps">
+      <li>
+        <label for="url">Enter the URL where this browser opens opencode.</label>
+        <input type="text" id="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:4096/">
+      </li>
+      <li>
+        <label for="open">Open opencode, signed in.</label>
+        <!-- Enabled once the URL above is one to go to. -->
+        <button type="submit" class="button-main" id="open" disabled>Open opencode</button>
+      </li>
+    </ol>
+    <p class="dialog-message is-error" id="message" hidden></p>
   </form>
 </main>
 </body>
