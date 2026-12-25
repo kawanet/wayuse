@@ -24,6 +24,11 @@ RUN curl -sSfo /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chrome
 
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        openssh-server && \
+    rm -f /etc/ssh/ssh_host_*_key*
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         fonts-morisawa-bizud-gothic \
         fonts-morisawa-bizud-mincho \
         fonts-noto-cjk \
@@ -60,7 +65,10 @@ RUN npm install --prefix /opt/wayuse --omit=dev --no-audit --no-fund && \
 RUN ln -s /opt/wayuse/node_modules/.bin/wayuse /usr/local/bin/
 
 COPY rootfs/ /
-RUN chmod 755 /opt/wayuse/bin/*.sh
+RUN chmod a+rx /opt/wayuse/bin/*.sh && \
+    chmod go-w /etc /opt && \
+    chmod -R go-w /opt/wayuse && \
+    if [ -d /etc/wayuse ]; then chmod -R go-w /etc/wayuse; fi
 
 EXPOSE 9580
 USER wayuse
