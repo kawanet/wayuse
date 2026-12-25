@@ -22,11 +22,6 @@ RUN curl -sSfo /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chrome
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends /tmp/chrome.deb && \
     rm -f /tmp/chrome.deb
 
-RUN ARCH="$(uname -m | sed -e s/x86_64/x64/ -e s/aarch64/arm64/)" && \
-    mkdir /opt/vscode-server && \
-    curl -sSfL "https://update.code.visualstudio.com/latest/server-linux-${ARCH}-web/stable" | tar zxf - --strip-components=1 -C /opt/vscode-server && \
-    sed -i '/"nlsCoreBaseUrl":/d' /opt/vscode-server/product.json
-
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         openssh-server && \

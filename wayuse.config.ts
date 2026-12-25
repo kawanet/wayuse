@@ -64,7 +64,7 @@ export default defineConfig({
                 // 19222: "127.0.0.1:9222",
             },
         },
-        vscode: {},
+        // vscode: {},
     },
     timezone: "Asia/Tokyo",
     screen: {
