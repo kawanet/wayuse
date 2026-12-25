@@ -66,9 +66,6 @@ export const createApp = async ({config, stderr, auth, runtimeDir, homeDir = hom
     app.route("/", createStaticApp(htdocsDir))
     if (config.console) app.get("/", c => c.redirect("console/"))
 
-    // An application under /x/ checks a login of its own, as its pages know nothing of the token.
-    if (config.apps.opencode) app.route("/", (await import("./opencode/opencode-proxy.ts")).createOpencodeProxy(deps))
-
     // Every route below needs a token, one that does not exist included. Only an image built without the check leaves it out.
     if (config.auth !== false) app.use(jwtCheck(auth, c => c.json({error: {message: "invalid token"}}, 401)))
 
