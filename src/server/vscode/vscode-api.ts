@@ -8,13 +8,11 @@ import {HttpError} from "../http-error.ts"
 
 type Deps = Pick<ServerDeps, "runtimeDir">
 
-// VS Code is installed at its first start, so a missing file is a 503: the client may try again.
 const tokenOf = async ({runtimeDir}: Deps): Promise<WayuseClient.VscodeToken> => {
     // Read anew each time, as this server may start before VS Code has written it.
-    const token = await readFile(join(runtimeDir, VSCODE_TOKEN_FILE), "utf8").catch(() => {
-        throw new HttpError(503, "VS Code has not started yet")
-    })
-    return {token: token.trim()}
+    const token = (await readFile(join(runtimeDir, VSCODE_TOKEN_FILE), "utf8").catch(() => "")).trim()
+    if (!token) throw new HttpError(503, "VS Code has not started yet")
+    return {token}
 }
 
 /**

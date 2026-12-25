@@ -53,6 +53,13 @@ describe(TITLE, () => {
         await assert.rejects((await clientOf({runtimeDir: join(runtimeDir, "missing")})).getVscodeToken(), refusal(503, /^VS Code has not started yet$/))
     })
 
+    it("answers 503 while the file of the token is empty", async () => {
+        const empty = await mkdtemp(join(tmpdir(), "wayuse-"))
+        await writeFile(join(empty, VSCODE_TOKEN_FILE), "")
+        await assert.rejects((await clientOf({runtimeDir: empty})).getVscodeToken(), refusal(503, /^VS Code has not started yet$/))
+        await rm(empty, {recursive: true, force: true})
+    })
+
     it("has no route in an image without VS Code", async () => {
         await assert.rejects((await clientOf({apps: {}})).getVscodeToken(), refusal(404, /^Application not installed: vscode$/))
     })

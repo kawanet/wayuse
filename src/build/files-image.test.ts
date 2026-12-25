@@ -151,7 +151,6 @@ describe(TITLE, () => {
         assert.match(files["Dockerfile"]!, /^ {4}curl .*\/server-linux-\$\{ARCH\}-web\/stable" \| tar zxf - --strip-components=1 -C \/opt\/vscode-server && \\$/m)
         assert.match(files["Dockerfile"]!, /^ {4}sed -i '\/"nlsCoreBaseUrl":\/d' \/opt\/vscode-server\/product\.json$/m)
         assert.match(files[name]!, /^exec \/opt\/vscode-server\/bin\/code-server \\\n {4}--host 127\.0\.0\.1 \\\n/m)
-        // Where the server looks for it.
         assert.ok(files[name]!.includes(`\ntoken=$XDG_RUNTIME_DIR/${VSCODE_TOKEN_FILE}\n`))
         assert.ok(files[name]!.includes(' --connection-token-file "$token" '))
         assert.ok(files[name]!.endsWith(' > >(grep --line-buffered -v "tkn=")\n'))
