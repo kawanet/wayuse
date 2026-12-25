@@ -38,6 +38,7 @@ describe(TITLE, () => {
         assert.match(files["rootfs/opt/wayuse/config/sway.conf"]!, /^output \* resolution 1920x1080$/m)
         assert.match(files["rootfs/opt/wayuse/config/sway.conf"]!, /^output HEADLESS-2 position 2432 0$/m)
         assert.match(files["rootfs/opt/wayuse/config/sway.conf"]!, /^for_window \[all\] floating enable$/m)
+        assert.match(files["rootfs/opt/wayuse/config/sway.conf"]!, /^xwayland disable$/m)
         assert.match(files["rootfs/opt/wayuse/service.d/chrome-start.sh"]!, /^export LANGUAGE=\$\{LANGUAGE:-"ja"\}$/m)
         assert.deepEqual(JSON.parse(files["rootfs/etc/opt/chrome/policies/managed/wayuse.json"]!), {AutoplayAllowlist: ["https://www.youtube.com"]})
         // Where the server reads it by default.

@@ -30,6 +30,9 @@ export const swayConfigOf = (config: Resolved): string => {
 output * resolution ${width}x${height}
 ${positions.join("\n")}
 
+# The image has no Xwayland, which sway would look for at every start.
+xwayland disable
+
 # A title bar to move a window by, for one that draws none of its own.
 default_border normal
 
