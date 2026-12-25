@@ -19,8 +19,10 @@ export const signInUrlOf = (signIn: string, pathname: string): string => signIn 
 
 /** The link that signs a browser in to opencode, at the address where that browser reaches it. Of an address that is not an http one there is none. */
 export const pairingLinkOf = (address: string, code: string): string | undefined => {
-    const base = URL.parse(address.endsWith("/") ? address : `${address}/`)
+    const base = URL.parse(address)
     if (base?.protocol !== "http:" && base?.protocol !== "https:") return
+    // The path is a directory, whether or not it is written with the slash at its end.
+    if (!base.pathname.endsWith("/")) base.pathname += "/"
     return new URL(`auth/connect/${encodeURIComponent(code)}`, base).href
 }
 

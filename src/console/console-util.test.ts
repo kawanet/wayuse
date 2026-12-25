@@ -33,6 +33,8 @@ describe(TITLE, () => {
         assert.equal(pairingLinkOf("http://127.0.0.1:14096", "a-b_c"), "http://127.0.0.1:14096/auth/connect/a-b_c")
         assert.equal(pairingLinkOf("https://example.test/some/prefix", "a-b_c"), "https://example.test/some/prefix/auth/connect/a-b_c")
         assert.equal(pairingLinkOf("http://localhost:4096/?session=1#top", "a/b"), "http://localhost:4096/auth/connect/a%2Fb")
+        assert.equal(pairingLinkOf("https://example.test/some/prefix?session=1", "a-b_c"), "https://example.test/some/prefix/auth/connect/a-b_c")
+        assert.equal(pairingLinkOf("https://example.test/some/prefix#top", "a-b_c"), "https://example.test/some/prefix/auth/connect/a-b_c")
     })
 
     it("makes no pairing link of what is not an http address", () => {
