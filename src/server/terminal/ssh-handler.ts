@@ -34,7 +34,9 @@ export const createSshHandler = ({user, sshd = imageSshd, log, keepAliveMsec}: S
         "-o", `AllowUsers=${user}`,
         "-o", "AuthenticationMethods=publickey",
         "-o", "AuthorizedKeysFile=.ssh/authorized_keys",
-        "-o", "Subsystem=sftp internal-sftp",
+        // ForceCommand runs SFTP too, and it can start only a program.
+        "-o", "Subsystem=sftp /usr/lib/openssh/sftp-server",
+        "-o", `ForceCommand=/opt/wayuse/bin/ssh-session.sh ${process.pid}`,
     ]
 
     return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {

@@ -105,7 +105,8 @@ ssh -N -R 9000:localhost:8000 wayuse-dev    # container :9000 to a local service
 ```
 
 `ssh-proxy` relays SSH bytes over `/ssh` without sending a JWT. Each connection starts `sshd -i` as the container user.
-OpenSSH verifies your public key and starts sessions in your home directory. No SSH port is published.
+OpenSSH verifies your public key. No SSH port is published.
+Sessions have the server's environment and directory, as `exec` and `run` do. Relative paths of `sftp` and `scp` start there too.
 
 ## THE CONSOLE
 
