@@ -44,7 +44,7 @@ const rollupConfig: RollupOptions = {
         }),
 
         // The browser gets nothing of Node: only src/console/ and the client both sides share.
-        showFiles({deny: /^src\/(build|server|client|utils|jwt|test-utils)\/|\.test\./}),
+        showFiles({deny: /^src\/(build|server|client|utils|jwt|test-utils)\/|\.test\./, hide: /^src\/console\//}),
     ],
 }
 
