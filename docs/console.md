@@ -112,6 +112,7 @@ The image has it as `/opt/wayuse/htdocs/console/`, and [@wayuse/server](../packa
 |---|---|
 | `index.html`, `<page>/index.html` | The pages. |
 | `css/` | Their styles. |
+| `images/` | Their icons and pictures. |
 | `js/` | Their scripts, made small with terser unless `console.terser` is false. |
 | `vendor/novnc.js` | [noVNC](https://github.com/novnc/noVNC), bundled into one file when the build directory is written. It is under the MPL 2.0, and its notices stay in the file. |
 | `config.json` | Console settings loaded before sign-in. |

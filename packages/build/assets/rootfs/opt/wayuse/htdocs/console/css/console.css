@@ -191,7 +191,7 @@ nav svg {
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
   color: white;
-  background: url("../waves.svg") center / 100% 100%, linear-gradient(115deg, #16297c, #3555ed 60%, #94b5ff);
+  background: url("../images/waves.svg") center / 100% 100%, linear-gradient(115deg, #16297c, #3555ed 60%, #94b5ff);
 }
 
 .menu-home, #groups {
