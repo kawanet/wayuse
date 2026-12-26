@@ -9,11 +9,11 @@ import {runCLI} from "./cli.ts"
 const TITLE = "client/cli-options.test.ts"
 
 describe(TITLE, () => {
-    const run = async (args: string[], env: Record<string, string | undefined> = {}) => {
+    const run = async (args: string[], env: Record<string, string | undefined> = {}, cwd?: string) => {
         const out: (string | Uint8Array)[] = []
         const err: string[] = []
         const fetch = () => Promise.reject(new Error("the server was called"))
-        const code = await runCLI(args, {env, fetch, stdout: {write: data => out.push(data)}, stderr: {write: data => err.push(String(data))}})
+        const code = await runCLI(args, {env, cwd, fetch, stdout: {write: data => out.push(data)}, stderr: {write: data => err.push(String(data))}})
         return {code, stdout: out.join(""), stderr: err.join("")}
     }
 
@@ -56,27 +56,24 @@ describe(TITLE, () => {
         const first = join(dir, "first.env")
         const second = "-second.env"
         const third = join(dir, "third.env")
-        const prev = process.cwd()
 
         try {
             await writeFile(first, `WAYUSE_JWT_PRIVATE_KEY=${privateKey}\nWAYUSE_URL=http://first.test/\n`)
             await writeFile(join(dir, second), "WAYUSE_URL=http://second.test/\n")
             await writeFile(third, "WAYUSE_URL=http://third.test/\n")
-            process.chdir(dir)
 
             const callerEnv: Record<string, string | undefined> = {}
-            const dashFirst = await run(["jwt", "sign", "--env-file", first, `--env-file=${second}`, "--sub", "alice", "--format", "url"], callerEnv)
+            const dashFirst = await run(["jwt", "sign", "--env-file", first, `--env-file=${second}`, "--sub", "alice", "--format", "url"], callerEnv, dir)
             assert.equal(dashFirst.code, 0)
             assert.equal(dashFirst.stderr, "")
             assert.equal("WAYUSE_JWT_PRIVATE_KEY" in callerEnv, false)
             assert.match(dashFirst.stdout, /^http:\/\/second\.test\/console\/#!\?jwt=/)
 
-            const afterWins = await run(["jwt", "sign", "--env-file", first, `--env-file=${second}`, "--env-file", third, "--sub", "alice", "--format", "url"], callerEnv)
+            const afterWins = await run(["jwt", "sign", "--env-file", first, `--env-file=${second}`, "--env-file", third, "--sub", "alice", "--format", "url"], callerEnv, dir)
             assert.equal(afterWins.code, 0)
             assert.equal(afterWins.stderr, "")
             assert.match(afterWins.stdout, /^http:\/\/third\.test\/console\/#!\?jwt=/)
         } finally {
-            process.chdir(prev)
             await rm(dir, {recursive: true, force: true})
         }
     })

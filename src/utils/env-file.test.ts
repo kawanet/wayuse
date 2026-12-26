@@ -24,6 +24,13 @@ describe(TITLE, () => {
         await rm(dir, {recursive: true, force: true})
     })
 
+    it("reads a relative file from the cwd given, and names it as it was given", () => {
+        const env: MutableEnv = {}
+        loadEnvFiles(["first.env"], env, dir)
+        assert.deepEqual(env, {A: "first", ONLY_FIRST: "1"})
+        assert.throws(() => loadEnvFiles(["none.env"], {}, dir), (error: Error) => error instanceof EnvFileError && error.message === "none.env: not found")
+    })
+
     it("fills in what the environment does not carry", () => {
         const env: MutableEnv = {}
         loadEnvFiles([first], env)

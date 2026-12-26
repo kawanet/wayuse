@@ -34,6 +34,6 @@ export const withEnvFiles = (io: CLIIO, files: string[] | undefined): CLIIO => {
     // A copy of it: whoever calls CLI() with an environment of their own is given no secret back in it.
     const env = {...io.env}
     const file = files?.length ? undefined : defaultFileOf(io.env)
-    loadEnvFiles(file ? [file] : files, env)
+    loadEnvFiles(file ? [file] : files, env, io.cwd)
     return {...io, env}
 }

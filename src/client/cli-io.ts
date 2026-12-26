@@ -1,4 +1,5 @@
 import {writeFile} from "node:fs/promises"
+import {resolve} from "node:path"
 import type {Readable} from "node:stream"
 import type {WayuseClient} from "wayuse"
 
@@ -26,6 +27,8 @@ export type Input = Readable & {isTTY?: boolean, fd?: number, setRawMode?(mode: 
 /** What a command line touches besides its arguments, so a test stands in for each. */
 export interface CLIIO {
     env: Env
+    /** The directory a relative path is read from and written to. Default: the current directory of the process. */
+    cwd?: string
     /** Default: none, as for a terminal. */
     stdin?: Input
     stdout: Output
@@ -56,15 +59,18 @@ export const printJson = (io: CLIIO, value: unknown): void => {
     io.stdout.write(jsonOf(value))
 }
 
+/** A file the arguments name, from the cwd of the command line. */
+export const pathOf = (io: CLIIO, file: string): string => resolve(io.cwd ?? ".", file)
+
 // JWT output creates a new file. Captures may replace an earlier one.
 export const writeOutput = async (io: CLIIO, file: string | undefined, data: string | Uint8Array, createMode?: number): Promise<void> => {
     if (!file || file === "-") {
         io.stdout.write(data)
         return
     }
-    if (createMode == null) return writeFile(file, data)
+    if (createMode == null) return writeFile(pathOf(io, file), data)
 
-    await writeFile(file, data, {flag: "wx", mode: createMode})
+    await writeFile(pathOf(io, file), data, {flag: "wx", mode: createMode})
 }
 
 // Two whole numbers, as both click commands take a pixel.

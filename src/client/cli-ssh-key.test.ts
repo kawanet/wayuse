@@ -22,7 +22,7 @@ describe(TITLE, () => {
                 const out: string[] = []
                 const err: string[] = []
                 const before = server.lines.length
-                const code = await runCLI(args, {env: {WAYUSE_JWT: server.jwt}, stdout: {write: data => out.push(String(data))}, stderr: {write: data => err.push(String(data))}, fetch: server.fetch})
+                const code = await runCLI(args, {env: {WAYUSE_JWT: server.jwt}, stdout: {write: data => out.push(String(data))}, stderr: {write: data => err.push(String(data))}, fetch: server.fetch, cwd: dir})
                 return {code, stdout: out.join(""), stderr: err.join(""), requests: server.lines.length - before}
             })
         } finally {
@@ -41,6 +41,13 @@ describe(TITLE, () => {
         assert.notEqual(again.code, 0)
         assert.equal(again.stdout, "")
         assert.match(again.stderr, /^409 Already added: SHA256:/)
+    }))
+
+    it("reads a relative file from the cwd given", () => withServer(async (dir, run) => {
+        await writeFile(join(dir, "id.pub"), `${ED25519} demo key\n`)
+        const added = await run(["ssh-key", "add", "id.pub"])
+        assert.equal(added.code, 0, added.stderr)
+        assert.match(added.stdout, /^ssh-ed25519 SHA256:[A-Za-z0-9+/]{43} demo key\n$/)
     }))
 
     it("sends no file with a line that starts with a hyphen", () => withServer(async (dir, run) => {
