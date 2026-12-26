@@ -28,6 +28,7 @@ describe(TITLE, () => {
     })
 
     it("hangs up on what the command has started too, when the client leaves", async () => {
+        const from = host.lines.length
         const ws = await connect(`ws://${host.origin}/exec`, ["v1.wayuse", `ticket.${host.tickets.issue()}`])
         const started = new Promise<number>(resolve => ws.addEventListener("message", ({data}) => resolve(Number(Buffer.from(data as ArrayBuffer).subarray(1).toString())), {once: true}))
         ws.send(JSON.stringify({command: ["/bin/sh", "-c", "sleep 77 & echo $!; wait"]}))
@@ -46,6 +47,10 @@ describe(TITLE, () => {
         const left = alive()
         if (left) process.kill(pid)
         assert.equal(left, false)
+
+        // The log line of this command comes after its processes are gone, so it would be taken for the line of the next test.
+        while (!host.lines.slice(from).some(line => / exited /.test(line)) && Date.now() < until) await new Promise(resolve => setTimeout(resolve, 12))
+        assert.match(host.lines.slice(from).join("\n"), /^exec \/bin\/sh exited SIGHUP \d+ ms$/m)
     })
 
     it("closes the output of a command that ignores the hangup, which then fails to write", async () => {
