@@ -15,7 +15,8 @@ describe(TITLE, () => {
     it("writes the pages with the default icon and title where none is given", async () => {
         const outdir = await mkdtemp(join(tmpdir(), "wayuse-"))
         try {
-            await writeBuildDir(config, outdir)
+            // Only a page is read, so the scripts are not made small.
+            await writeBuildDir(config, outdir, {terser: false})
             const monitor = await readFile(join(outdir, "rootfs", DEFAULT_HTDOCS, "console/monitor/index.html"), "utf8")
             assert.match(monitor, /<title>wayuse monitor<\/title>/)
             assert.match(monitor, /<span class="header-icon">🖥️<\/span>\n +<span class="header-title" id="name">wayuse<\/span>/)

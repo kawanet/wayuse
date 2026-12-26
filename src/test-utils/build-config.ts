@@ -14,3 +14,6 @@ const input: Parameters<typeof resolveConfig>[0] = {
 export const config = resolveConfig(input, "wayuse.config.ts")
 
 export const uidConfig = resolveConfig({...input, user: {uid: 2000}}, "wayuse.config.ts")
+
+// For the tests that read nothing of the console, whose scripts are most of the time of a build.
+export const uidBareConfig = resolveConfig({...input, user: {uid: 2000}, console: false}, "wayuse.config.ts")

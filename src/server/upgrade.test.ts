@@ -43,8 +43,8 @@ describe(TITLE, () => {
         await new Promise<void>(resolve => chrome.listen(0, "127.0.0.1", resolve))
         const cdpOrigin = `http://127.0.0.1:${(chrome.address() as net.AddressInfo).port}`
 
-        // A ping every half second rather than every 30, so a test waits a second at most.
-        server = http.createServer().on("upgrade", await createUpgradeHandler({config, auth, tickets, vncPort, cdpOrigin, log: line => lines.push(line), keepAliveMsec: 500}))
+        // A ping every 50 ms rather than every 30 s, so a test waits 100 ms at most.
+        server = http.createServer().on("upgrade", await createUpgradeHandler({config, auth, tickets, vncPort, cdpOrigin, log: line => lines.push(line), keepAliveMsec: 50}))
         await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve))
         origin = `127.0.0.1:${(server.address() as net.AddressInfo).port}`
     })
