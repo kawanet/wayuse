@@ -7,6 +7,8 @@ type ExecExit = WayuseClient.ExecExit
 
 export interface ExecRunOptions {
     log(message: string): void
+    /** The environment the commands inherit. Default: the one of this server. */
+    env?: NodeJS.ProcessEnv
 }
 
 // A later message may ask for a pause or for its end, end the STDIN, or give the size of the terminal. Any other is left for a later version.

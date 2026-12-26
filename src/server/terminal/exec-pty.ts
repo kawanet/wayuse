@@ -21,8 +21,8 @@ const WATCH_MS = 50
 
 // As execvp(3) would fail, which node-pty tells only in the output: ENOENT for no file of the name, and EACCES for one that cannot run.
 // A relative path is found from the cwd of the command, as execvp(3) finds it after node-pty has entered there.
-const errnoOf = (file: string, cwd = "."): string | undefined => {
-    const paths = file.includes("/") ? [resolve(cwd, file)] : (process.env.PATH ?? "").split(delimiter).map(dir => resolve(cwd, dir, file))
+const errnoOf = (file: string, env: NodeJS.ProcessEnv, cwd = "."): string | undefined => {
+    const paths = file.includes("/") ? [resolve(cwd, file)] : (env.PATH ?? "").split(delimiter).map(dir => resolve(cwd, dir, file))
     let errno = "ENOENT"
     for (const path of paths) {
         try {
@@ -75,7 +75,7 @@ const resize = (pty: IPty, {cols, rows}: ExecTty): void => {
 const signalOf = (signal: number): string | undefined => Object.entries(osConstants.signals).find(([, number]) => number === signal)?.[0]
 
 /** Runs the command in a terminal of the size given. Its STDOUT and STDERR are the terminal, and come on the channel of STDOUT. */
-export const runWithPty = (ws: WebSocket, {command: [file, ...args], cwd}: ExecRequest, {cols, rows}: ExecTty, {log}: ExecRunOptions): void => {
+export const runWithPty = (ws: WebSocket, {command: [file, ...args], cwd}: ExecRequest, {cols, rows}: ExecTty, {log, env = process.env}: ExecRunOptions): void => {
     const started = Date.now()
 
     let exit: ExecExit | undefined
@@ -88,12 +88,12 @@ export const runWithPty = (ws: WebSocket, {command: [file, ...args], cwd}: ExecR
     }
 
     // The error spawn() of node:child_process gives, so the run with pipes tells it alike.
-    const errno = errnoOf(file!, cwd)
+    const errno = errnoOf(file!, env, cwd)
     if (errno) return end(failureOf(file!, Object.assign(new Error(`spawn ${file} ${errno}`), {code: errno}), cwd))
 
     let pty: UnixPty
     try {
-        pty = spawn(file!, args, {name: TERM, cols, rows, cwd, encoding: null, env: {...process.env}}) as UnixPty
+        pty = spawn(file!, args, {name: TERM, cols, rows, cwd, encoding: null, env: {...env}}) as UnixPty
     } catch (error) {
         return end(failureOf(file!, error as NodeJS.ErrnoException, cwd))
     }

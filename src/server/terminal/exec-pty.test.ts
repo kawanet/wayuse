@@ -7,6 +7,7 @@ import {after, before, describe, it} from "node:test"
 import type {WayuseClient} from "wayuse"
 import {STDIN, frameOf} from "../../api/exec-protocol.ts"
 import {resolveConfig} from "../../build/config.ts"
+import {listen} from "../../test-utils/exec-server.ts"
 import {connect} from "../../test-utils/ws-client.ts"
 import {createAuthTickets} from "../auth/auth-ticket.ts"
 import {createUpgradeHandler} from "../upgrade.ts"
@@ -150,14 +151,18 @@ describe(TITLE, () => {
 
     it("finds a command by a relative PATH from the directory asked", async () => {
         const file = realpathSync(process.execPath)
-        const path = process.env.PATH
-        process.env.PATH = "."
+        const config = resolveConfig({terminal: {exec: {}}}, "wayuse.config.ts")
+        const other = await listen(await createUpgradeHandler({auth: {audience: "wayuse"}, config, tickets, vncPort: () => 9, log: () => 0, env: {PATH: "."}}))
         try {
-            const {output, exit} = await exec({command: [basename(file), "-e", "process.stdout.write(process.cwd())"], cwd: dirname(file), tty: TTY})
+            const ws = await connect(`ws://${other.origin}/exec`, ["v1.wayuse", `ticket.${tickets.issue()}`])
+            const received = receive(ws)
+            ws.send(JSON.stringify({command: [basename(file), "-e", "process.stdout.write(process.cwd())"], cwd: dirname(file), tty: TTY}))
+            const {output, exit} = await received
             assert.equal(output, dirname(file))
             assert.deepEqual(exit, {code: 0})
         } finally {
-            process.env.PATH = path
+            other.server.closeAllConnections()
+            await new Promise(resolve => other.server.close(resolve))
         }
     })
 

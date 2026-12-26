@@ -23,12 +23,14 @@ export interface UpgradeOptions {
     log(message: string): void
     /** The milliseconds between the pings of each WebSocket. */
     keepAliveMsec?: number
+    /** The environment the commands of /exec and /run inherit. Default: the one of this server. */
+    env?: NodeJS.ProcessEnv
 }
 
 /**
  * The handler of the HTTP server's "upgrade": a WebSocket never reaches the application, and is answered here by its path.
  */
-export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpOrigin = DEFAULT_CDP_ORIGIN, sshd, log, keepAliveMsec}: UpgradeOptions) => {
+export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpOrigin = DEFAULT_CDP_ORIGIN, sshd, log, keepAliveMsec, env}: UpgradeOptions) => {
     const ssh = config.terminal?.ssh && createSshHandler({user: config.user.name, inheritContext: config.terminal.ssh.inheritContext, sshd, log, keepAliveMsec})
     // SSH checks its own keys. Every other WebSocket needs a token.
     if (config.auth === false) {
@@ -39,7 +41,7 @@ export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpO
     }
 
     const vnc = createWayvncProxy({auth, tickets, vncPort, log, keepAliveMsec})
-    const options = {auth, tickets, log, keepAliveMsec}
+    const options = {auth, tickets, log, keepAliveMsec, env}
     const exec = config.terminal?.exec && await createExecHandler(options)
     const run = config.terminal?.run && await createExecHandler({...options, run: config.terminal.run})
     // Imported only in an image with Chrome, as apps-api.ts does for /app/chrome/.
