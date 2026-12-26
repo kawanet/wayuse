@@ -2,12 +2,13 @@
 
 import type {WayuseBuild} from "@wayuse/build"
 import type {WayuseClient} from "wayuse"
+import {VERSION} from "../version.ts"
 import {ConfigError, isRecord, recordOf, stringOf} from "./config-check.ts"
 
 type Input = WayuseBuild.Config
 
-// What the pages show where their HTML has {{icon}} and {{title}}, for an image that names neither.
-export const DEFAULT_VARS: Record<string, string> = {title: "wayuse"}
+// Defaults for HTML placeholders that the image does not override.
+export const DEFAULT_VARS: Record<string, string> = {title: "wayuse", version: VERSION}
 
 // The entry comes back from there by a path alone, so the address has no scheme and no host of its own.
 const SIGN_IN = /^(?![A-Za-z][A-Za-z0-9+.-]*:|[\/\\]{2})\S+$/

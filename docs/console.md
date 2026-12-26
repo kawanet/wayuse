@@ -68,6 +68,7 @@ export default defineConfig({
 
 `wayuse build` writes the values into the pages, where their HTML has `{{icon}}` and `{{title}}`. The image has the pages as they are shown.
 
+- HTML references to scripts, stylesheets and SVGs use `?_={{version}}` to refresh cached assets on upgrade. The default is the version of `@wayuse/build`. Set `console.vars.version` to override it.
 - A value is text. A tag in it is shown as it is written.
 - An empty string is a value, and shows nothing. Without a value, the icon is the blue W and `title` is `wayuse`.
 - Anyone can read a value in the page, as the pages need no token. `GET /wayuse/config` does not have them.
