@@ -1,3 +1,4 @@
+import {hasChrome, hasOpencode, hasRedir, hasSsh, hasVscode} from "../config/features.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
 import {BUILT_KEYS_FILE} from "../terminal/ssh-keys.ts"
 import {chromeStartOf, opencodeStartOf, redirStartOf, vscodeStartOf} from "./app-start-scripts.ts"
@@ -53,17 +54,16 @@ export const generatedFilesOf = (config: Resolved, options: BuildOptions = {}): 
     // The entry reads it before it has a token, which the API would ask for.
     if (config.console) files[`${CONSOLE}/config.json`] = JSON.stringify(config.console, null, 2) + "\n"
 
-    if (config.terminal?.ssh) files[`${OWNED}/prestart.d/ssh-host-key.sh`] = sshHostKeyOf(config)
+    if (hasSsh(config)) files[`${OWNED}/prestart.d/ssh-host-key.sh`] = sshHostKeyOf(config)
     const keys = config.terminal?.ssh?.authorizedKeys
     if (keys) files[`rootfs${BUILT_KEYS_FILE}`] = keys.join("\n") + "\n"
 
-    const {chrome, opencode, redir, vscode} = config.apps
-    if (chrome) files[`${SERVICE}/chrome-start.sh`] = chromeStartOf(config)
+    if (hasChrome(config)) files[`${SERVICE}/chrome-start.sh`] = chromeStartOf(config)
     // One file holds every policy. Chrome does not say which wins when two files name the same one.
-    if (chrome) files[POLICIES] = JSON.stringify(chrome.policies, null, 2) + "\n"
-    if (opencode) files[`${SERVICE}/opencode-start.sh`] = opencodeStartOf(config)
-    if (redir) files[`${SERVICE}/redir-start.sh`] = redirStartOf(config)
-    if (vscode) files[`${SERVICE}/vscode-start.sh`] = vscodeStartOf(config)
+    if (hasChrome(config)) files[POLICIES] = JSON.stringify(config.apps.chrome.policies, null, 2) + "\n"
+    if (hasOpencode(config)) files[`${SERVICE}/opencode-start.sh`] = opencodeStartOf(config)
+    if (hasRedir(config)) files[`${SERVICE}/redir-start.sh`] = redirStartOf(config)
+    if (hasVscode(config)) files[`${SERVICE}/vscode-start.sh`] = vscodeStartOf(config)
 
     return files
 }

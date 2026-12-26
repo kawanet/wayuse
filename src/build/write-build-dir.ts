@@ -6,6 +6,7 @@ import {minify} from "terser"
 import type {ImageConfig} from "../terminal/image-config.ts"
 import type {BuildOptions} from "./build-options.ts"
 import {DEFAULT_VARS} from "./config/config-console.ts"
+import {hasPart} from "./console-parts.ts"
 import {CONSOLE, HTDOCS, OWNED, generatedFilesOf} from "./generated-files.ts"
 import {TERSER, bundleVendor} from "./vendor.ts"
 
@@ -49,7 +50,7 @@ const fillVars = async (dir: string, vars: Record<string, string>): Promise<void
 /**
  * Writes the console into the build directory, and returns the paths of what it generated.
  */
-const writeConsole = async (outdir: string, options: BuildOptions): Promise<string[]> => {
+const writeConsole = async (config: Resolved, outdir: string, options: BuildOptions): Promise<string[]> => {
     const paths: string[] = []
     const small = options.terser ?? true
 
@@ -58,6 +59,7 @@ const writeConsole = async (outdir: string, options: BuildOptions): Promise<stri
     // The pages are already there, written by hand in assets/. Their scripts join them.
     await mkdir(join(outdir, CONSOLE, "js"), {recursive: true})
     for (const name of (await readdir(consoleScripts())).sort()) {
+        if (!hasPart(config, `js/${name}`)) continue
         const script = `${CONSOLE}/js/${name}`
         const code = await readFile(join(consoleScripts(), name), "utf8")
         await writeFile(join(outdir, script), small ? await minifyScript(code) : code)
@@ -66,12 +68,14 @@ const writeConsole = async (outdir: string, options: BuildOptions): Promise<stri
 
     // Made here and never shipped in a wayuse package: each comes from its own package, under its own license.
     for (const [name, file, terser] of VENDORS) {
+        if (!hasPart(config, `vendor/${file}`)) continue
         const vendor = `${CONSOLE}/vendor/${file}`
         await bundleVendor(name, join(outdir, vendor), small && terser)
         paths.push(vendor)
     }
 
     for (const [name, file] of VENDOR_FILES) {
+        if (!hasPart(config, `vendor/${file}`)) continue
         const vendor = `${CONSOLE}/vendor/${file}`
         await copyFile(fileURLToPath(import.meta.resolve(name)), join(outdir, vendor))
         paths.push(vendor)
@@ -79,6 +83,9 @@ const writeConsole = async (outdir: string, options: BuildOptions): Promise<stri
 
     return paths
 }
+
+// Only the console has files that depend on a feature.
+const isWanted = (config: Resolved, path: string): boolean => !path.startsWith(`${CONSOLE}/`) || hasPart(config, path.slice(CONSOLE.length + 1))
 
 // Every file under the directory, by its path from there.
 const filesUnder = async (dir: string): Promise<string[]> =>
@@ -91,9 +98,9 @@ const filesUnder = async (dir: string): Promise<string[]> =>
 export const writeBuildDir = async (config: Resolved, outdir: string, options: BuildOptions = {}): Promise<string[]> => {
     // A file an earlier configuration generated must not linger and reach the image.
     await rm(join(outdir, OWNED), {recursive: true, force: true})
-    await cp(assetsRoot(), outdir, {recursive: true})
+    await cp(assetsRoot(), outdir, {recursive: true, filter: source => isWanted(config, relative(assetsRoot(), source))})
     // Listed with the generated files, as the next build writes over these too.
-    const copied = await filesUnder(assetsRoot())
+    const copied = (await filesUnder(assetsRoot())).filter(path => isWanted(config, path))
 
     // An image without the console keeps the directory the server serves, with nothing of the console in it.
     if (!config.console) {
@@ -114,7 +121,7 @@ export const writeBuildDir = async (config: Resolved, outdir: string, options: B
     }
 
     const paths = [...copied.filter(path => config.console || !path.startsWith(`${HTDOCS}/`)), ...Object.keys(files)]
-    if (config.console) paths.push(...await writeConsole(outdir, options))
+    if (config.console) paths.push(...await writeConsole(config, outdir, options))
 
     return [...new Set(paths)].sort()
 }

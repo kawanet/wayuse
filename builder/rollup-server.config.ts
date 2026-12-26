@@ -27,7 +27,7 @@ const rollupConfig: RollupOptions = {
             transforms: ["typescript"],
         }),
 
-        showFiles({deny: /\W(build|client|test)\W/}),
+        showFiles({deny: /^src\/(build|client|test-utils)\/|\.test\./, hide: /^src\/server\//}),
     ],
 }
 

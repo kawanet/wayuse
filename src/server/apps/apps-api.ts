@@ -1,4 +1,5 @@
 import {Hono} from "hono"
+import {hasChrome, hasOpencode, hasVscode} from "../../config/features.ts"
 import type {ServerDeps} from "../deps.ts"
 import {HttpError} from "../http-error.ts"
 
@@ -10,9 +11,9 @@ export const createAppsApp = async (deps: ServerDeps): Promise<Hono> => {
 
     // Decided when the image is built: one that was not installed is not started either, and trying it would only time out.
     // Imported only then, so an image without an application loads neither its code nor what that depends on.
-    if (deps.config.apps.chrome) app.route("/", (await import("../chrome/chrome-api.ts")).createChromeApp(deps))
-    if (deps.config.apps.opencode) app.route("/", (await import("../opencode/opencode-api.ts")).createOpencodeApp(deps))
-    if (deps.config.apps.vscode) app.route("/", (await import("../vscode/vscode-api.ts")).createVscodeApp(deps))
+    if (hasChrome(deps.config)) app.route("/", (await import("../chrome/chrome-api.ts")).createChromeApp(deps))
+    if (hasOpencode(deps.config)) app.route("/", (await import("../opencode/opencode-api.ts")).createOpencodeApp(deps))
+    if (hasVscode(deps.config)) app.route("/", (await import("../vscode/vscode-api.ts")).createVscodeApp(deps))
 
     // Said in words, so a caller does not take it for a path that was misspelled.
     app.all("/app/:name/*", c => {

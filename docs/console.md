@@ -15,6 +15,8 @@ Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console
 
 Open Menu in the header to switch pages or return to Console Home. The menu lists screens, commands from `terminal.run`, API Tools and the installed apps. Empty groups are omitted.
 
+An image has `/console/terminal/` only with `terminal.run`. It has `/console/opencode/` and `/console/vscode/` only with `apps.opencode` and `apps.vscode`.
+
 Set `console: false` to serve only the API and leave `htdocs/` empty.
 
 The console stores the token in `localStorage` under `wayuse:jwt`.
@@ -110,12 +112,14 @@ The image has it as `/opt/wayuse/htdocs/console/`, and [@wayuse/server](../packa
 |---|---|
 | `index.html`, `<page>/index.html` | The pages. |
 | `css/` | Their styles. |
-| `js/` | Their scripts, built from `src/console/` and made small with terser. |
+| `js/` | Their scripts, made small with terser unless `console.terser` is false. |
 | `vendor/novnc.js` | [noVNC](https://github.com/novnc/noVNC), bundled into one file when the build directory is written. It is under the MPL 2.0, and its notices stay in the file. |
 | `config.json` | Console settings loaded before sign-in. |
 | `vendor/html-ele.js` | [html-ele](https://github.com/kawanet/html-ele), bundled the same way. The pages build their elements with it. |
 | `vendor/xterm.js`, `vendor/xterm-addon-fit.js` | [xterm.js](https://github.com/xtermjs/xterm.js) and its fit addon, from the builds for the browser in their packages. They are under the MIT license, and their notices stay in the files. |
 | `vendor/xterm.css` | The style sheet of xterm.js, as its package has it. |
+
+The three files of xterm.js are there only with `terminal.run`.
 
 Beside `console/`, the `htdocs/` of an image has [custom/](#custom), and `favicon.ico` for the browser.
 The server serves files under `--htdocs` before checking API routes or tokens. Keep API paths such as `slot/` clear.
