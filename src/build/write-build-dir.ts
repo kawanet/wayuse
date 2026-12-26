@@ -38,6 +38,7 @@ const fillVars = async (dir: string, vars: Record<string, string>): Promise<void
         if (!name.endsWith(".html")) continue
         const file = join(dir, name)
         const html = (await readFile(file, "utf8")).replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
+            if (key === "icon" && vars.icon == null) return '<span class="logo"></span>'
             if (vars[key] == null) throw new Error(`${name} has {{${key}}}, which has no value`)
             return String(EN`${vars[key]}`)
         })

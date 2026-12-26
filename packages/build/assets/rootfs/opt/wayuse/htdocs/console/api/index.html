@@ -5,35 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The script puts the host's name between the two once it knows it. -->
   <title>{{title}} API</title>
-  <link rel="stylesheet" href="../css/console.css">
-  <link rel="stylesheet" href="../../custom/styles.css">
-  <script type="module" src="../js/api.js"></script>
-  <script type="module" src="../../custom/script.js"></script>
+  <link rel="stylesheet" href="../css/console.css?_={{version}}">
+  <link rel="stylesheet" href="../../custom/styles.css?_={{version}}">
+  <script type="module" src="../js/api.js?_={{version}}"></script>
+  <script type="module" src="../../custom/script.js?_={{version}}"></script>
 </head>
 <body id="wayuse-api">
 <header class="header">
-  <div class="header-brand">
-    <span class="header-icon">{{icon}}</span>
-    <span class="header-title" id="name">{{title}}</span>
-    <span class="header-badge" id="host"></span>
-  </div>
-  <nav class="header-tabs">
-    <!-- The script shows a hidden tab in an image that has its page. -->
-    <a class="header-tab" id="opencode" href="../opencode/" hidden>OpenCode</a>
-    <a class="header-tab" id="vscode" href="../vscode/" hidden>VS Code</a>
-    <a class="header-tab" id="terminal" href="../terminal/" hidden>Terminal</a>
-    <a class="header-tab" href="../monitor/">Monitor</a>
-    <a class="header-tab header-tab-on" href="./" aria-current="page">API</a>
-  </nav>
+  <span class="header-icon">{{icon}}</span>
+  <span class="header-title" id="name">{{title}}</span>
+  <span class="header-page">API Tools</span>
+  <span class="header-badge"><svg aria-hidden="true"><use href="../icons.svg?_={{version}}#server"/></svg><span id="host"></span></span>
+  <button class="button-sub" popovertarget="menu">
+    <span><svg aria-hidden="true"><use href="../icons.svg?_={{version}}#menu"/></svg> Menu</span>
+    <span><svg aria-hidden="true"><use href="../icons.svg?_={{version}}#close"/></svg> Close</span>
+  </button>
 </header>
+
+<nav id="menu" popover aria-label="Console">
+  <div class="menu-home"><a href="../"><svg aria-hidden="true"><use href="../icons.svg?_={{version}}#house"/></svg> Console Home <svg aria-hidden="true"><use href="../icons.svg?_={{version}}#next"/></svg></a></div>
+  <div id="groups"></div>
+</nav>
 
 <main class="api-main">
   <section class="card">
-    <h2>Request</h2>
+    <h2><svg aria-hidden="true"><use href="../icons.svg?_={{version}}#send"/></svg> Request</h2>
 
     <div class="api-field">
       <label for="endpoint">Endpoint</label>
-      <select id="endpoint"></select>
+      <div class="api-endpoint">
+        <select id="endpoint"></select>
+        <div aria-hidden="true"><span id="method"></span><span id="path"></span></div>
+      </div>
       <p class="api-note" id="note"></p>
     </div>
 
@@ -116,24 +119,25 @@
     </div>
 
     <div class="api-field">
-      <label for="request">HTTP <span class="api-hint">(the method and the URL, then the body)</span></label>
+      <label for="request">HTTP</label>
       <textarea id="request" rows="2" readonly spellcheck="false"></textarea>
     </div>
 
     <div class="api-field">
-      <label for="cli">Command <span class="api-hint">(the same from a shell, with WAYUSE_URL and WAYUSE_JWT set)</span></label>
+      <label for="cli">Command</label>
       <textarea id="cli" rows="2" readonly spellcheck="false"></textarea>
+      <p class="api-note">Requires WAYUSE_URL and WAYUSE_JWT in your shell.</p>
     </div>
 
     <div class="api-actions">
-      <button type="button" class="button-sub" id="copy">📋 Copy the command</button>
-      <button type="button" class="button-main" id="run">▶ Run</button>
+      <button type="button" class="button-sub" id="copy"><svg aria-hidden="true"><use href="../icons.svg?_={{version}}#copy"/></svg> <span id="copy-label">Copy command</span></button>
+      <button type="button" class="button-main" id="run"><svg aria-hidden="true"><use href="../icons.svg?_={{version}}#run"/></svg> Run</button>
     </div>
   </section>
 
   <section class="card">
-    <h2>Response <span class="status" id="status"></span></h2>
-    <textarea id="response" rows="24" readonly spellcheck="false"></textarea>
+    <h2><svg aria-hidden="true"><use href="../icons.svg?_={{version}}#api"/></svg> Response <span class="status" id="status"></span></h2>
+    <pre id="response" tabindex="0" aria-label="Response body">Run a request to see the response.</pre>
     <img id="image" alt="">
   </section>
 </main>

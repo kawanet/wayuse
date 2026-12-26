@@ -40,7 +40,7 @@ export default defineConfig({
 
 Then sign the browser in.
 
-1. Choose VS Code in the header of the console, or open `/console/vscode/`.
+1. Choose VS Code on the console home page or from the header menu, or open `/console/vscode/`.
 2. Enter the URL where your browser opens VS Code, such as `http://127.0.0.1:8000/`. The browser remembers it.
 3. Press "Open VS Code". The tab goes on to VS Code, signed in.
 

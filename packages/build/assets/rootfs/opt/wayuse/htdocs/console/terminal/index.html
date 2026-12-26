@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The script rewrites the title with the state of the command and the host's name. -->
   <title>⏳ terminal</title>
-  <link rel="stylesheet" href="../vendor/xterm.css">
-  <link rel="stylesheet" href="../css/terminal.css">
-  <link rel="stylesheet" href="../../custom/styles.css">
-  <script type="module" src="../js/terminal.js"></script>
-  <script type="module" src="../../custom/script.js"></script>
+  <link rel="stylesheet" href="../vendor/xterm.css?_={{version}}">
+  <link rel="stylesheet" href="../css/terminal.css?_={{version}}">
+  <link rel="stylesheet" href="../../custom/styles.css?_={{version}}">
+  <script type="module" src="../js/terminal.js?_={{version}}"></script>
+  <script type="module" src="../../custom/script.js?_={{version}}"></script>
 </head>
 <body id="wayuse-terminal">
 <!-- xterm.js draws the terminal into this element, which fills the window. -->
 <div class="terminal-screen" id="terminal"></div>
-<div class="terminal-choices" id="choices" hidden></div>
 <p class="terminal-message" id="message" hidden></p>
 <button type="button" class="terminal-message terminal-reload" id="reload" hidden></button>
 </body>

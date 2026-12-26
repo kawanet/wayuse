@@ -46,37 +46,3 @@ body {
   background: rgba(47, 124, 246, 0.85);
   border-color: rgba(255, 255, 255, 0.5);
 }
-
-.terminal-choices {
-  position: fixed;
-  inset: 0;
-  overflow: auto;
-  padding: 8vh max(16px, (100% - 32rem) / 2);
-  background: #0e131b;
-  color: #e6ebf2;
-  font: 14px/1.5 system-ui, sans-serif;
-}
-
-.terminal-choices a {
-  display: block;
-  padding: 12px 16px;
-  margin-bottom: 8px;
-  overflow-wrap: anywhere;
-  text-decoration: none;
-  color: #b8c5d8;
-  background: #1c2433;
-  border: 1px solid #364256;
-  border-radius: 6px;
-}
-
-.terminal-choices strong {
-  display: block;
-  color: #fff;
-  font: bold 16px/1.5 monospace;
-}
-
-.terminal-choices a:hover,
-.terminal-choices a:focus-visible {
-  background: #233451;
-  border-color: #6daaff;
-}

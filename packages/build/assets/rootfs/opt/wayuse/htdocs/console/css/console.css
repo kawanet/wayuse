@@ -1,15 +1,15 @@
 /* Shared between pages. A section names the part or the page its classes belong to. */
 
 :root {
-  --bg: #f4f6f9;
+  --bg: #f6f8fc;
   --card: #ffffff;
-  --text: #1f2933;
-  --muted: #6b7785;
+  --text: #18223a;
+  --muted: #65728a;
   --line: #dde3ea;
   --header: #1c2433;
-  --header-text: #e6ebf2;
-  --accent: #2f7cf6;
-  --accent-dark: #1f63d1;
+  --bar: 68px;
+  --accent: #3455ec;
+  --accent-dark: #233fc6;
   --ok: #1e9e5a;
   --ng: #d64545;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -26,7 +26,7 @@ body {
   font: 14px/1.6 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
 }
 
-/* Header */
+/* Header and navigation */
 
 .header {
   position: sticky;
@@ -34,87 +34,293 @@ body {
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 52px;
-  padding: 0 20px;
-  background: var(--header);
-  color: var(--header-text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  gap: 9px;
+  height: var(--bar);
+  padding: 0 3%;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
 }
 
-.header-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 16px;
+.header-icon:empty,
+.header-title:empty,
+.header-badge:has(#host:empty),
+#home:not([hidden]) + .dialog-main {
+  display: none;
 }
 
 .header-icon {
-  color: var(--accent);
+  font-size: 24px;
+}
+
+.logo {
+  display: block;
+  width: 34px;
+  height: 34px;
+  background: url("../../favicon.ico") center / contain;
 }
 
 .header-title {
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.04em;
 }
 
-/* On a phone the tabs want the width, and the mark with the host's name says enough. A header without tabs keeps the name. */
-@media (max-width: 600px) {
-  .header:has(.header-tabs) .header-title {
-    display: none;
-  }
-}
-
-/* Mostly the host the server runs on, and a name is read as it is written, so it is not made uppercase. */
-.header-badge {
-  padding: 1px 8px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 11px;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
-  color: var(--header-text);
-}
-
-/* Nothing of the pill until there is something to put in it. */
-.header-badge:empty {
-  display: none;
-}
-
-/* The pages of the console, side by side. Stretching them to the header's own height puts each underline on its lower edge. */
-.header-tabs {
-  display: flex;
-  align-self: stretch;
-  align-items: stretch;
-  gap: 4px;
-  font-size: 13px;
+.header-page {
+  font-size: 16px;
   white-space: nowrap;
 }
 
-.header-tab {
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-  color: #aab4c3;
-  text-decoration: none;
+.header-page::before {
+  content: "/";
+  color: #bbc5d8;
+  margin: 0 14px 0 6px;
 }
 
-/* The flex above would otherwise show a tab that is hidden. */
-.header-tab[hidden] {
+.header-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 10px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  margin-left: auto;
+}
+
+.header-badge #host {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.header-badge:has(#host:empty) + button {
+  margin-left: auto;
+}
+
+.header button span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+}
+
+.header button span:last-child,
+.header:has(+ :popover-open) button span:first-child {
   display: none;
 }
 
-.header-tab:hover {
-  color: #fff;
+.header:has(+ :popover-open) button span:last-child {
+  display: flex;
 }
 
-/* The page this is, in front of the others, underlined in its own colour. */
-.header-tab-on {
-  border-bottom-color: currentColor;
-  color: #fff;
+.header:has(+ :popover-open) button {
+  background: var(--accent);
+  color: white;
+}
+
+.api-main svg,
+.header svg,
+nav svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#menu {
+  position: fixed;
+  inset: var(--bar) 0 auto;
+  width: 100%;
+  max-height: calc(100dvh - var(--bar));
+  margin: 0;
+  padding: 12px 4% 30px;
+  border: none;
+  border-radius: 0 0 20px 20px;
+  color: var(--text);
+  background: var(--card);
+  box-shadow: 0 18px 48px #18284a17;
+  overscroll-behavior: contain;
+}
+
+#menu::backdrop {
+  top: var(--bar);
+  background: #15244540;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #menu:popover-open {
+    animation: reveal 180ms ease-out;
+  }
+}
+
+@keyframes reveal {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0); }
+}
+
+#home, #menu {
+  --limit: 1120px;
+  --columns: 3;
+}
+
+:is(#home, #menu):has(.group:nth-child(2):last-child) {
+  --limit: 860px;
+  --columns: 2;
+}
+
+:is(#home, #menu):has(.group:only-child) {
+  --limit: 520px;
+  --columns: 1;
+}
+
+#home {
+  width: 92%;
+  max-width: var(--limit);
+  margin: 36px auto;
+}
+
+#home h1 {
+  margin: 0 0 24px;
+  border-radius: 18px;
+  padding: 30px;
+  font-size: clamp(22px, 3vw, 34px);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  color: white;
+  background: url("../waves.svg") center / 100% 100%, linear-gradient(115deg, #16297c, #3555ed 60%, #94b5ff);
+}
+
+.menu-home, #groups {
+  margin-inline: auto;
+  max-width: var(--limit);
+}
+
+.menu-home {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.menu-home a {
+  width: fit-content;
+  font-weight: 600;
+}
+
+#groups {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 20px;
+}
+
+#home #groups {
+  align-items: start;
+}
+
+#home .group {
+  padding: 10px 14px 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 15px;
+}
+
+.group[data-group="Terminal"] {
+  --accent: #8044cb;
+  --tint: #f4edff;
+}
+
+.group[data-group="Tools"] {
+  --accent: #008574;
+  --tint: #e2f8f3;
+}
+
+.group h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#home h2 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  margin: 10px 9px 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line);
+}
+
+#menu h2 {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 6px 12px;
+}
+
+nav a {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 11px 12px;
+  border-radius: 9px;
+  font-size: 15px;
+  text-decoration: none;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+nav a:hover, nav a[aria-current] {
+  background: #edf2ff;
+  color: #3455ec;
+}
+
+nav a svg:first-child {
+  color: var(--accent);
+}
+
+nav a svg:last-child {
+  margin-left: auto;
+  width: 16px;
+  color: var(--muted);
+}
+
+nav a[aria-current] svg {
+  color: inherit;
+}
+
+#home a svg:first-child {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--tint, #edf2ff);
+}
+
+#home small {
+  display: block;
+  color: var(--muted);
+  font: 12px/1.5 var(--mono);
+}
+
+@media (min-width: 851px) {
+  #menu .group + .group {
+    border-left: 1px solid var(--line);
+    padding-left: 8%;
+  }
+}
+
+@media (max-width: 850px) {
+  #groups { grid-template-columns: minmax(0, 1fr); }
+  #home h1 { padding: 20px; }
+}
+
+@media (max-width: 640px) {
+  .header:has(button) .header-title, .header-page::before { display: none; }
+  .header-page { font-size: 14px; }
+  .header { gap: 6px; }
+  .header button { padding: 7px 9px; }
 }
 
 /* Card */
@@ -289,10 +495,10 @@ a.button-sub {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
-  max-width: 1280px;
+  gap: 24px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 36px 4%;
 }
 
 @media (max-width: 900px) {
@@ -302,7 +508,7 @@ a.button-sub {
 }
 
 .api-field {
-  margin-bottom: 14px;
+  margin-bottom: 22px;
 }
 
 .api-field[hidden] {
@@ -311,8 +517,8 @@ a.button-sub {
 
 .api-field label {
   display: block;
-  margin-bottom: 4px;
-  font-size: 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -324,7 +530,7 @@ a.button-sub {
 
 .api-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .api-row {
@@ -363,9 +569,125 @@ textarea.api-editable {
   display: none;
 }
 
+.api-main .card {
+  min-width: 0;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.api-main h2 {
+  color: var(--text);
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  margin: 0 -24px 22px;
+  padding: 0 24px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.api-main h2 svg {
+  color: var(--accent);
+}
+
+.api-main :is(select, textarea, input, button) {
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 9px;
+}
+
+.api-main select {
+  padding-right: 34px;
+}
+
+.api-main textarea[readonly] {
+  background: var(--bg);
+}
+
+.api-main #run {
+  padding-inline: 22px;
+}
+
+.api-endpoint {
+  position: relative;
+}
+
 #endpoint {
-  font-family: var(--mono);
-  font-size: 12px;
+  height: 48px;
+  color: transparent;
+  cursor: pointer;
+}
+
+#endpoint :is(option, optgroup) {
+  color: var(--text);
+}
+
+.api-endpoint div {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  inset: 0 36px 0 14px;
+  font: 600 14px var(--mono);
+}
+
+#path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#method, .api-main .status:not(:empty) {
+  padding: 4px 8px;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  border-radius: 6px;
+  letter-spacing: normal;
+  background: #edf2ff;
+  color: var(--accent);
+}
+
+#method[data-method="GET"], .api-main .status.ok:not(:empty) {
+  background: #e2f8ee;
+  color: #087759;
+}
+
+#method[data-method="DELETE"], .api-main .status.ng:not(:empty) {
+  background: #ffe9e9;
+  color: #af3232;
+}
+
+#response {
+  font: 14px/1.8 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  margin: 0;
+  height: min(480px, 55vh);
+  resize: vertical;
+  counter-reset: line;
+}
+
+#response .line {
+  display: block;
+  padding-left: 50px;
+}
+
+#response .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 36px;
+  margin: 0 14px 0 -50px;
+  color: var(--muted);
+  text-align: right;
+  user-select: none;
+}
+
+#response .key { color: #4152b0; }
+#response .string { color: #087a64; }
+
+@media (max-width: 600px) {
+  .api-actions { flex-wrap: wrap; }
+  .api-main .api-actions button { padding-inline: 10px; }
 }
 
 /* ---- monitor ---- */

@@ -40,7 +40,7 @@ export default defineConfig({
 
 Then sign the browser in.
 
-1. Choose OpenCode in the header of the console, or open `/console/opencode/`.
+1. Choose OpenCode on the console home page or from the header menu, or open `/console/opencode/`.
 2. Enter the URL where your browser opens opencode, such as `http://127.0.0.1:4096/`. The browser remembers it.
 3. Press "Open opencode". The tab goes on to opencode, signed in.
 

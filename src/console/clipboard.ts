@@ -2,6 +2,7 @@
 
 import {ApiError} from "../api/api-client.ts"
 import {$, copyField, createConsoleClient, showHost} from "./console-client.ts"
+import {loadMenu} from "./menu.ts"
 
 const client = createConsoleClient()
 
@@ -63,6 +64,7 @@ const send = async (): Promise<void> => {
 }
 
 const init = async (): Promise<void> => {
+    loadMenu(client)
     client.getStatus().then(status => showHost(status.os.hostname, "clipboard"), error => console.warn(error))
 
     $("read").addEventListener("click", () => void read())

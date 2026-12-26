@@ -1,10 +1,11 @@
 // The form that tries each API: it shows the request, the wayuse command that does the same, and the response.
 
 import {HTML} from "html-ele"
-import {clearImage, control, fill, image, pretty, setStatus, showImage, values} from "./api-controls.ts"
+import {clearImage, control, fill, image, setStatus, showImage, showResponse, values} from "./api-controls.ts"
 import {type Endpoint, type Field, CLICKABLE, INPUTS, SELECTS, cliOf, endpointGroupsOf, endpointsFor, fieldsOf, keyOf, requestOf} from "./api-endpoints.ts"
-import {$, BASE, copyField, createConsoleClient, showHost, showTabs} from "./console-client.ts"
+import {$, BASE, copyField, createConsoleClient, showHost} from "./console-client.ts"
 import {imagePixelOf} from "./console-util.ts"
+import {loadMenu} from "./menu.ts"
 
 const client = createConsoleClient()
 
@@ -44,6 +45,9 @@ const update = (): void => {
     })
 
     const request = requestOf(endpoint, values())
+    $("method").textContent = endpoint.method
+    $("method").dataset.method = endpoint.method
+    $("path").textContent = BASE + endpoint.path
     $("note").textContent = endpoint.note
     // The full URL, to copy for another tool or another person: a pull-down's text cannot be selected.
     const lines = [`${request.method} ${location.origin}${BASE}${request.path}`]
@@ -53,8 +57,8 @@ const update = (): void => {
     save()
 }
 
-const loadOptions = async (hasChrome: boolean): Promise<void> => {
-    const [slots, tabs] = await Promise.all([client.getSlots(), hasChrome ? client.getChromeTabs() : []])
+const loadOptions = async (hasChrome: boolean, screens = client.getSlots()): Promise<void> => {
+    const [slots, tabs] = await Promise.all([screens, hasChrome ? client.getChromeTabs() : []])
     // An empty slot is a choice of its own for opening a window: the server then takes the first.
     fill($<HTMLSelectElement>("slot"), slots.map(slot => [slot.id, slot.id]))
     // A tab outside the default context looks the same on the screen, so the list says which it is.
@@ -84,13 +88,13 @@ const run = async ({keepImage = false} = {}): Promise<void> => {
             showImage(blob, endpoint.path, field && control(field).value)
             // What comes beside the picture in a Page- header is part of the answer.
             const headers = [...res.headers].filter(([name]) => name.startsWith("page-")).map(([name, value]) => `${name}: ${value}`)
-            control("response").value = [`${blob.type} ${blob.size} bytes`, ...headers].join("\n")
+            $("response").textContent = [`${blob.type} ${blob.size} bytes`, ...headers].join("\n")
         } else {
-            control("response").value = pretty(await res.text())
+            showResponse(await res.text())
         }
     } catch (error) {
         setStatus("ERROR", false)
-        control("response").value = String(error)
+        $("response").textContent = String(error)
     } finally {
         button.disabled = false
     }
@@ -122,9 +126,9 @@ const clickImage = async (event: MouseEvent): Promise<void> => {
 const init = async (): Promise<void> => {
     client.getStatus().then(status => showHost(status.os.hostname, "API"), error => console.warn(error))
 
-    const config = await client.getConfig()
+    const menu = loadMenu(client)
+    const config = await menu.config
     hasChrome = !!config.apps.chrome
-    showTabs(config)
     endpoints = endpointsFor(config)
     // The server refuses a size outside the image's bounds.
     const {screen} = config
@@ -144,9 +148,9 @@ const init = async (): Promise<void> => {
     if (index >= 0) control("endpoint").value = String(index)
     if (saved.url) control("url").value = saved.url
 
-    await loadOptions(hasChrome).catch(error => {
+    await loadOptions(hasChrome, menu.slots).catch(error => {
         setStatus("ERROR", false)
-        control("response").value = String(error)
+        $("response").textContent = String(error)
     })
     if (saved.slot && [...$<HTMLSelectElement>("slot").options].some(option => option.value === saved.slot)) control("slot").value = saved.slot
     update()
@@ -154,7 +158,7 @@ const init = async (): Promise<void> => {
     for (const id of ["endpoint", ...SELECTS]) control(id).addEventListener("change", update)
     for (const id of INPUTS) control(id).addEventListener("input", update)
     $("reload").addEventListener("click", () => void loadOptions(hasChrome).then(update))
-    $("copy").addEventListener("click", () => void copyField($<HTMLTextAreaElement>("cli"), $("copy")))
+    $("copy").addEventListener("click", () => void copyField($<HTMLTextAreaElement>("cli"), $("copy-label")))
     $("run").addEventListener("click", () => void run())
     image().addEventListener("click", event => void clickImage(event))
 }

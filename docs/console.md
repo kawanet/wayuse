@@ -4,16 +4,16 @@ Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console
 
 | Page | What it is |
 |---|---|
-| `/console/` | Prompts for a token if needed, then opens the monitor. |
+| `/console/` | Prompts for a token if needed, then shows the console home. |
 | `/console/monitor/` | View the host load and click a screenshot to interact with that screen. |
 | `/console/clipboard/` | Read from or send to the container's clipboard beside VNC, and copy to the local clipboard. |
 | `/console/vnc/#!?slot=HEADLESS-1` | View and control one screen over VNC. Unavailable with `auth: false`. |
-| `/console/terminal/` | Choose a [named command](terminal.md#wayuse-run) to start in a terminal. |
+| `/console/terminal/` | Redirects to the console home. Choose a [named command](terminal.md#wayuse-run) there. |
 | `/console/opencode/` | Opens [opencode](opencode.md) at its own URL, signed in. |
 | `/console/vscode/` | Opens [VS Code](vscode.md) at its own URL, signed in. |
 | `/console/api/` | Try API requests and see the corresponding `wayuse` commands. |
 
-The header has a tab for each page that the image can use: OpenCode with `apps.opencode`, VS Code with `apps.vscode`, and Terminal when `terminal.run` has at least one entry.
+Open Menu in the header to switch pages or return to Console Home. The menu lists screens, commands from `terminal.run`, API Tools and the installed apps. Empty groups are omitted.
 
 Set `console: false` to serve only the API and leave `htdocs/` empty.
 
@@ -68,8 +68,9 @@ export default defineConfig({
 
 `wayuse build` writes the values into the pages, where their HTML has `{{icon}}` and `{{title}}`. The image has the pages as they are shown.
 
+- HTML references to scripts, stylesheets and SVGs use `?_={{version}}` to refresh cached assets on upgrade. The default is the version of `@wayuse/build`. Set `console.vars.version` to override it.
 - A value is text. A tag in it is shown as it is written.
-- An empty string is a value, and shows nothing. Without a value, `icon` is `🖥️` and `title` is `wayuse`.
+- An empty string is a value, and shows nothing. Without a value, the icon is the blue W and `title` is `wayuse`.
 - Anyone can read a value in the page, as the pages need no token. `GET /wayuse/config` does not have them.
 
 ## CUSTOM
@@ -116,7 +117,7 @@ The image has it as `/opt/wayuse/htdocs/console/`, and [@wayuse/server](../packa
 | `vendor/xterm.js`, `vendor/xterm-addon-fit.js` | [xterm.js](https://github.com/xtermjs/xterm.js) and its fit addon, from the builds for the browser in their packages. They are under the MIT license, and their notices stay in the files. |
 | `vendor/xterm.css` | The style sheet of xterm.js, as its package has it. |
 
-Beside `console/`, the `htdocs/` of an image has [custom/](#custom), and `favicon.ico` and `favicon.png` for the browser.
+Beside `console/`, the `htdocs/` of an image has [custom/](#custom), and `favicon.ico` for the browser.
 The server serves files under `--htdocs` before checking API routes or tokens. Keep API paths such as `slot/` clear.
 
 ## ANOTHER WEB SERVER

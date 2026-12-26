@@ -4,27 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{title}}</title>
-  <link rel="stylesheet" href="css/console.css">
-  <link rel="stylesheet" href="../custom/styles.css">
-  <script type="module" src="js/login.js"></script>
-  <script type="module" src="../custom/script.js"></script>
+  <link rel="stylesheet" href="css/console.css?_={{version}}">
+  <link rel="stylesheet" href="../custom/styles.css?_={{version}}">
+  <script type="module" src="js/login.js?_={{version}}"></script>
+  <script type="module" src="../custom/script.js?_={{version}}"></script>
 </head>
 <body id="wayuse-login">
 <header class="header">
-  <div class="header-brand">
-    <span class="header-icon">{{icon}}</span>
-    <span class="header-title">{{title}}</span>
-    <!-- No pill for the host: its name comes with the status, which this page has no token to ask for. -->
-  </div>
+  <span class="header-icon">{{icon}}</span>
+  <span class="header-title" id="name">{{title}}</span>
+  <span class="header-page">Console</span>
 </header>
 
-<main class="dialog-main">
-  <!-- Hidden until a saved token has been tried: with one the server accepts, the page goes on by itself. -->
+<main id="home" hidden>
+  <h1 id="host"></h1>
+  <nav id="groups" aria-label="Console"></nav>
+</main>
+
+<div class="dialog-main">
   <form class="card dialog-card" id="form" hidden>
     <p class="dialog-message" id="message"></p>
     <textarea id="jwt" rows="5" spellcheck="false" placeholder="JWT" aria-label="JWT"></textarea>
     <button type="submit" class="button-main">Sign in</button>
   </form>
-</main>
+</div>
 </body>
 </html>

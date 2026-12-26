@@ -69,7 +69,7 @@ npx wayuse run bash                                 # type exit to leave
 npx wayuse --profile sign jwt sign --sub guest --format url
 ```
 
-Open the printed link in your browser. Click a screenshot to control the screen, or choose Terminal and click Bash.
+Open the printed link in your browser. Choose Screen Monitor and click a screenshot to control the screen, or choose Bash shell under Terminal.
 The browser saves the token, so you can return to [the console](console.md) at `http://127.0.0.1:9580/`.
 
 ## STOPPING

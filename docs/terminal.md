@@ -154,9 +154,9 @@ It uses `ForceCommand` of sshd, so a `command=` in `authorized_keys` has no effe
 
 ## THE CONSOLE
 
-Open [the console](console.md) and choose Terminal. Each named command is a link that can open in its own tab.
-A bookmark such as `/console/terminal/?run=bash` selects Bash in the list. Following the link from the console starts it.
-The terminal resizes with the window. Use Back or click the exit message to return to the list.
+Choose a command under Terminal on the [console home](console.md) or in the header menu. It starts in a new tab.
+A bookmark such as `/console/terminal/?run=bash` returns to the console home. Only a link from the same origin starts a command.
+The terminal resizes with the window. Click the exit message to return to the console home.
 
 ## PROTOCOL
 

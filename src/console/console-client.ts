@@ -24,13 +24,6 @@ export const showHost = (hostname: string, page: string): void => {
     document.title = titleOf($("name").textContent ?? "", hostname, page)
 }
 
-/** Shows the tabs of what the image has, which its pages have hidden. */
-export const showTabs = ({apps, terminal}: WayuseClient.Config): void => {
-    $("opencode").hidden = !apps.opencode
-    $("vscode").hidden = !apps.vscode
-    $("terminal").hidden = !Object.keys(terminal?.run ?? {}).length
-}
-
 /** Copies the text of a field to the clipboard, and says so on the button for a moment. */
 export const copyField = async (field: HTMLTextAreaElement, button: HTMLElement): Promise<void> => {
     field.select()

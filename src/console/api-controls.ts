@@ -1,6 +1,6 @@
 // The controls of the API form. They hold what is entered, and show the status, the response and the picture.
 
-import {HTML} from "html-ele"
+import {EN, HTML} from "html-ele"
 import {type Values, CLICKABLE, INPUTS, SELECTS, optionsOf} from "./api-endpoints.ts"
 import {$} from "./console-client.ts"
 
@@ -22,13 +22,26 @@ export const fill = (select: HTMLSelectElement, items: [string, string][]): void
     if (items.some(([value]) => value === current)) select.value = current
 }
 
-export const pretty = (text: string): string => {
-    if (!text) return "(no body)"
+export const showResponse = (text: string): void => {
+    const response = $("response")
+    response.scrollTo(0, 0)
+    let json: string
     try {
-        return JSON.stringify(JSON.parse(text), null, 2)
+        json = JSON.stringify(JSON.parse(text), null, 2)
     } catch {
-        return text
+        response.textContent = text || "(no body)"
+        return
     }
+    // Keep large responses selectable without building a node for every line.
+    if (json.length > 100000) {
+        response.textContent = json
+        return
+    }
+    const lines = json.split("\n").map(line => {
+        const tokens = line.split(/("(?:[^"\\]|\\.)*":?)/g)
+        return EN`<span class="line">${tokens.map((part, i) => i % 2 ? EN`<span class="${part.endsWith(":") ? "key" : "string"}">${part}</span>` : EN`${part}`)}</span>`
+    })
+    response.replaceChildren(HTML`${lines}`)
 }
 
 export const image = (): HTMLImageElement => $<HTMLImageElement>("image")

@@ -8,11 +8,10 @@ import {endLineOf, runInTerminal} from "./terminal-session.ts"
 
 const client = createConsoleClient()
 
-type State = "choosing" | "connecting" | "connected" | "ended"
+type State = "connecting" | "connected" | "ended"
 
 // The state shows as an emoji in the title, where a browser's tab keeps it in view.
 const STATES: Record<State, {icon: string, message?: string}> = {
-    choosing: {icon: "💻"},
     connecting: {icon: "⏳", message: "Connecting"},
     connected: {icon: "💻"},
     ended: {icon: "⚠️"},
@@ -66,7 +65,6 @@ client.getStatus().then(status => {
 }, error => console.warn(error))
 
 const start = async (run: string): Promise<void> => {
-    $("choices").hidden = true
     setState("connecting")
     const {protocols} = await client.createAuthTicket()
     const exit = await runInTerminal({
@@ -90,28 +88,8 @@ const failed = (error: unknown): void => {
     setState("ended", {reload: endLineOf(undefined)})
 }
 
-const choose = async (selected: string | null): Promise<void> => {
-    const {terminal} = await client.getConfig()
-    const entries = Object.entries(terminal?.run ?? {})
-    if (!entries.length) return setState("ended", {message: "No terminal commands configured"})
-
-    const choices = $("choices")
-    for (const [name, {description}] of entries) {
-        const link = document.createElement("a")
-        link.href = `?${new URLSearchParams({run: name})}`
-        const label = document.createElement("strong")
-        label.textContent = name
-        link.append(label)
-        if (description) link.append(description)
-        choices.append(link)
-    }
-    setState("choosing")
-    choices.hidden = false
-    choices.querySelectorAll("a")[Math.max(0, entries.findIndex(([name]) => name === selected))]?.focus()
-}
-
 // The menu links here, so only a link of this console starts a command at once.
 const run = new URLSearchParams(location.search).get("run")
-$("reload").onclick = () => location.replace(location.pathname)
+$("reload").onclick = () => location.replace("../")
 if (run && isFromOrigin(document.referrer, location.origin)) start(run).catch(failed)
-else choose(run).catch(failed)
+else location.replace("../")
