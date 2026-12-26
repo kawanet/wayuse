@@ -3,6 +3,7 @@ import {readFileSync} from "node:fs"
 import {describe, it} from "node:test"
 import {DEFAULT_URL} from "../client/cli-api.ts"
 import {DEFAULT_PORT} from "../server/defaults.ts"
+import {config} from "../test-utils/build-config.ts"
 import {projectOf} from "./compose.ts"
 import {resolveConfig} from "./config.ts"
 import {generatedFilesOf} from "./generated-files.ts"
@@ -10,15 +11,6 @@ import {generatedFilesOf} from "./generated-files.ts"
 const TITLE = "build/generated-files.test.ts"
 
 describe(TITLE, () => {
-    const config = resolveConfig({
-        node: {version: "24.11.1"},
-        apps: {chrome: {channel: "beta", env: {LANGUAGE: "ja"}, policies: {AutoplayAllowlist: ["https://www.youtube.com"]}}},
-        timezone: "Asia/Tokyo",
-        screen: {width: 1920, height: 1080},
-        packages: ["fonts-noto-cjk"],
-        console: {signIn: "/sign-in/?next="},
-    }, "wayuse.config.ts")
-
     // The three packages do not depend on one another, so nothing but this test holds their port together.
     it("listens in the image on the port the server and the client take by default", () => {
         const port = String(DEFAULT_PORT)

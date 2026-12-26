@@ -3,26 +3,17 @@ import {mkdtemp, readFile, readdir, rm, stat} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {describe, it} from "node:test"
+import {uidConfig} from "../test-utils/build-config.ts"
 import {resolveConfig} from "./config.ts"
 import {writeBuildDir} from "./write-build-dir.ts"
 
 const TITLE = "build/write-build-dir-image.test.ts"
 
 describe(TITLE, () => {
-    const config = resolveConfig({
-        node: {version: "24.11.1"},
-        apps: {chrome: {channel: "beta", env: {LANGUAGE: "ja"}, policies: {AutoplayAllowlist: ["https://www.youtube.com"]}}},
-        timezone: "Asia/Tokyo",
-        user: {uid: 2000},
-        screen: {width: 1920, height: 1080},
-        packages: ["fonts-noto-cjk"],
-        console: {signIn: "/sign-in/?next="},
-    }, "wayuse.config.ts")
-
     it("starts the container by scripts the image has", async () => {
         const outdir = await mkdtemp(join(tmpdir(), "wayuse-"))
         try {
-            await writeBuildDir(config, outdir)
+            await writeBuildDir(uidConfig, outdir)
             const dockerfile = await readFile(join(outdir, "Dockerfile"), "utf8")
             const scripts = JSON.parse(dockerfile.match(/^CMD (.+)$/m)![1]!) as string[]
             for (const script of scripts) {
@@ -37,7 +28,7 @@ describe(TITLE, () => {
         const outdir = await mkdtemp(join(tmpdir(), "wayuse-"))
         const servicesOf = async () => (await readdir(join(outdir, "rootfs/opt/wayuse/service.d"))).sort()
         try {
-            await writeBuildDir(config, outdir)
+            await writeBuildDir(uidConfig, outdir)
             assert.deepEqual(await servicesOf(), ["chrome-start.sh", "dbus-start.sh", "server-start.sh", "sway-start.sh", "wayvnc-start.sh"])
 
             await writeBuildDir(resolveConfig({}, "wayuse.config.ts"), outdir)
@@ -51,7 +42,7 @@ describe(TITLE, () => {
     it("starts each wayvnc by scripts the image has", async () => {
         const outdir = await mkdtemp(join(tmpdir(), "wayuse-"))
         try {
-            await writeBuildDir(config, outdir)
+            await writeBuildDir(uidConfig, outdir)
             const start = await readFile(join(outdir, "rootfs/opt/wayuse/service.d/wayvnc-start.sh"), "utf8")
             const scripts = [...new Set(start.match(/\/opt\/wayuse\/bin\/[\w-]+\.sh/g))].sort()
             assert.deepEqual(scripts, ["/opt/wayuse/bin/supervise.sh", "/opt/wayuse/bin/wayvnc-one.sh"])

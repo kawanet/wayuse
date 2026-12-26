@@ -3,6 +3,7 @@ import {readFileSync} from "node:fs"
 import {describe, it} from "node:test"
 import {DEFAULT_CONFIG} from "../server/defaults.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
+import {uidConfig} from "../test-utils/build-config.ts"
 import {ECDSA_LINE, ED25519_LINE} from "../test-utils/ssh-public-keys.ts"
 import {resolveConfig} from "./config.ts"
 import {generatedFilesOf} from "./generated-files.ts"
@@ -13,18 +14,8 @@ import {VERSION} from "./version.ts"
 const TITLE = "build/generated-files-image.test.ts"
 
 describe(TITLE, () => {
-    const config = resolveConfig({
-        node: {version: "24.11.1"},
-        apps: {chrome: {channel: "beta", env: {LANGUAGE: "ja"}, policies: {AutoplayAllowlist: ["https://www.youtube.com"]}}},
-        timezone: "Asia/Tokyo",
-        user: {uid: 2000},
-        screen: {width: 1920, height: 1080},
-        packages: ["fonts-noto-cjk"],
-        console: {signIn: "/sign-in/?next="},
-    }, "wayuse.config.ts")
-
     it("puts each setting where it takes effect", () => {
-        const files = generatedFilesOf(config)
+        const files = generatedFilesOf(uidConfig)
         const dockerfile = files["Dockerfile"]!
         assert.match(dockerfile, /node-v24\.11\.1-linux-/)
         assert.match(dockerfile, /google-chrome-beta_current_/)
@@ -40,21 +31,21 @@ describe(TITLE, () => {
         assert.match(files["rootfs/opt/wayuse/service.d/chrome-start.sh"]!, /^export LANGUAGE=\$\{LANGUAGE:-"ja"\}$/m)
         assert.deepEqual(JSON.parse(files["rootfs/etc/opt/chrome/policies/managed/wayuse.json"]!), {AutoplayAllowlist: ["https://www.youtube.com"]})
         // Where the server reads it by default.
-        assert.deepEqual(JSON.parse(files[`rootfs${DEFAULT_CONFIG}`]!), config)
+        assert.deepEqual(JSON.parse(files[`rootfs${DEFAULT_CONFIG}`]!), uidConfig)
         assert.deepEqual(JSON.parse(files["rootfs/opt/wayuse/htdocs/console/config.json"]!), {signIn: "/sign-in/?next="})
         assert.match(files["rootfs/opt/wayuse/.gitignore"]!, /^\*$/m)
     })
 
     it("installs no Node.js for the version none", () => {
-        assert.match(generatedFilesOf(config)["Dockerfile"]!, /nodejs\.org/)
+        assert.match(generatedFilesOf(uidConfig)["Dockerfile"]!, /nodejs\.org/)
         const none = resolveConfig({node: {version: "none"}}, "wayuse.config.ts")
         assert.doesNotMatch(generatedFilesOf(none)["Dockerfile"]!, /nodejs\.org/)
     })
 
     it("builds on Ubuntu unless docker.from names another image", () => {
-        assert.match(generatedFilesOf(config)["Dockerfile"]!, /^FROM ubuntu:26\.04$/m)
+        assert.match(generatedFilesOf(uidConfig)["Dockerfile"]!, /^FROM ubuntu:26\.04$/m)
         const docker = {from: "debian:trixie", ports: []}
-        assert.match(generatedFilesOf(config, {docker})["Dockerfile"]!, /^FROM debian:trixie$/m)
+        assert.match(generatedFilesOf(uidConfig, {docker})["Dockerfile"]!, /^FROM debian:trixie$/m)
     })
 
     it("leaves Chrome out of an image without it, and what only Chrome needs", () => {
@@ -105,19 +96,19 @@ describe(TITLE, () => {
     })
 
     it("puts the wayuse command of the image on the PATH", () => {
-        const dockerfile = generatedFilesOf(config)["Dockerfile"]!
+        const dockerfile = generatedFilesOf(uidConfig)["Dockerfile"]!
         assert.match(dockerfile, /^RUN ln -s \/opt\/wayuse\/node_modules\/\.bin\/wayuse \/usr\/local\/bin\/$/m)
         assert.ok(dockerfile.indexOf("RUN npm install") < dockerfile.indexOf("RUN ln -s /opt/wayuse/node_modules"))
     })
 
     it("installs what the server needs for Chrome beside the server", () => {
-        const files = generatedFilesOf(config)
+        const files = generatedFilesOf(uidConfig)
         assert.deepEqual(JSON.parse(files["rootfs/opt/wayuse/package.json"]!).dependencies, {"@wayuse/server": rangeOf(VERSION), "html-slim": "^0.5.0", "wayuse": rangeOf(VERSION)})
     })
 
     it("installs OpenSSH and prepares a persistent host key only for SSH", () => {
         const script = "rootfs/opt/wayuse/prestart.d/ssh-host-key.sh"
-        const without = generatedFilesOf(config)
+        const without = generatedFilesOf(uidConfig)
         assert.equal(without[script], undefined)
         assert.doesNotMatch(without["Dockerfile"]!, /openssh-server/)
 
@@ -137,7 +128,7 @@ describe(TITLE, () => {
     })
 
     it("installs node-pty for exec or named commands", () => {
-        const dependenciesOf = (config: ImageConfig) => JSON.parse(generatedFilesOf(config)["rootfs/opt/wayuse/package.json"]!).dependencies
+        const dependenciesOf = (uidConfig: ImageConfig) => JSON.parse(generatedFilesOf(uidConfig)["rootfs/opt/wayuse/package.json"]!).dependencies
         for (const terminal of [{exec: {}}, {run: {check: {command: "true"}}}]) {
             assert.equal(dependenciesOf(resolveConfig({terminal}, "wayuse.config.ts"))["node-pty"], "1.2.0-beta.19")
         }
@@ -155,7 +146,7 @@ describe(TITLE, () => {
 
     // A settings-only change must rebuild nothing above the COPY.
     it("copies the settings after every install", () => {
-        const dockerfile = generatedFilesOf(config)["Dockerfile"]!
+        const dockerfile = generatedFilesOf(uidConfig)["Dockerfile"]!
         const copy = dockerfile.indexOf("COPY rootfs/")
         assert.ok(copy > dockerfile.lastIndexOf("apt-get install"))
     })
@@ -168,37 +159,37 @@ describe(TITLE, () => {
 
     // sshd refuses a key file below a directory that a group can write, as a umask of 002 on the build host makes.
     it("removes the write modes of a group and others from the paths of wayuse after the copy", () => {
-        const dockerfile = generatedFilesOf(config)["Dockerfile"]!
+        const dockerfile = generatedFilesOf(uidConfig)["Dockerfile"]!
         assert.match(dockerfile, /^    chmod go-w \/etc \/opt && \\\n    chmod -R go-w \/opt\/wayuse && \\\n    if \[ -d \/etc\/wayuse \]; then chmod -R go-w \/etc\/wayuse; fi$/m)
         assert.ok(dockerfile.indexOf("\nCOPY rootfs/ /\n") < dockerfile.indexOf("\n    chmod go-w /etc /opt"))
     })
 
     it("makes the scripts executable in the image, whatever mode they came with", () => {
-        const dockerfile = generatedFilesOf(config)["Dockerfile"]!
+        const dockerfile = generatedFilesOf(uidConfig)["Dockerfile"]!
         assert.match(dockerfile, /^COPY rootfs\/ \/\nRUN chmod a\+rx \/opt\/wayuse\/bin\/\*\.sh && \\$/m)
         assert.ok(dockerfile.indexOf("RUN chmod a+rx") < dockerfile.indexOf("\nUSER wayuse\n"))
     })
 
     it("puts the commands of the user's home on the PATH, ahead of the image's own", () => {
-        const dockerfile = generatedFilesOf(config)["Dockerfile"]!
+        const dockerfile = generatedFilesOf(uidConfig)["Dockerfile"]!
         assert.match(dockerfile, /^ENV PATH=\/home\/wayuse\/\.local\/bin:\$PATH$/m)
     })
 
     it("starts in docker.workspaceFolder, or else in the home", () => {
-        assert.match(generatedFilesOf(config)["Dockerfile"]!, /^USER wayuse\nWORKDIR \/home\/wayuse$/m)
+        assert.match(generatedFilesOf(uidConfig)["Dockerfile"]!, /^USER wayuse\nWORKDIR \/home\/wayuse$/m)
         const docker = {ports: [], workspaceFolder: "/workspaces/myproject"}
-        assert.match(generatedFilesOf(config, {docker})["Dockerfile"]!, /^USER wayuse\nWORKDIR \/workspaces\/myproject$/m)
+        assert.match(generatedFilesOf(uidConfig, {docker})["Dockerfile"]!, /^USER wayuse\nWORKDIR \/workspaces\/myproject$/m)
     })
 
     it("has a UTF-8 locale unless the image it builds on has one", () => {
-        const dockerfile = generatedFilesOf(config)["Dockerfile"]!
+        const dockerfile = generatedFilesOf(uidConfig)["Dockerfile"]!
         assert.match(dockerfile, /^ARG LANG\nENV LANG=\$\{LANG:-C\.UTF-8\}$/m)
     })
 
     it("sets docker.env after the variables of its own, with every character as it is", () => {
-        assert.equal(generatedFilesOf(config, {docker: {ports: [], env: {}}})["Dockerfile"], generatedFilesOf(config)["Dockerfile"])
+        assert.equal(generatedFilesOf(uidConfig, {docker: {ports: [], env: {}}})["Dockerfile"], generatedFilesOf(uidConfig)["Dockerfile"])
         const docker = {ports: [], env: {EDITOR: "vim", LANG: "ja_JP.UTF-8", TEXT: "it's \"$(date)\" `id` \\"}}
-        const lines = generatedFilesOf(config, {docker})["Dockerfile"]!.split("\n")
+        const lines = generatedFilesOf(uidConfig, {docker})["Dockerfile"]!.split("\n")
         const first = lines.indexOf(`ENV EDITOR="vim"`)
         assert.ok(first > lines.indexOf("ENV LANG=${LANG:-C.UTF-8}"))
         assert.deepEqual(lines.slice(first, first + 3), [`ENV EDITOR="vim"`, `ENV LANG="ja_JP.UTF-8"`, `ENV TEXT="it's \\"\\$(date)\\" \`id\` \\\\"`])
@@ -240,7 +231,7 @@ describe(TITLE, () => {
     // The image leaves the directories empty, so nothing but this test holds the two sides together.
     it("makes the directories a project drops its own scripts into, and looks in each of them", () => {
         const start = readFileSync(new URL("../../packages/build/assets/rootfs/opt/wayuse/bin/container-start.sh", import.meta.url), "utf8")
-        const made = generatedFilesOf(config)["Dockerfile"]!.match(/^RUN install -d (\/etc\/.+)$/m)![1]!.split(" ")
+        const made = generatedFilesOf(uidConfig)["Dockerfile"]!.match(/^RUN install -d (\/etc\/.+)$/m)![1]!.split(" ")
         assert.deepEqual(made, ["/etc/wayuse/prestart.d", "/etc/wayuse/poststart.d", "/etc/wayuse/service.d"])
         for (const dir of made) assert.ok(start.includes(`${dir.replace("/etc/", "/opt/")}/*.sh ${dir}/*.sh`), dir)
     })

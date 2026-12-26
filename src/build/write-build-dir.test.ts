@@ -3,21 +3,13 @@ import {chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile} from "node:fs/prom
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {describe, it} from "node:test"
+import {config} from "../test-utils/build-config.ts"
 import {resolveConfig} from "./config.ts"
 import {writeBuildDir} from "./write-build-dir.ts"
 
 const TITLE = "build/write-build-dir.test.ts"
 
 describe(TITLE, () => {
-    const config = resolveConfig({
-        node: {version: "24.11.1"},
-        apps: {chrome: {channel: "beta", env: {LANGUAGE: "ja"}, policies: {AutoplayAllowlist: ["https://www.youtube.com"]}}},
-        timezone: "Asia/Tokyo",
-        screen: {width: 1920, height: 1080},
-        packages: ["fonts-noto-cjk"],
-        console: {signIn: "/sign-in/?next="},
-    }, "wayuse.config.ts")
-
     it("writes the directory of wayuse anew, and removes nothing else", async () => {
         const bare = resolveConfig({console: false}, "wayuse.config.ts")
         const outdir = await mkdtemp(join(tmpdir(), "wayuse-"))
