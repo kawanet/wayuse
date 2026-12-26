@@ -46,7 +46,8 @@ describe(TITLE, () => {
     it("lists every file it writes, those copied from assets/ among them", async () => {
         const outdir = await mkdtemp(join(tmpdir(), "wayuse-"))
         try {
-            const paths = await writeBuildDir(config, outdir)
+            // Only the names are read, so the scripts are not made small.
+            const paths = await writeBuildDir(config, outdir, {terser: false})
             assert.ok(paths.includes("rootfs/etc/xdg/gtk-3.0/settings.ini"))
             assert.ok(paths.includes("rootfs/opt/wayuse/bin/supervise.sh"))
             assert.ok(paths.includes("rootfs/opt/wayuse/htdocs/console/index.html"))
