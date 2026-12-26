@@ -1,10 +1,10 @@
 // The scripts beside the Dockerfile that build and run the image without Docker Compose, such as from a systemd unit.
 
 import type {WayuseClient} from "wayuse"
+import type {BuildOptions} from "./build-options.ts"
 import {HOST_GATEWAY, SERVICE, homeVolumeOf, passedOf, portsOf, projectOf, shmSizeOf} from "./compose.ts"
 import {rebaseOnto, rebasedMountOf, runMountsOf, shellDirOf} from "./docker-binds.ts"
 import {homeOf} from "./dockerfile-user.ts"
-import type {BuildOptions} from "./dockerfile.ts"
 import {generatedBy} from "./generated.ts"
 import {escapeInQuotes, shellDefaultsOf} from "./shell-env.ts"
 

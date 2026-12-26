@@ -1,10 +1,10 @@
 // devcontainer.json beside the Dockerfile, for an editor to start the image as a dev container.
 
 import type {WayuseClient} from "wayuse"
+import type {BuildOptions} from "./build-options.ts"
 import {HOST_GATEWAY, homeVolumeOf, portsOf, shmSizeOf} from "./compose.ts"
 import {type Rebase, rebaseOnto, rebasedMountOf, workspaceMountOf} from "./docker-binds.ts"
 import {homeOf} from "./dockerfile-user.ts"
-import type {BuildOptions} from "./dockerfile.ts"
 import {generatedBy} from "./generated.ts"
 
 type Resolved = WayuseClient.Config

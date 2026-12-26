@@ -1,8 +1,9 @@
 // docker of the configuration, which says what the image is built on and how the host runs it.
 
 import type {WayuseBuild} from "@wayuse/build"
+import type {DockerOptions} from "../build-options.ts"
 import {DEFAULT_PORTS} from "../compose.ts"
-import {DEFAULT_FROM, type DockerOptions} from "../dockerfile.ts"
+import {DEFAULT_FROM} from "../dockerfile.ts"
 import {ConfigError, isRecord, recordOf} from "./config-check.ts"
 import {CONTAINER_ENV, envOf} from "./config-env.ts"
 import {mountsOf, volumesOf} from "./config-mounts.ts"
