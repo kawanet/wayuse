@@ -2,9 +2,9 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {resolveConfig} from "./config.ts"
 import {ConfigError} from "./config/config-check.ts"
-import {generatedFilesOf} from "./files.ts"
+import {generatedFilesOf} from "./generated-files.ts"
 
-const TITLE = "build/files-binds.test.ts"
+const TITLE = "build/generated-files-binds.test.ts"
 
 describe(TITLE, () => {
     const config = resolveConfig({}, "wayuse.config.ts")

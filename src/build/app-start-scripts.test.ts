@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {DEFAULT_OPENCODE_ORIGIN, OPENCODE_PASSWORD_FILE, VSCODE_TOKEN_FILE} from "../server/defaults.ts"
 import {resolveConfig} from "./config.ts"
-import {generatedFilesOf} from "./files.ts"
+import {generatedFilesOf} from "./generated-files.ts"
 
 const TITLE = "build/app-start-scripts.test.ts"
 

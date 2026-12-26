@@ -11,9 +11,9 @@ import {dockerOf} from "./config/config-docker.ts"
 import {findConfigFile, isFile} from "./config/config-file.ts"
 import {outputDirOf, runnerOf} from "./config/config-output.ts"
 import {projectPathOf, workspacePathOf} from "./docker-binds.ts"
-import {writeBuildDir} from "./files.ts"
 import {BUILD_USAGE} from "./usage.ts"
 import {VERSION} from "./version.ts"
+import {writeBuildDir} from "./write-build-dir.ts"
 
 const EXIT_USAGE = 2
 const EXIT_FAILURE = 1

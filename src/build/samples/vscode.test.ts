@@ -5,7 +5,7 @@ import {describe, it} from "node:test"
 import sample from "../../../packages/build/samples/vscode/wayuse.config.ts"
 import {resolveConfig} from "../config.ts"
 import {dockerOf} from "../config/config-docker.ts"
-import {generatedFilesOf} from "../files.ts"
+import {generatedFilesOf} from "../generated-files.ts"
 
 const TITLE = "build/samples/vscode.test.ts"
 

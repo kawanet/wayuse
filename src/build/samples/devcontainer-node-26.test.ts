@@ -6,7 +6,7 @@ import sample from "../../../packages/build/samples/devcontainer-node-26/wayuse.
 import {resolveConfig} from "../config.ts"
 import {dockerOf} from "../config/config-docker.ts"
 import {runnerOf} from "../config/config-output.ts"
-import {generatedFilesOf} from "../files.ts"
+import {generatedFilesOf} from "../generated-files.ts"
 
 const TITLE = "build/samples/devcontainer-node-26.test.ts"
 

@@ -5,9 +5,10 @@ import {join} from "node:path"
 import {describe, it} from "node:test"
 import {DEFAULT_HTDOCS} from "../server/defaults.ts"
 import {resolveConfig} from "./config.ts"
-import {generatedFilesOf, writeBuildDir} from "./files.ts"
+import {generatedFilesOf} from "./generated-files.ts"
+import {writeBuildDir} from "./write-build-dir.ts"
 
-const TITLE = "build/files-console.test.ts"
+const TITLE = "build/write-build-dir-console.test.ts"
 
 describe(TITLE, () => {
     const config = resolveConfig({

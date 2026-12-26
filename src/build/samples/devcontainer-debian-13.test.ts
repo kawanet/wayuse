@@ -6,7 +6,7 @@ import sample from "../../../packages/build/samples/devcontainer-debian-13/wayus
 import {resolveConfig} from "../config.ts"
 import {dockerOf} from "../config/config-docker.ts"
 import {runnerOf} from "../config/config-output.ts"
-import {generatedFilesOf} from "../files.ts"
+import {generatedFilesOf} from "../generated-files.ts"
 
 const TITLE = "build/samples/devcontainer-debian-13.test.ts"
 
