@@ -116,7 +116,8 @@ npx wayuse chrome open http://host.docker.internal:8787/
 npx wayuse slot capture -o screen.png
 ```
 
-The [container guide](https://github.com/kawanet/wayuse/blob/main/docs/container.md) covers startup scripts, host networking and Chrome DevTools.
+The [container guide](https://github.com/kawanet/wayuse/blob/main/docs/container.md) covers startup scripts and host networking.
+The [Chrome guide](https://github.com/kawanet/wayuse/blob/main/docs/chrome.md) covers its tabs and DevTools.
 
 ## SEE ALSO
 
