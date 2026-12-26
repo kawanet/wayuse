@@ -5,7 +5,7 @@ import {clearImage, control, fill, image, setStatus, showImage, showResponse, va
 import {type Endpoint, type Field, CLICKABLE, INPUTS, SELECTS, cliOf, endpointGroupsOf, endpointsFor, fieldsOf, keyOf, requestOf} from "./api-endpoints.ts"
 import {$, BASE, copyField, createConsoleClient, showHost} from "./console-client.ts"
 import {imagePixelOf} from "./console-util.ts"
-import {showMenu} from "./menu.ts"
+import {loadMenu} from "./menu.ts"
 
 const client = createConsoleClient()
 
@@ -57,14 +57,13 @@ const update = (): void => {
     save()
 }
 
-const loadOptions = async (hasChrome: boolean) => {
-    const [slots, tabs] = await Promise.all([client.getSlots(), hasChrome ? client.getChromeTabs() : []])
+const loadOptions = async (hasChrome: boolean, screens = client.getSlots()): Promise<void> => {
+    const [slots, tabs] = await Promise.all([screens, hasChrome ? client.getChromeTabs() : []])
     // An empty slot is a choice of its own for opening a window: the server then takes the first.
     fill($<HTMLSelectElement>("slot"), slots.map(slot => [slot.id, slot.id]))
     // A tab outside the default context looks the same on the screen, so the list says which it is.
     const context = (kind: string): string => (kind === "default" ? "" : `[${kind}] `)
     fill($<HTMLSelectElement>("id"), tabs.map(tab => [tab.id, `${tab.sway?.output ?? "-"}  ${context(tab.target.context)}${tab.target.title || tab.target.url}`]))
-    return slots
 }
 
 let hasChrome = false
@@ -127,7 +126,8 @@ const clickImage = async (event: MouseEvent): Promise<void> => {
 const init = async (): Promise<void> => {
     client.getStatus().then(status => showHost(status.os.hostname, "API"), error => console.warn(error))
 
-    const config = await client.getConfig()
+    const menu = loadMenu(client)
+    const config = await menu.config
     hasChrome = !!config.apps.chrome
     endpoints = endpointsFor(config)
     // The server refuses a size outside the image's bounds.
@@ -148,7 +148,7 @@ const init = async (): Promise<void> => {
     if (index >= 0) control("endpoint").value = String(index)
     if (saved.url) control("url").value = saved.url
 
-    await loadOptions(hasChrome).then(slots => showMenu(config, slots)).catch(error => {
+    await loadOptions(hasChrome, menu.slots).catch(error => {
         setStatus("ERROR", false)
         $("response").textContent = String(error)
     })

@@ -2,7 +2,7 @@
 
 import type {WayuseClient} from "wayuse"
 import {$, BASE, createConsoleClient, showHost} from "./console-client.ts"
-import {showMenu} from "./menu.ts"
+import {loadMenu} from "./menu.ts"
 
 interface Entry {
     /** The name of the page, in the title and in the key of what the browser keeps. */
@@ -62,5 +62,5 @@ export const showEntry = ({page, secretOf, linkOf}: Entry): void => {
     })
 
     client.getStatus().then(status => showHost(status.os.hostname, page), error => console.warn(error))
-    Promise.all([client.getConfig(), client.getSlots()]).then(([config, slots]) => showMenu(config, slots), error => console.warn(error))
+    loadMenu(client)
 }

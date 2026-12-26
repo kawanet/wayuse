@@ -31,3 +31,11 @@ export const showMenu = (config: WayuseClient.Config, slots: WayuseClient.Slot[]
         $("menu").hidePopover()
     })
 }
+
+// Share the requests with the page, which may need to report a failed screen list.
+export const loadMenu = (client: WayuseClient.Client) => {
+    const config = client.getConfig()
+    const slots = client.getSlots()
+    Promise.all([config, slots.catch(() => [])]).then(([settings, screens]) => showMenu(settings, screens), error => console.warn(error))
+    return {config, slots}
+}

@@ -2,7 +2,7 @@
 
 import {$, BASE, createConsoleClient, showHost} from "./console-client.ts"
 import {loadLineOf} from "./console-util.ts"
-import {showMenu} from "./menu.ts"
+import {loadMenu} from "./menu.ts"
 import {type Tile, capture, createTile, messageOf, setStatus} from "./monitor-tile.ts"
 
 const client = createConsoleClient()
@@ -32,8 +32,8 @@ const captureAll = async (): Promise<void> => {
 const loadSlots = async (): Promise<void> => {
     setStatus($("status"), "...")
     try {
-        const [slots, config] = await Promise.all([client.getSlots(), client.getConfig()])
-        showMenu(config, slots)
+        const menu = loadMenu(client)
+        const [slots, config] = await Promise.all([menu.slots, menu.config])
         tiles = slots.map(slot => createTile(slot, config.auth !== false))
         $("grid").replaceChildren(...tiles.map(tile => tile.el))
         setStatus($("status"), "")
