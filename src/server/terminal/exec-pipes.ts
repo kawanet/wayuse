@@ -16,7 +16,7 @@ const HIGH_WATER = 1024 * 1024
 const LOW_WATER = 256 * 1024
 
 /** Runs the command with a pipe for each of its STDIN, STDOUT and STDERR. */
-export const runWithPipes = (ws: WebSocket, {command: [file, ...args], cwd}: ExecRequest, {log}: ExecRunOptions): void => {
+export const runWithPipes = (ws: WebSocket, {command: [file, ...args], cwd}: ExecRequest, {log, env = process.env}: ExecRunOptions): void => {
     const started = Date.now()
 
     // A failure to start comes as an error and then as a close, and only the first is told.
@@ -33,7 +33,7 @@ export const runWithPipes = (ws: WebSocket, {command: [file, ...args], cwd}: Exe
     // PWD tells the cwd, as it does in a terminal.
     let child: ChildProcessByStdio<Writable, Readable, Readable>
     try {
-        child = spawn(file!, args, {stdio: ["pipe", "pipe", "pipe"], detached: true, cwd, env: {...process.env, ...(cwd != null && {PWD: cwd})}})
+        child = spawn(file!, args, {stdio: ["pipe", "pipe", "pipe"], detached: true, cwd, env: {...env, ...(cwd != null && {PWD: cwd})}})
     } catch (error) {
         return end(failureOf(file!, error as NodeJS.ErrnoException, cwd))
     }

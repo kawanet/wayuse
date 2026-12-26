@@ -34,6 +34,16 @@ describe(TITLE, () => {
         assert.deepEqual(JSON.parse(channels[1]!), [process.env.SHELL ?? null])
     })
 
+    it("runs the command with the environment given to the server, and leaves a variable that is undefined unset", async () => {
+        const other = await createExecServer({env: {GREETING: "hello", CLEARED: undefined}})
+        try {
+            const {channels} = await other.exec(node(`console.log(JSON.stringify([process.env.GREETING, process.env.CLEARED ?? null, process.env.SHELL ?? null]))`))
+            assert.deepEqual(JSON.parse(channels[1]!), ["hello", null, null])
+        } finally {
+            await other.close()
+        }
+    })
+
     it("says a command it cannot find as a shell does", async () => {
         const {channels, exit} = await host.exec(["wayuse-no-such-command"])
         assert.deepEqual(channels, {})

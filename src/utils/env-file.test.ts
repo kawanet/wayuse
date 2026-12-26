@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import {mkdtemp, rm, writeFile} from "node:fs/promises"
+import {mkdir, mkdtemp, rm, symlink, writeFile} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {after, before, describe, it} from "node:test"
@@ -22,6 +22,28 @@ describe(TITLE, () => {
 
     after(async () => {
         await rm(dir, {recursive: true, force: true})
+    })
+
+    it("reads a relative file from the cwd given, and names it as it was given", () => {
+        const env: MutableEnv = {}
+        loadEnvFiles(["first.env"], env, dir)
+        assert.deepEqual(env, {A: "first", ONLY_FIRST: "1"})
+        assert.throws(() => loadEnvFiles(["none.env"], {}, dir), (error: Error) => error instanceof EnvFileError && error.message === "none.env: not found")
+    })
+
+    it("reads a path as the system does, with a link before ..", async () => {
+        await mkdir(join(dir, "real/sub"), {recursive: true})
+        await symlink(join(dir, "real/sub"), join(dir, "link"))
+        await writeFile(join(dir, "top.env"), "A=top\n")
+        await writeFile(join(dir, "real/top.env"), "A=real\n")
+
+        const absolute: MutableEnv = {}
+        loadEnvFiles([`${dir}/link/../top.env`], absolute)
+        assert.deepEqual(absolute, {A: "real"})
+
+        const relative: MutableEnv = {}
+        loadEnvFiles(["link/../top.env"], relative, dir)
+        assert.deepEqual(relative, {A: "real"})
     })
 
     it("fills in what the environment does not carry", () => {

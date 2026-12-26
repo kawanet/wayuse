@@ -1,6 +1,7 @@
 import {writeFile} from "node:fs/promises"
 import type {Readable} from "node:stream"
 import type {WayuseClient} from "wayuse"
+import {pathFrom} from "../utils/path-from.ts"
 
 export type Env = Record<string, string | undefined>
 
@@ -26,6 +27,8 @@ export type Input = Readable & {isTTY?: boolean, fd?: number, setRawMode?(mode: 
 /** What a command line touches besides its arguments, so a test stands in for each. */
 export interface CLIIO {
     env: Env
+    /** The directory a relative path is read from and written to. Default: the current directory of the process. */
+    cwd?: string
     /** Default: none, as for a terminal. */
     stdin?: Input
     stdout: Output
@@ -62,9 +65,9 @@ export const writeOutput = async (io: CLIIO, file: string | undefined, data: str
         io.stdout.write(data)
         return
     }
-    if (createMode == null) return writeFile(file, data)
+    if (createMode == null) return writeFile(pathFrom(io.cwd, file), data)
 
-    await writeFile(file, data, {flag: "wx", mode: createMode})
+    await writeFile(pathFrom(io.cwd, file), data, {flag: "wx", mode: createMode})
 }
 
 // Two whole numbers, as both click commands take a pixel.

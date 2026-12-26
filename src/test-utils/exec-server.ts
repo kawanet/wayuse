@@ -48,11 +48,11 @@ export interface ExecServer {
     close(): Promise<void>
 }
 
-export const createExecServer = async (): Promise<ExecServer> => {
+export const createExecServer = async ({env}: {env?: NodeJS.ProcessEnv} = {}): Promise<ExecServer> => {
     const tickets = createAuthTickets()
     const lines: string[] = []
     const config = resolveConfig({terminal: {exec: {}}}, "wayuse.config.ts")
-    const {server, origin} = await listen(await createUpgradeHandler({auth: {audience: "wayuse"}, config, tickets, vncPort: () => 9, log: line => lines.push(line)}))
+    const {server, origin} = await listen(await createUpgradeHandler({auth: {audience: "wayuse"}, config, tickets, vncPort: () => 9, log: line => lines.push(line), env}))
 
     return {
         tickets,

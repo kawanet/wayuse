@@ -7,6 +7,7 @@ import {after, before, describe, it} from "node:test"
 import type {WayuseClient} from "wayuse"
 import {STDIN, frameOf} from "../../api/exec-protocol.ts"
 import {resolveConfig} from "../../build/config.ts"
+import {listen} from "../../test-utils/exec-server.ts"
 import {connect} from "../../test-utils/ws-client.ts"
 import {createAuthTickets} from "../auth/auth-ticket.ts"
 import {createUpgradeHandler} from "../upgrade.ts"
@@ -57,6 +58,21 @@ describe(TITLE, () => {
         const received = receive(ws)
         ws.send(JSON.stringify(request))
         return received
+    }
+
+    // A server of its own, for a command that is given an environment.
+    const execWith = async (env: NodeJS.ProcessEnv, request: unknown): Promise<Received> => {
+        const config = resolveConfig({terminal: {exec: {}}}, "wayuse.config.ts")
+        const other = await listen(await createUpgradeHandler({auth: {audience: "wayuse"}, config, tickets, vncPort: () => 9, log: () => 0, env}))
+        try {
+            const ws = await connect(`ws://${other.origin}/exec`, ["v1.wayuse", `ticket.${tickets.issue()}`])
+            const received = receive(ws)
+            ws.send(JSON.stringify(request))
+            return await received
+        } finally {
+            other.server.closeAllConnections()
+            await new Promise(resolve => other.server.close(resolve))
+        }
     }
 
     before(async () => {
@@ -150,15 +166,15 @@ describe(TITLE, () => {
 
     it("finds a command by a relative PATH from the directory asked", async () => {
         const file = realpathSync(process.execPath)
-        const path = process.env.PATH
-        process.env.PATH = "."
-        try {
-            const {output, exit} = await exec({command: [basename(file), "-e", "process.stdout.write(process.cwd())"], cwd: dirname(file), tty: TTY})
-            assert.equal(output, dirname(file))
-            assert.deepEqual(exit, {code: 0})
-        } finally {
-            process.env.PATH = path
-        }
+        const {output, exit} = await execWith({PATH: "."}, {command: [basename(file), "-e", "process.stdout.write(process.cwd())"], cwd: dirname(file), tty: TTY})
+        assert.equal(output, dirname(file))
+        assert.deepEqual(exit, {code: 0})
+    })
+
+    it("runs the command with the environment given to the server, and leaves a variable that is undefined unset", async () => {
+        const {output, exit} = await execWith({GREETING: "hello", CLEARED: undefined}, {command: node(`process.stdout.write(JSON.stringify([process.env.GREETING, process.env.CLEARED ?? null, process.env.SHELL ?? null]))`), tty: TTY})
+        assert.deepEqual(JSON.parse(output), ["hello", null, null])
+        assert.deepEqual(exit, {code: 0})
     })
 
     it("says the signal that ended the command", async () => {

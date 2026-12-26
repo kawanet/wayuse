@@ -63,6 +63,17 @@ describe(TITLE, () => {
         }
     })
 
+    it("writes a relative output file in the cwd given", async () => {
+        const dir = await mkdtemp(join(tmpdir(), "wayuse-"))
+        try {
+            const result = await createRun(server, {cwd: dir})(["jwt", "keygen", "-o", "sign.env"], {})
+            assert.equal(result.code, 0, result.stderr)
+            assert.match(await readFile(join(dir, "sign.env"), "utf8"), /^WAYUSE_JWT_PRIVATE_KEY=/m)
+        } finally {
+            await rm(dir, {recursive: true})
+        }
+    })
+
     it("keeps the requested format for files and accepts - for stdout", async () => {
         const dir = await mkdtemp(join(tmpdir(), "wayuse-"))
         try {
