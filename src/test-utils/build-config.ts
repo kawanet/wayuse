@@ -13,6 +13,9 @@ const input: Parameters<typeof resolveConfig>[0] = {
 
 export const config = resolveConfig(input, "wayuse.config.ts")
 
+// With each feature that adds files to the console.
+export const consoleConfig = resolveConfig({...input, apps: {...input.apps, opencode: {}, vscode: {}}, terminal: {run: {bash: {command: "bash"}}}}, "wayuse.config.ts")
+
 export const uidConfig = resolveConfig({...input, user: {uid: 2000}}, "wayuse.config.ts")
 
 // For the tests that read nothing of the console, whose scripts are most of the time of a build.
