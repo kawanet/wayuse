@@ -88,4 +88,4 @@ docker compose down -v
 
 - [Customize the image](configuration.md) and [rebuild the container](#the-image-and-the-container).
 - [Switch servers](profiles.md) or [issue more tokens](tokens.md).
-- Explore the [CLI and JavaScript client](../packages/wayuse/README.md) and the [server API](../packages/server/README.md#api).
+- Explore the [CLI and JavaScript client](../packages/wayuse/README.md) and the [server API](api.md).

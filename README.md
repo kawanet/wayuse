@@ -17,6 +17,8 @@ Run terminal commands, chat with opencode, or connect Puppeteer and Playwright t
 
 - [Configure the image](docs/configuration.md) and [run the container](docs/container.md).
 - [Use the console](docs/console.md) and [launch terminal commands](docs/terminal.md).
+- [Control Chrome](docs/chrome.md) from the CLI, the API or Puppeteer and Playwright.
+- [Call the API](docs/api.md) over HTTP and WebSockets.
 - [Connect over SSH and forward ports](docs/terminal.md#ssh).
 - [Work with opencode](docs/opencode.md) in the browser.
 - [Edit with VS Code](docs/vscode.md) in the browser.

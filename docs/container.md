@@ -116,7 +116,7 @@ tini is PID 1 in the image, so `--init` is not needed.
 | Port | Listener |
 |---|---|
 | 9580 | @wayuse/server. Publish it with `-p` to reach the container from outside |
-| 9222 | Chrome DevTools Protocol, on 127.0.0.1 inside the container |
+| 9222 | [Chrome DevTools Protocol](chrome.md#devtools), on 127.0.0.1 inside the container |
 | 4096 | [opencode](opencode.md), on 127.0.0.1 inside the container. The server does not relay it |
 | 8000 | [VS Code](vscode.md), on 127.0.0.1 inside the container. The server does not relay it |
 | 5900 + n | wayvnc for `HEADLESS-n`, on 127.0.0.1 inside the container |
@@ -379,21 +379,6 @@ Use any directory name from [samples/](../packages/build/samples/).
 The test image installs the server and CLI from tarballs packed from the checkout. A regular build still installs them from npm.
 The test disables authentication and omits `terminal.exec` and `terminal.run`, which require it.
 It checks for a hostname from `GET /wayuse/status` and at least one screen from `GET /slot/`, then removes the container and its home volume.
-
-## CHROME DEVTOOLS PROTOCOL
-
-Chrome listens on `127.0.0.1:9222` inside the container alone, and is not published directly.
-Instead, an image built with `apps.chrome` and authentication enabled relays Chrome's browser DevTools Protocol through @wayuse/server at `ws://<host>/app/chrome/devtools/browser`.
-
-Clients such as Puppeteer and Playwright connect on the server's own port (`9580` by default) with `Authorization: Bearer <JWT>`, requiring no extra port mapping or `apps.redir`.
-The path stays fixed across Chrome restarts.
-With `auth: false`, `/app/chrome/devtools/browser` returns 404 along with the other JWT-protected WebSockets.
-See [@wayuse/server](../packages/server/README.md#chrome-devtools) for Puppeteer and Playwright connection examples.
-
-The relay passes the frames between the client and Chrome as bytes. A ping from the client reaches Chrome, and Chrome answers it.
-The terminal and VNC WebSockets get a ping from the server every 30 seconds. This one gets none.
-Behind a load balancer that closes an idle connection, the client sends a command such as `Browser.getVersion` now and then.
-Chrome answers it while a command in a page is still running.
 
 ## A SERVER ON THE HOST
 

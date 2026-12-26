@@ -106,8 +106,8 @@ describe(TITLE, () => {
 
         const open = createFakeServer({config: resolveConfig({auth: false, terminal: {ssh: {}}}, "wayuse.config.ts"), homeDir})
         const refused = await open.fetch(url, init)
-        assert.equal(refused.status, 403)
-        assert.deepEqual(await refused.json(), {error: {message: "Adding a key needs a token"}})
+        assert.equal(refused.status, 404)
+        assert.deepEqual(await refused.json(), {error: {message: "Not available with auth: false"}})
 
         const without = createFakeServer({homeDir})
         assert.equal((await without.fetch(url, {...init, headers: {...init.headers, authorization: `Bearer ${without.jwt}`}})).status, 404)

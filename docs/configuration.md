@@ -71,7 +71,7 @@ The table shows the defaults before applying the sample configuration.
 | `docker.mounts` | none | Host binds in `--mount` syntax, e.g. `"type=bind,source=./documents,target=/home/wayuse/Documents,readonly"`. Same path rules, but the source must exist. |
 | `devcontainer` | none | Properties of `devcontainer.json`, for `output.runner: "devcontainer"`. Each replaces the one of its name that a build writes. |
 | `node.version` | the Node.js that runs `@wayuse/build` | Node.js in the image, as a full version. `"none"` installs none, for an image of `docker.from` that has Node.js, as in [samples/node-26/](../packages/build/samples/node-26/). |
-| `apps.chrome` | not installed | Installs Google Chrome, with its HTTP API and authenticated DevTools WebSocket relay. |
+| `apps.chrome` | not installed | Installs [Google Chrome](chrome.md), with its HTTP API and authenticated DevTools WebSocket relay. |
 | `apps.chrome.channel` | `"stable"` | `"stable"`, `"beta"` or `"unstable"`. |
 | `apps.chrome.env` | `{}` | Environment variables for Chrome alone. Baked into the image, so no secrets. |
 | `apps.chrome.userAgent` | Chrome's own | Chrome's User-Agent. |
