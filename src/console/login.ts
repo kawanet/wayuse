@@ -1,9 +1,10 @@
-// The entry of the console: goes on to the monitor with a token the server accepts, and asks for one otherwise.
+// The console home, with a sign-in form when the server requires a token.
 
 import type {WayuseClient} from "wayuse"
 import {createClient} from "../api/api-client.ts"
-import {$, BASE, getToken, setToken} from "./console-client.ts"
+import {$, BASE, getToken, setToken, showHost} from "./console-client.ts"
 import {failureOf, isRefusal, signInUrlOf, tokenOfHash} from "./console-util.ts"
+import {showMenu} from "./menu.ts"
 
 type ConsoleConfig = WayuseClient.Config["console"]
 
@@ -28,7 +29,18 @@ const show = (message: string, error = false): void => {
     $("form").hidden = false
 }
 
-const enter = (): void => location.replace("./monitor/")
+const enter = async (): Promise<void> => {
+    const client = createClient({url: location.origin + BASE, token: getToken})
+    const [config, slots, status] = await Promise.all([
+        client.getConfig(),
+        client.getSlots().catch(() => []),
+        client.getStatus().catch(() => undefined),
+    ])
+    showHost(status?.os.hostname || location.hostname, "Console")
+    showMenu(config, slots)
+    $("form").hidden = true
+    $("home").hidden = false
+}
 
 const start = async (): Promise<void> => {
     // A token in the link is taken out of the address bar at once, so it stays in no history.
@@ -59,8 +71,9 @@ $("form").addEventListener("submit", event => {
     void accepts(jwt).then(ok => {
         if (!ok) return show("The server refused the token.", true)
         setToken(jwt)
-        enter()
-    }, error => show((error as Error).message, true))
+        $<HTMLTextAreaElement>("jwt").value = ""
+        return enter()
+    }).catch(error => show((error as Error).message, true))
 })
 
 start().catch(error => show((error as Error).message, true))

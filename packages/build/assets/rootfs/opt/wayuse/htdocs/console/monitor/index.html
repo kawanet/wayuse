@@ -12,20 +12,20 @@
 </head>
 <body id="wayuse-monitor">
 <header class="header">
-  <div class="header-brand">
-    <span class="header-icon">{{icon}}</span>
-    <span class="header-title" id="name">{{title}}</span>
-    <span class="header-badge" id="host"></span>
-  </div>
-  <nav class="header-tabs">
-    <!-- The script shows a hidden tab in an image that has its page. -->
-    <a class="header-tab" id="opencode" href="../opencode/" hidden>OpenCode</a>
-    <a class="header-tab" id="vscode" href="../vscode/" hidden>VS Code</a>
-    <a class="header-tab" id="terminal" href="../terminal/" hidden>Terminal</a>
-    <a class="header-tab header-tab-on" href="./" aria-current="page">Monitor</a>
-    <a class="header-tab" href="../api/">API</a>
-  </nav>
+  <span class="header-icon">{{icon}}</span>
+  <span class="header-title" id="name">{{title}}</span>
+  <span class="header-page">Screen Monitor</span>
+  <span class="header-badge"><svg aria-hidden="true"><use href="../icons.svg#server"/></svg><span id="host"></span></span>
+  <button class="button-sub" popovertarget="menu">
+    <span><svg aria-hidden="true"><use href="../icons.svg#menu"/></svg> Menu</span>
+    <span><svg aria-hidden="true"><use href="../icons.svg#close"/></svg> Close</span>
+  </button>
 </header>
+
+<nav id="menu" popover aria-label="Console">
+  <div class="menu-home"><a href="../"><svg aria-hidden="true"><use href="../icons.svg#house"/></svg> Console Home <svg aria-hidden="true"><use href="../icons.svg#next"/></svg></a></div>
+  <div id="groups"></div>
+</nav>
 
 <div class="monitor-toolbar">
   <button type="button" class="button-sub" id="recapture-all" title="Capture every screen again">Refresh</button>

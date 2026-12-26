@@ -4,16 +4,16 @@ Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console
 
 | Page | What it is |
 |---|---|
-| `/console/` | Prompts for a token if needed, then opens the monitor. |
+| `/console/` | Prompts for a token if needed, then shows the console home. |
 | `/console/monitor/` | View the host load and click a screenshot to interact with that screen. |
 | `/console/clipboard/` | Read from or send to the container's clipboard beside VNC, and copy to the local clipboard. |
 | `/console/vnc/#!?slot=HEADLESS-1` | View and control one screen over VNC. Unavailable with `auth: false`. |
-| `/console/terminal/` | Choose a [named command](terminal.md#wayuse-run) to start in a terminal. |
+| `/console/terminal/` | Redirects to the console home. Choose a [named command](terminal.md#wayuse-run) there. |
 | `/console/opencode/` | Opens [opencode](opencode.md) at its own URL, signed in. |
 | `/console/vscode/` | Opens [VS Code](vscode.md) at its own URL, signed in. |
 | `/console/api/` | Try API requests and see the corresponding `wayuse` commands. |
 
-The header has a tab for each page that the image can use: OpenCode with `apps.opencode`, VS Code with `apps.vscode`, and Terminal when `terminal.run` has at least one entry.
+Open Menu in the header to switch pages or return to Console Home. The menu lists screens, commands from `terminal.run`, API Tools and the installed apps. Empty groups are omitted.
 
 Set `console: false` to serve only the API and leave `htdocs/` empty.
 
@@ -69,7 +69,7 @@ export default defineConfig({
 `wayuse build` writes the values into the pages, where their HTML has `{{icon}}` and `{{title}}`. The image has the pages as they are shown.
 
 - A value is text. A tag in it is shown as it is written.
-- An empty string is a value, and shows nothing. Without a value, `icon` is `🖥️` and `title` is `wayuse`.
+- An empty string is a value, and shows nothing. Without a value, the icon is the blue W and `title` is `wayuse`.
 - Anyone can read a value in the page, as the pages need no token. `GET /wayuse/config` does not have them.
 
 ## CUSTOM

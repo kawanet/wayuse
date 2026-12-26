@@ -1,7 +1,8 @@
 // The monitor: every screen as a still picture, side by side like a wall of security cameras, clicked to operate.
 
-import {$, BASE, createConsoleClient, showHost, showTabs} from "./console-client.ts"
+import {$, BASE, createConsoleClient, showHost} from "./console-client.ts"
 import {loadLineOf} from "./console-util.ts"
+import {showMenu} from "./menu.ts"
 import {type Tile, capture, createTile, messageOf, setStatus} from "./monitor-tile.ts"
 
 const client = createConsoleClient()
@@ -32,7 +33,7 @@ const loadSlots = async (): Promise<void> => {
     setStatus($("status"), "...")
     try {
         const [slots, config] = await Promise.all([client.getSlots(), client.getConfig()])
-        showTabs(config)
+        showMenu(config, slots)
         tiles = slots.map(slot => createTile(slot, config.auth !== false))
         $("grid").replaceChildren(...tiles.map(tile => tile.el))
         setStatus($("status"), "")

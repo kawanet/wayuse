@@ -7,11 +7,11 @@ const TITLE = "build/config/config-console.test.ts"
 
 describe(TITLE, () => {
     it("takes the values of the pages as given, an empty one among them, and the defaults for the rest", () => {
-        assert.deepEqual(consoleVarsOf({}), {icon: "🖥️", title: "wayuse"})
-        assert.deepEqual(consoleVarsOf({console: {vars: {title: "my-wayuse"}}}), {icon: "🖥️", title: "my-wayuse"})
+        assert.deepEqual(consoleVarsOf({}), {title: "wayuse"})
+        assert.deepEqual(consoleVarsOf({console: {vars: {title: "my-wayuse"}}}), {title: "my-wayuse"})
         assert.deepEqual(consoleVarsOf({console: {vars: {icon: "", notice: "<b>"}}}), {icon: "", title: "wayuse", notice: "<b>"})
         const title = null as unknown as string
-        assert.deepEqual(consoleVarsOf({console: {vars: {title}}}), {icon: "🖥️", title: "wayuse"})
+        assert.deepEqual(consoleVarsOf({console: {vars: {title}}}), {title: "wayuse"})
     })
 
     it("refuses a value of the pages that is not a string", () => {

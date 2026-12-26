@@ -3,8 +3,9 @@
 import {HTML} from "html-ele"
 import {clearImage, control, fill, image, pretty, setStatus, showImage, values} from "./api-controls.ts"
 import {type Endpoint, type Field, CLICKABLE, INPUTS, SELECTS, cliOf, endpointGroupsOf, endpointsFor, fieldsOf, keyOf, requestOf} from "./api-endpoints.ts"
-import {$, BASE, copyField, createConsoleClient, showHost, showTabs} from "./console-client.ts"
+import {$, BASE, copyField, createConsoleClient, showHost} from "./console-client.ts"
 import {imagePixelOf} from "./console-util.ts"
+import {showMenu} from "./menu.ts"
 
 const client = createConsoleClient()
 
@@ -53,13 +54,14 @@ const update = (): void => {
     save()
 }
 
-const loadOptions = async (hasChrome: boolean): Promise<void> => {
+const loadOptions = async (hasChrome: boolean) => {
     const [slots, tabs] = await Promise.all([client.getSlots(), hasChrome ? client.getChromeTabs() : []])
     // An empty slot is a choice of its own for opening a window: the server then takes the first.
     fill($<HTMLSelectElement>("slot"), slots.map(slot => [slot.id, slot.id]))
     // A tab outside the default context looks the same on the screen, so the list says which it is.
     const context = (kind: string): string => (kind === "default" ? "" : `[${kind}] `)
     fill($<HTMLSelectElement>("id"), tabs.map(tab => [tab.id, `${tab.sway?.output ?? "-"}  ${context(tab.target.context)}${tab.target.title || tab.target.url}`]))
+    return slots
 }
 
 let hasChrome = false
@@ -124,7 +126,6 @@ const init = async (): Promise<void> => {
 
     const config = await client.getConfig()
     hasChrome = !!config.apps.chrome
-    showTabs(config)
     endpoints = endpointsFor(config)
     // The server refuses a size outside the image's bounds.
     const {screen} = config
@@ -144,7 +145,7 @@ const init = async (): Promise<void> => {
     if (index >= 0) control("endpoint").value = String(index)
     if (saved.url) control("url").value = saved.url
 
-    await loadOptions(hasChrome).catch(error => {
+    await loadOptions(hasChrome).then(slots => showMenu(config, slots)).catch(error => {
         setStatus("ERROR", false)
         control("response").value = String(error)
     })

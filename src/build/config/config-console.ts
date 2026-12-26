@@ -7,7 +7,7 @@ import {ConfigError, isRecord, recordOf, stringOf} from "./config-check.ts"
 type Input = WayuseBuild.Config
 
 // What the pages show where their HTML has {{icon}} and {{title}}, for an image that names neither.
-export const DEFAULT_VARS: Record<string, string> = {icon: "🖥️", title: "wayuse"}
+export const DEFAULT_VARS: Record<string, string> = {title: "wayuse"}
 
 // The entry comes back from there by a path alone, so the address has no scheme and no host of its own.
 const SIGN_IN = /^(?![A-Za-z][A-Za-z0-9+.-]*:|[\/\\]{2})\S+$/
