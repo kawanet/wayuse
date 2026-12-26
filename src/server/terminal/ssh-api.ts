@@ -27,7 +27,7 @@ export const createSshApp = (deps: ServerDeps): Hono => {
 
     app.post("/ssh/authorized_keys", async c => {
         // Without tokens, anyone could let a key of their own in.
-        if (deps.config.auth === false) throw new HttpError(403, "Adding a key needs a token")
+        if (deps.config.auth === false) throw new HttpError(404, "Not available with auth: false")
 
         const {key} = ((await c.req.json().catch(() => undefined)) ?? {}) as {key?: unknown}
         if (typeof key !== "string") throw new HttpError(400, `Invalid key: ${JSON.stringify(key)}`)

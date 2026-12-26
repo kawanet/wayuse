@@ -67,7 +67,7 @@ The generated Compose file and shell script forward `WAYUSE_JWT_PUBLIC_KEY`. Kee
 ## WITHOUT TOKENS
 
 With `auth: false`, anyone can use the HTTP APIs. `GET /auth/me` returns `{"me": {}}`.
-JWT-protected WebSockets and `POST /auth/ticket` return 404. [SSH](terminal.md#ssh) still checks public keys.
+JWT-protected WebSockets, `POST /auth/ticket` and `POST /ssh/authorized_keys` return 404. [SSH](terminal.md#ssh) still checks public keys.
 
 ## OUT OF SERVICE
 
