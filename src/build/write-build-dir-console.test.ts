@@ -66,9 +66,10 @@ describe(TITLE, () => {
     })
 
     it("leaves out the files of a feature the image has not", async () => {
+        const plain = resolveConfig({console: {apiTools: false}}, "wayuse.config.ts")
         const outdir = await mkdtemp(join(tmpdir(), "wayuse-"))
         try {
-            const paths = await writeBuildDir(config, outdir, {terser: false})
+            const paths = await writeBuildDir(plain, outdir, {terser: false})
             const console = join(outdir, "rootfs", DEFAULT_HTDOCS, "console")
             for (const part of Object.keys(PARTS)) {
                 await assert.rejects(stat(join(console, part)), {code: "ENOENT"}, part)

@@ -128,6 +128,8 @@ export declare namespace WayuseBuild {
     }
 
     interface ConsoleConfig {
+        /** Whether the console has the API Tools page. Default: true. */
+        apiTools?: boolean
         /** Where the entry sends a visitor without a token, on the console's own origin. The path to come back to is added at its end. Default: the entry asks for a token. */
         signIn?: string
         /** What the pages show where their HTML has {{name}}: `icon` and `title` in the header. A value is text, and anyone can read it in the page. */

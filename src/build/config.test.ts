@@ -85,6 +85,12 @@ describe(TITLE, () => {
         assert.deepEqual(resolveConfig({console}, "wayuse.config.ts").console, {})
     })
 
+    it("keeps console.apiTools as it is given", () => {
+        assert.deepEqual(resolveConfig({console: {apiTools: false}}, "wayuse.config.ts").console, {apiTools: false})
+        assert.deepEqual(resolveConfig({console: {apiTools: true}}, "wayuse.config.ts").console, {apiTools: true})
+        assert.deepEqual(resolveConfig({console: {}}, "wayuse.config.ts").console, {})
+    })
+
     it("enables exec, named commands and SSH independently", () => {
         assert.equal(resolveConfig({terminal: {}}, "wayuse.config.ts").terminal, undefined)
         assert.equal(resolveConfig({terminal: {run: {}}}, "wayuse.config.ts").terminal, undefined)
@@ -162,6 +168,7 @@ describe(TITLE, () => {
         ["a package with shell syntax", {packages: ["curl && true"]}],
         ["packages that are not an array", {packages: "fonts-noto-cjk"}],
         ["a console that is only said to be there", {console: true}],
+        ["API Tools that are a word", {console: {apiTools: "off"}}],
         ["an auth that is a word", {auth: "off"}],
         ["an auth that is a number", {auth: 0}],
         ["an empty audience", {auth: {audience: ""}}],

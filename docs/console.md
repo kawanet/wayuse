@@ -15,7 +15,7 @@ Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console
 
 Open Menu in the header to switch pages or return to Console Home. The menu lists screens, commands from `terminal.run`, API Tools and the installed apps. Empty groups are omitted.
 
-An image has `/console/terminal/` only with `terminal.run`. It has `/console/opencode/` and `/console/vscode/` only with `apps.opencode` and `apps.vscode`.
+An image has `/console/terminal/` only with `terminal.run`. It has `/console/opencode/` and `/console/vscode/` only with `apps.opencode` and `apps.vscode`. It has `/console/api/` unless `console.apiTools` is false.
 
 Set `console: false` to serve only the API and leave `htdocs/` empty.
 

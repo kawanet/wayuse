@@ -18,9 +18,11 @@ const SIGN_IN = /^(?![A-Za-z][A-Za-z0-9+.-]*:|[\/\\]{2})\S+$/
  */
 export const consoleOf = (value: unknown): WayuseClient.ConsoleConfig | undefined => {
     if (value === false) return undefined
-    const pages = recordOf<WayuseBuild.ConsoleConfig>(value, "config.console", ["signIn", "vars", "terser"])
+    const pages = recordOf<WayuseBuild.ConsoleConfig>(value, "config.console", ["apiTools", "signIn", "vars", "terser"])
+    const {apiTools} = pages
+    if (apiTools != null && typeof apiTools !== "boolean") throw new ConfigError("config.console.apiTools must be true or false")
     const signIn = stringOf(pages.signIn, "config.console.signIn", SIGN_IN, "")
-    return signIn ? {signIn} : {}
+    return {...(apiTools != null && {apiTools}), ...(signIn && {signIn})}
 }
 
 /**

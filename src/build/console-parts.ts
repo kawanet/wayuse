@@ -1,7 +1,7 @@
 // The files of the console that an image has only with their feature, by their path under console/.
 
 import type {WayuseClient} from "wayuse"
-import {hasOpencode, hasRun, hasVscode} from "../config/features.ts"
+import {hasApiTools, hasOpencode, hasRun, hasVscode} from "../config/features.ts"
 
 type Resolved = WayuseClient.Config
 
@@ -10,6 +10,8 @@ const hasAppEntry = (config: Resolved): boolean => hasOpencode(config) || hasVsc
 
 // A directory stands for every file below it.
 export const PARTS: Record<string, (config: Resolved) => boolean> = {
+    "api": hasApiTools,
+    "js/api.js": hasApiTools,
     "terminal": hasRun,
     "js/terminal.js": hasRun,
     "css/terminal.css": hasRun,

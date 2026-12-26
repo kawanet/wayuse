@@ -41,6 +41,14 @@ describe(TITLE, () => {
         assert.equal(hasPart(vscode, "vscode/index.html"), true)
     })
 
+    it("has the files of API Tools unless the console says false for them", () => {
+        assert.equal(hasPart(resolveConfig({}, FILE), "api/index.html"), true)
+        assert.equal(hasPart(resolveConfig({}, FILE), "js/api.js"), true)
+        const none = resolveConfig({console: {apiTools: false}}, FILE)
+        assert.equal(hasPart(none, "api/index.html"), false)
+        assert.equal(hasPart(none, "js/api.js"), false)
+    })
+
     it("has the script the applications share with either of them", () => {
         assert.equal(hasPart(resolveConfig({}, FILE), "js/app-entry.js"), false)
         assert.equal(hasPart(resolveConfig({apps: {opencode: {}}}, FILE), "js/app-entry.js"), true)
