@@ -2,6 +2,7 @@ import {Hono} from "hono"
 import {appendFile, mkdir, readFile} from "node:fs/promises"
 import {join} from "node:path"
 import type {WayuseClient} from "wayuse"
+import {hasSsh} from "../../config/features.ts"
 import {sshKeyLineOf, sshKeyLinesOf} from "../../terminal/ssh-keys.ts"
 import type {ServerDeps} from "../deps.ts"
 import {HttpError} from "../http-error.ts"
@@ -12,7 +13,7 @@ import {createSerializer} from "../utils/serialize.ts"
  */
 export const createSshApp = (deps: ServerDeps): Hono => {
     const app = new Hono()
-    if (!deps.config.terminal?.ssh) return app
+    if (!hasSsh(deps.config)) return app
 
     const dir = join(deps.homeDir, ".ssh")
     const file = join(dir, "authorized_keys")

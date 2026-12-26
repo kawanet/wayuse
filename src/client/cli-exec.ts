@@ -1,6 +1,7 @@
 import {type ParseArgsOptionsConfig, parseArgs} from "node:util"
 import type {WayuseClient} from "wayuse"
 import {STDERR, STDOUT} from "../api/exec-protocol.ts"
+import {hasRun} from "../config/features.ts"
 import {createOutputFlow} from "../terminal/output-flow.ts"
 import {optionsLength} from "../utils/options-length.ts"
 import {clientOf} from "./cli-api.ts"
@@ -168,12 +169,12 @@ export const runNamedCommand: CommandHandler = async (args, io) => {
     const [name] = positionals
     if (name != null) return await runExec({name: "run", run: name, tty: true}, io)
 
-    const {terminal} = await clientOf(io).getConfig()
-    if (!terminal?.run) {
+    const config = await clientOf(io).getConfig()
+    if (!hasRun(config)) {
         io.stderr.write(disabled("run"))
         return EXIT_FAILURE
     }
-    for (const [key, {description}] of Object.entries(terminal.run)) {
+    for (const [key, {description}] of Object.entries(config.terminal.run)) {
         io.stdout.write(description ? `${key}  ${description}\n` : `${key}\n`)
     }
     return 0

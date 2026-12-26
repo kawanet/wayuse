@@ -1,5 +1,6 @@
 import type {IncomingMessage} from "node:http"
 import type {Duplex} from "node:stream"
+import {hasChrome, hasExec, hasRun, hasSsh} from "../config/features.ts"
 import type {AuthOptions} from "../jwt/jwt-verify.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
 import type {AuthTickets} from "./auth/auth-ticket.ts"
@@ -31,7 +32,7 @@ export interface UpgradeOptions {
  * The handler of the HTTP server's "upgrade": a WebSocket never reaches the application, and is answered here by its path.
  */
 export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpOrigin = DEFAULT_CDP_ORIGIN, sshd, log, keepAliveMsec, env}: UpgradeOptions) => {
-    const ssh = config.terminal?.ssh && createSshHandler({user: config.user.name, inheritContext: config.terminal.ssh.inheritContext, sshd, log, keepAliveMsec})
+    const ssh = hasSsh(config) && createSshHandler({user: config.user.name, inheritContext: config.terminal.ssh.inheritContext, sshd, log, keepAliveMsec})
     // SSH checks its own keys. Every other WebSocket needs a token.
     if (config.auth === false) {
         return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
@@ -42,10 +43,10 @@ export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpO
 
     const vnc = createWayvncProxy({auth, tickets, vncPort, log, keepAliveMsec})
     const options = {auth, tickets, log, keepAliveMsec, env}
-    const exec = config.terminal?.exec && await createExecHandler(options)
-    const run = config.terminal?.run && await createExecHandler({...options, run: config.terminal.run})
+    const exec = hasExec(config) && await createExecHandler(options)
+    const run = hasRun(config) && await createExecHandler({...options, run: config.terminal.run})
     // Imported only in an image with Chrome, as apps-api.ts does for /app/chrome/.
-    const devtools = config.apps.chrome && (await import("./chrome/devtools-proxy.ts")).createDevtoolsProxy({auth, tickets, cdpOrigin, log})
+    const devtools = hasChrome(config) && (await import("./chrome/devtools-proxy.ts")).createDevtoolsProxy({auth, tickets, cdpOrigin, log})
 
     return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
         if (ssh && req.url === "/ssh") return ssh(req, socket, head)

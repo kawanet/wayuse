@@ -1,6 +1,7 @@
 // The form that tries each API: it shows the request, the wayuse command that does the same, and the response.
 
 import {HTML} from "html-ele"
+import {hasChrome} from "../config/features.ts"
 import {clearImage, control, fill, image, setStatus, showImage, showResponse, values} from "./api-controls.ts"
 import {type Endpoint, type Field, CLICKABLE, INPUTS, SELECTS, cliOf, endpointGroupsOf, endpointsFor, fieldsOf, keyOf, requestOf} from "./api-endpoints.ts"
 import {$, BASE, copyField, createConsoleClient, showHost} from "./console-client.ts"
@@ -57,8 +58,8 @@ const update = (): void => {
     save()
 }
 
-const loadOptions = async (hasChrome: boolean, screens = client.getSlots()): Promise<void> => {
-    const [slots, tabs] = await Promise.all([screens, hasChrome ? client.getChromeTabs() : []])
+const loadOptions = async (withChrome: boolean, screens = client.getSlots()): Promise<void> => {
+    const [slots, tabs] = await Promise.all([screens, withChrome ? client.getChromeTabs() : []])
     // An empty slot is a choice of its own for opening a window: the server then takes the first.
     fill($<HTMLSelectElement>("slot"), slots.map(slot => [slot.id, slot.id]))
     // A tab outside the default context looks the same on the screen, so the list says which it is.
@@ -66,7 +67,7 @@ const loadOptions = async (hasChrome: boolean, screens = client.getSlots()): Pro
     fill($<HTMLSelectElement>("id"), tabs.map(tab => [tab.id, `${tab.sway?.output ?? "-"}  ${context(tab.target.context)}${tab.target.title || tab.target.url}`]))
 }
 
-let hasChrome = false
+let withChrome = false
 
 const run = async ({keepImage = false} = {}): Promise<void> => {
     const endpoint = chosen()
@@ -100,7 +101,7 @@ const run = async ({keepImage = false} = {}): Promise<void> => {
     }
 
     // A request may have opened or closed a tab, and the pull-downs follow.
-    await loadOptions(hasChrome).catch(error => console.warn(error))
+    await loadOptions(withChrome).catch(error => console.warn(error))
     update()
 }
 
@@ -128,7 +129,7 @@ const init = async (): Promise<void> => {
 
     const menu = loadMenu(client)
     const config = await menu.config
-    hasChrome = !!config.apps.chrome
+    withChrome = hasChrome(config)
     endpoints = endpointsFor(config)
     // The server refuses a size outside the image's bounds.
     const {screen} = config
@@ -148,7 +149,7 @@ const init = async (): Promise<void> => {
     if (index >= 0) control("endpoint").value = String(index)
     if (saved.url) control("url").value = saved.url
 
-    await loadOptions(hasChrome, menu.slots).catch(error => {
+    await loadOptions(withChrome, menu.slots).catch(error => {
         setStatus("ERROR", false)
         $("response").textContent = String(error)
     })
@@ -157,7 +158,7 @@ const init = async (): Promise<void> => {
 
     for (const id of ["endpoint", ...SELECTS]) control(id).addEventListener("change", update)
     for (const id of INPUTS) control(id).addEventListener("input", update)
-    $("reload").addEventListener("click", () => void loadOptions(hasChrome).then(update))
+    $("reload").addEventListener("click", () => void loadOptions(withChrome).then(update))
     $("copy").addEventListener("click", () => void copyField($<HTMLTextAreaElement>("cli"), $("copy-label")))
     $("run").addEventListener("click", () => void run())
     image().addEventListener("click", event => void clickImage(event))

@@ -1,4 +1,5 @@
 import type {WayuseClient} from "wayuse"
+import {needsPty} from "../config/features.ts"
 import {VERSION} from "./version.ts"
 
 /** The range of a wayuse package for a build of the version: any patch of its minor, so a patch of the build needs no release of the package. */
@@ -22,7 +23,7 @@ export const npmPackageOf = (config: WayuseClient.Config): string => {
     const dependencies: Record<string, string> = {"@wayuse/server": rangeOf(VERSION)}
 
     for (const app of Object.keys(config.apps) as (keyof typeof APP_PACKAGES)[]) Object.assign(dependencies, APP_PACKAGES[app])
-    if (config.terminal?.exec || config.terminal?.run) Object.assign(dependencies, TERMINAL_PACKAGES)
+    if (needsPty(config)) Object.assign(dependencies, TERMINAL_PACKAGES)
     dependencies["wayuse"] = rangeOf(VERSION)
 
     return JSON.stringify({name: "wayuse-image", private: true, dependencies}, null, 2) + "\n"
