@@ -11,7 +11,7 @@ Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console
 | `/console/terminal/` | Redirects to the console home. Choose a [named command](terminal.md#wayuse-run) there. |
 | `/console/opencode/` | Opens [opencode](opencode.md) at its own URL, signed in. |
 | `/console/vscode/` | Opens [VS Code](vscode.md) at its own URL, signed in. |
-| `/console/api/` | Try API requests and see the corresponding `wayuse` commands. |
+| `/console/api/` | Try [API](api.md) requests and see the corresponding `wayuse` commands. |
 
 Open Menu in the header to switch pages or return to Console Home. The menu lists screens, commands from `terminal.run`, API Tools and the installed apps. Empty groups are omitted.
 
