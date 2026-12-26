@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs"
-import {resolve} from "node:path"
 import {parseEnv} from "node:util"
+import {pathFrom} from "./path-from.ts"
 
 /** What a command line reads the environment through, so a test stands in for the process's own. */
 export type MutableEnv = Record<string, string | undefined>
@@ -9,9 +9,9 @@ export type MutableEnv = Record<string, string | undefined>
 export class EnvFileError extends Error {
 }
 
-const readEnvFile = (file: string, cwd: string): MutableEnv => {
+const readEnvFile = (file: string, cwd?: string): MutableEnv => {
     try {
-        return parseEnv(readFileSync(resolve(cwd, file), "utf8"))
+        return parseEnv(readFileSync(pathFrom(cwd, file), "utf8"))
     } catch (error) {
         // `node --env-file` says "not found" for the one that is missing, and its own message adds nothing.
         const {code} = error as {code?: string}
@@ -24,7 +24,7 @@ const readEnvFile = (file: string, cwd: string): MutableEnv => {
  * whoever exported a variable means it, so the environment wins, and of the files the last one named wins.
  * A relative path is read from cwd. Default: the current directory of the process.
  */
-export const loadEnvFiles = (files: string[] | undefined, env: MutableEnv, cwd = "."): void => {
+export const loadEnvFiles = (files: string[] | undefined, env: MutableEnv, cwd?: string): void => {
     if (files == null || !files.length) return
 
     const values: MutableEnv = {}

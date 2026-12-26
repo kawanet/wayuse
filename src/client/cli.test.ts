@@ -42,6 +42,21 @@ describe(TITLE, () => {
         }
     })
 
+    it("fails to write where a slash follows the name of a file, and leaves the file as it is", async () => {
+        const dir = await mkdtemp(join(tmpdir(), "wayuse-"))
+        try {
+            const file = join(dir, "shot.png")
+            await writeFile(file, "old")
+            const absolute = await run(["slot", "capture", "--slot", "HEADLESS-1", "-o", `${file}/`])
+            assert.notEqual(absolute.code, 0)
+            const relative = await createRun(server, {cwd: dir})(["slot", "capture", "--slot", "HEADLESS-1", "-o", "shot.png/"])
+            assert.notEqual(relative.code, 0)
+            assert.equal(await readFile(file, "utf8"), "old")
+        } finally {
+            await rm(dir, {recursive: true, force: true})
+        }
+    })
+
     it("writes Chrome captures and HTML to stdout for -o -", async () => {
         for (const command of ["capture", "html"]) {
             const out: (string | Uint8Array)[] = []
