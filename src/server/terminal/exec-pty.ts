@@ -91,9 +91,10 @@ export const runWithPty = (ws: WebSocket, {command: [file, ...args], cwd}: ExecR
     const errno = errnoOf(file!, env, cwd)
     if (errno) return end(failureOf(file!, Object.assign(new Error(`spawn ${file} ${errno}`), {code: errno}), cwd))
 
+    // As spawn() of node:child_process does, leave a variable that is undefined unset. node-pty would set it to the word.
     let pty: UnixPty
     try {
-        pty = spawn(file!, args, {name: TERM, cols, rows, cwd, encoding: null, env: {...env}}) as UnixPty
+        pty = spawn(file!, args, {name: TERM, cols, rows, cwd, encoding: null, env: Object.fromEntries(Object.entries(env).filter(([, value]) => value != null))}) as UnixPty
     } catch (error) {
         return end(failureOf(file!, error as NodeJS.ErrnoException, cwd))
     }

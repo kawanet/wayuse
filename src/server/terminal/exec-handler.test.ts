@@ -34,11 +34,11 @@ describe(TITLE, () => {
         assert.deepEqual(JSON.parse(channels[1]!), [process.env.SHELL ?? null])
     })
 
-    it("runs the command with the environment given to the server, and none of the host's", async () => {
-        const other = await createExecServer({env: {GREETING: "hello"}})
+    it("runs the command with the environment given to the server, and leaves a variable that is undefined unset", async () => {
+        const other = await createExecServer({env: {GREETING: "hello", CLEARED: undefined}})
         try {
-            const {channels} = await other.exec(node(`console.log(JSON.stringify([process.env.GREETING, process.env.SHELL ?? null]))`))
-            assert.deepEqual(JSON.parse(channels[1]!), ["hello", null])
+            const {channels} = await other.exec(node(`console.log(JSON.stringify([process.env.GREETING, process.env.CLEARED ?? null, process.env.SHELL ?? null]))`))
+            assert.deepEqual(JSON.parse(channels[1]!), ["hello", null, null])
         } finally {
             await other.close()
         }
