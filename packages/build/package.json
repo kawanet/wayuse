@@ -1,7 +1,7 @@
 {
   "name": "@wayuse/build",
   "description": "Build the wayuse Docker image.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "author": "Kawanet",
   "bin": {
     "wayuse-build": "bin/wayuse-build.js"
