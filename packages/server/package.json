@@ -1,7 +1,7 @@
 {
   "name": "@wayuse/server",
   "description": "The HTTP server that runs inside the wayuse container.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "author": "Kawanet",
   "bin": {
     "wayuse-server": "bin/wayuse-server.js"
@@ -10,8 +10,8 @@
     "url": "https://github.com/kawanet/wayuse/issues"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.13",
-    "hono": "^4.13.27",
+    "@hono/node-server": "^2.2.0",
+    "hono": "^4.13.28",
     "ws": "^8.23.4"
   },
   "engines": {

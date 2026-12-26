@@ -31,10 +31,10 @@ The `package.json` that the sample's build writes:
   "name": "wayuse-image",
   "private": true,
   "dependencies": {
-    "@wayuse/server": "^0.6",
+    "@wayuse/server": "^0.7",
     "html-slim": "^0.5.0",
     "node-pty": "1.2.0-beta.19",
-    "wayuse": "^0.6"
+    "wayuse": "^0.7"
   }
 }
 ```
