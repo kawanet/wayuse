@@ -5,21 +5,16 @@ import {join} from "node:path"
 import {describe, it} from "node:test"
 import {parseEnv} from "node:util"
 import {publicKeyOf} from "../jwt/jwt-sign.ts"
+import {createRun} from "../test-utils/cli-run.ts"
 import {createFakeServer} from "../test-utils/fake-server.ts"
-import type {CLIIO, Env} from "./cli-io.ts"
-import {runCLI} from "./cli.ts"
+import type {Env} from "./cli-io.ts"
 
 const TITLE = "client/cli-jwt.test.ts"
 
 describe(TITLE, () => {
     const server = createFakeServer()
 
-    const run = async (args: string[], env: Env = {WAYUSE_JWT: server.jwt}, load?: CLIIO["load"]) => {
-        const out: (string | Uint8Array)[] = []
-        const err: string[] = []
-        const code = await runCLI(args, {env, stdout: {write: data => out.push(data)}, stderr: {write: data => err.push(String(data))}, fetch: server.fetch, load})
-        return {code, out, stdout: out.join(""), stderr: err.join("")}
-    }
+    const run = createRun(server)
 
     it("never prints a key or creates directories for an invalid output path", async () => {
         const dir = await mkdtemp(join(tmpdir(), "wayuse-"))

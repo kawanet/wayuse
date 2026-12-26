@@ -4,6 +4,7 @@ import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {Readable} from "node:stream"
 import {describe, it} from "node:test"
+import {createRun} from "../test-utils/cli-run.ts"
 import {PNG_SIGNATURE, createFakeServer} from "../test-utils/fake-server.ts"
 import type {CLIIO, Env} from "./cli-io.ts"
 import {runCLI} from "./cli.ts"
@@ -13,12 +14,7 @@ const TITLE = "client/cli.test.ts"
 describe(TITLE, () => {
     const server = createFakeServer()
 
-    const run = async (args: string[], env: Env = {WAYUSE_JWT: server.jwt}, load?: CLIIO["load"]) => {
-        const out: (string | Uint8Array)[] = []
-        const err: string[] = []
-        const code = await runCLI(args, {env, stdout: {write: data => out.push(data)}, stderr: {write: data => err.push(String(data))}, fetch: server.fetch, load})
-        return {code, out, stdout: out.join(""), stderr: err.join("")}
-    }
+    const run = createRun(server)
 
     it("prints what an API returns as indented JSON", async () => {
         const {code, stdout} = await run(["slot", "list"])
