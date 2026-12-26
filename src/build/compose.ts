@@ -2,10 +2,11 @@
 
 import type {WayuseClient} from "wayuse"
 import {MAX_OUTPUTS} from "../screen/outputs.ts"
+import type {BuildOptions} from "./build-options.ts"
 import {composeMountOf} from "./compose-mount.ts"
 import {rebaseFrom, runMountsOf} from "./docker-binds.ts"
 import {homeOf} from "./dockerfile-user.ts"
-import {type BuildOptions, PORT} from "./dockerfile.ts"
+import {PORT} from "./dockerfile.ts"
 import {generatedBy} from "./generated.ts"
 
 type Resolved = WayuseClient.Config

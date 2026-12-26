@@ -3,7 +3,7 @@ import {describe, it} from "node:test"
 import {resolveConfig} from "./config.ts"
 import {ConfigError} from "./config/config-check.ts"
 import {devcontainerOf} from "./devcontainer.ts"
-import {generatedFilesOf} from "./files.ts"
+import {generatedFilesOf} from "./generated-files.ts"
 
 const TITLE = "build/devcontainer.test.ts"
 

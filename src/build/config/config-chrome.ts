@@ -2,7 +2,7 @@
 
 import type {WayuseBuild} from "@wayuse/build"
 import type {WayuseClient} from "wayuse"
-import {CHROME_START_ENV} from "../start-scripts.ts"
+import {CHROME_START_ENV} from "../app-start-scripts.ts"
 import {ConfigError, isRecord, recordOf} from "./config-check.ts"
 import {CONTAINER_ENV, envOf} from "./config-env.ts"
 

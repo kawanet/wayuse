@@ -1,7 +1,7 @@
 // output of the configuration, which says where a build writes and for which runner. It is the host's, and the image has none of it.
 
 import type {WayuseBuild} from "@wayuse/build"
-import type {Runner} from "../dockerfile.ts"
+import type {Runner} from "../build-options.ts"
 import {ConfigError, isRecord, recordOf} from "./config-check.ts"
 
 type Input = WayuseBuild.Config

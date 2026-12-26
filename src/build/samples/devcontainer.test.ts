@@ -5,7 +5,7 @@ import {describe, it} from "node:test"
 import sample from "../../../packages/build/samples/devcontainer/wayuse.config.ts"
 import {resolveConfig} from "../config.ts"
 import {outputDirOf, runnerOf} from "../config/config-output.ts"
-import {generatedFilesOf} from "../files.ts"
+import {generatedFilesOf} from "../generated-files.ts"
 
 const TITLE = "build/samples/devcontainer.test.ts"
 

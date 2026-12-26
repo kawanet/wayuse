@@ -1,8 +1,8 @@
 // The paths of docker.workspaceFolder, docker.volumes and docker.mounts, which a file of the build directory says from where it is.
 
 import {relative, sep} from "node:path"
+import type {BuildOptions} from "./build-options.ts"
 import {ConfigError} from "./config/config-check.ts"
-import type {BuildOptions} from "./dockerfile.ts"
 
 /** Turns a path of the configuration into the one the file says. A path from the root stays as it is. */
 export type Rebase = (source: string) => string
