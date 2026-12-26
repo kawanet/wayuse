@@ -15,7 +15,7 @@ Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console
 
 Open Menu in the header to switch pages or return to Console Home. The menu lists screens, commands from `terminal.run`, API Tools and the installed apps. Empty groups are omitted.
 
-An image has `/console/terminal/` only with `terminal.run`. It has `/console/opencode/` and `/console/vscode/` only with `apps.opencode` and `apps.vscode`.
+An image has `/console/terminal/` only with `terminal.run`. It has `/console/opencode/` and `/console/vscode/` only with `apps.opencode` and `apps.vscode`. It has `/console/api/` unless `console.apiTools` is false.
 
 Set `console: false` to serve only the API and leave `htdocs/` empty.
 
@@ -112,6 +112,7 @@ The image has it as `/opt/wayuse/htdocs/console/`, and [@wayuse/server](../packa
 |---|---|
 | `index.html`, `<page>/index.html` | The pages. |
 | `css/` | Their styles. |
+| `images/` | Their icons and pictures. |
 | `js/` | Their scripts, made small with terser unless `console.terser` is false. |
 | `vendor/novnc.js` | [noVNC](https://github.com/novnc/noVNC), bundled into one file when the build directory is written. It is under the MPL 2.0, and its notices stay in the file. |
 | `config.json` | Console settings loaded before sign-in. |

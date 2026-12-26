@@ -21,7 +21,7 @@ describe(TITLE, () => {
             await writeBuildDir(config, outdir, {terser: false})
             const monitor = await readFile(join(outdir, "rootfs", DEFAULT_HTDOCS, "console/monitor/index.html"), "utf8")
             assert.match(monitor, /<title>wayuse monitor<\/title>/)
-            assert.ok(monitor.includes(`href="../icons.svg?_=${VERSION}#menu"`))
+            assert.ok(monitor.includes(`href="../images/icons.svg?_=${VERSION}#menu"`))
             assert.ok(monitor.includes(`src="../js/monitor.js?_=${VERSION}"`))
             assert.ok(monitor.includes(`href="../css/console.css?_=${VERSION}"`))
             assert.match(monitor, /<span class="header-icon"><span class="logo"><\/span><\/span>\n +<span class="header-title" id="name">wayuse<\/span>/)
@@ -66,9 +66,10 @@ describe(TITLE, () => {
     })
 
     it("leaves out the files of a feature the image has not", async () => {
+        const plain = resolveConfig({console: {apiTools: false}}, "wayuse.config.ts")
         const outdir = await mkdtemp(join(tmpdir(), "wayuse-"))
         try {
-            const paths = await writeBuildDir(config, outdir, {terser: false})
+            const paths = await writeBuildDir(plain, outdir, {terser: false})
             const console = join(outdir, "rootfs", DEFAULT_HTDOCS, "console")
             for (const part of Object.keys(PARTS)) {
                 await assert.rejects(stat(join(console, part)), {code: "ENOENT"}, part)
@@ -149,7 +150,7 @@ describe(TITLE, () => {
             assert.match(vscode, /popovertarget="menu"/)
             assert.match(vscode, /src="\.\.\/js\/vscode\.js\?_=preview"><\/script>\n +<script type="module" src="\.\.\/\.\.\/custom\/script\.js\?_=preview">/)
             assert.match(apiPage, /<a href="\.\.\/">.*Console Home/)
-            assert.ok(apiPage.includes('href="../icons.svg?_=preview#menu"'))
+            assert.ok(apiPage.includes('href="../images/icons.svg?_=preview#menu"'))
             assert.match(await readFile(join(console, "vnc/index.html"), "utf8"), /<body id="wayuse-vnc">/)
             const terminal = await readFile(join(console, "terminal/index.html"), "utf8")
             assert.doesNotMatch(terminal, /terminal-choices/)

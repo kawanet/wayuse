@@ -17,5 +17,7 @@ export const hasExec = <T extends Partial<Config>>(config: T): config is T & Wit
 export const hasRun = <T extends Partial<Config>>(config: T): config is T & WithTerminal<"run"> => config.terminal?.run != null
 export const hasSsh = <T extends Partial<Config>>(config: T): config is T & WithTerminal<"ssh"> => config.terminal?.ssh != null
 
+export const hasApiTools = (config: Partial<Config>): boolean => config.console != null && config.console.apiTools !== false
+
 // node-pty is what both of them run a command with.
 export const needsPty = (config: Partial<Config>): boolean => hasExec(config) || hasRun(config)

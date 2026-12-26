@@ -55,6 +55,8 @@ export declare namespace WayuseClient {
     }
 
     interface ConsoleConfig {
+        /** false leaves the API Tools page out of the console. */
+        apiTools?: boolean
         /** Where the entry sends a visitor without a token. Without it, the entry asks for one. */
         signIn?: string
     }

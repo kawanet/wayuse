@@ -1,5 +1,5 @@
 import type {WayuseClient} from "wayuse"
-import {hasOpencode, hasRun, hasVscode} from "../config/features.ts"
+import {hasApiTools, hasOpencode, hasRun, hasVscode} from "../config/features.ts"
 
 export interface Item {
     title: string
@@ -29,7 +29,7 @@ export const menuItems = (config: Pick<WayuseClient.Config, "apps" | "auth" | "c
         target: "_blank",
     }))
     const tools: Item[] = []
-    if (config.console) tools.push({title: "API Tools", icon: "api", path: "api/"})
+    if (hasApiTools(config)) tools.push({title: "API Tools", icon: "api", path: "api/"})
     if (hasVscode(config)) tools.push({title: "VS Code", icon: "code", path: "vscode/", target: "_blank"})
     if (hasOpencode(config)) tools.push({title: "OpenCode", icon: "open", path: "opencode/", target: "_blank"})
     return [

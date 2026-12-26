@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import {describe, it} from "node:test"
-import {hasChrome, hasExec, hasOpencode, hasRedir, hasRun, hasSsh, hasVscode, needsPty} from "./features.ts"
+import {hasApiTools, hasChrome, hasExec, hasOpencode, hasRedir, hasRun, hasSsh, hasVscode, needsPty} from "./features.ts"
 
 describe("config/features", () => {
     it("has no feature in a configuration without one", () => {
@@ -38,6 +38,13 @@ describe("config/features", () => {
         assert.equal(needsPty({terminal: {exec: {}}}), true)
         assert.equal(needsPty({terminal: {run: {bash: {}}}}), true)
         assert.equal(needsPty({terminal: {ssh: {}}}), false)
+    })
+
+    it("has API Tools in a console that does not say false for them", () => {
+        assert.equal(hasApiTools({console: {}}), true)
+        assert.equal(hasApiTools({console: {apiTools: true}}), true)
+        assert.equal(hasApiTools({console: {apiTools: false}}), false)
+        assert.equal(hasApiTools({}), false)
     })
 
     it("lets the setting be read after it", () => {

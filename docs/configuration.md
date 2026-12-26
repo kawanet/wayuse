@@ -94,6 +94,7 @@ The table shows the defaults before applying the sample configuration.
 | `console` | in the image | `false` leaves the [console](console.md) out of the image. |
 | `console.vars` | `icon` and `title` | What the [console](console.md#icon-and-title)'s pages show as their icon and title. |
 | `console.terser` | `true` | Makes the console's scripts small with terser. |
+| `console.apiTools` | `true` | `false` leaves the API Tools page out of the [console](console.md). |
 | `console.signIn` | none | Where the [console](console.md#sign-in)'s entry sends a visitor without a token. |
 | `terminal.exec` | off | `{}` lets token holders run arbitrary commands with `wayuse exec`. |
 | `terminal.ssh` | off | `{}` enables [SSH](terminal.md#ssh) with public key authentication. |
