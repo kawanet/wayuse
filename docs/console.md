@@ -116,7 +116,7 @@ The image has it as `/opt/wayuse/htdocs/console/`, and [@wayuse/server](../packa
 | `vendor/xterm.js`, `vendor/xterm-addon-fit.js` | [xterm.js](https://github.com/xtermjs/xterm.js) and its fit addon, from the builds for the browser in their packages. They are under the MIT license, and their notices stay in the files. |
 | `vendor/xterm.css` | The style sheet of xterm.js, as its package has it. |
 
-Beside `console/`, the `htdocs/` of an image has [custom/](#custom), and `favicon.ico` and `favicon.png` for the browser.
+Beside `console/`, the `htdocs/` of an image has [custom/](#custom), and `favicon.ico` for the browser.
 The server serves files under `--htdocs` before checking API routes or tokens. Keep API paths such as `slot/` clear.
 
 ## ANOTHER WEB SERVER

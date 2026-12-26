@@ -88,10 +88,9 @@ describe(TITLE, () => {
             assert.match(api, /<title>fish &amp; &lt;chips&gt; API<\/title>/)
             assert.match(api, /<span class="header-icon">🐟<\/span>\n +<span class="header-title" id="name">fish &amp; &lt;chips&gt;<\/span>/)
 
-            // The icons at the root, intact as binaries. A browser asks for favicon.ico there by itself.
+            // The icon at the root, intact as a binary. A browser asks for favicon.ico there by itself.
             const htdocs = join(outdir, "rootfs", DEFAULT_HTDOCS)
             assert.equal((await readFile(join(htdocs, "favicon.ico"))).toString("hex", 0, 4), "00000100")
-            assert.equal((await readFile(join(htdocs, "favicon.png"))).toString("latin1", 0, 4), "\x89PNG")
 
             // What a user of the image replaces: beside the console, empty, and loaded by every page after its own.
             const custom = join(outdir, "rootfs", DEFAULT_HTDOCS, "custom")
