@@ -104,10 +104,10 @@ describe(TITLE, () => {
             const stdin = Readable.from((function* () {
                 for (; pulled < size; pulled += chunk.length) yield chunk
             })())
-            const done = server.run(["exec", ...node(`setTimeout(() => { let n = 0; process.stdin.on("data", chunk => n += chunk.length).on("end", () => console.log(String(n))) }, 1000)`)], undefined, stdin)
+            const done = server.run(["exec", ...node(`setTimeout(() => { let n = 0; process.stdin.on("data", chunk => n += chunk.length).on("end", () => console.log(String(n))) }, 300)`)], undefined, stdin)
 
-            // The command reads nothing for a second. Left free, the STDIN would all be sent well within this.
-            await new Promise(resolve => setTimeout(resolve, 500))
+            // The command reads nothing at first. Left free, the STDIN would all be sent well within this wait.
+            await new Promise(resolve => setTimeout(resolve, 150))
             assert.ok(pulled < size / 2, `${pulled} bytes`)
 
             const {code, stdout} = await done
