@@ -21,6 +21,23 @@ Bring the port to your machine first, for example with [SSH](terminal.md#ssh). T
 ssh -N -L 8000:127.0.0.1:8000 wayuse-dev
 ```
 
+For a browser on the host of the container, [samples/vscode/](../packages/build/samples/vscode/) publishes the port with `apps.redir`:
+
+```ts
+export default defineConfig({
+    docker: {
+        ports: [
+            "127.0.0.1:9580:9580",
+            "127.0.0.1:8000:18000",
+        ],
+    },
+    apps: {
+        vscode: {},
+        redir: {ports: {18000: "127.0.0.1:8000"}},
+    },
+})
+```
+
 Then sign the browser in.
 
 1. Choose VS Code in the header of the console, or open `/console/vscode/`.
