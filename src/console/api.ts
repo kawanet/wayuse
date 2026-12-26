@@ -1,7 +1,7 @@
 // The form that tries each API: it shows the request, the wayuse command that does the same, and the response.
 
 import {HTML} from "html-ele"
-import {clearImage, control, fill, image, pretty, setStatus, showImage, values} from "./api-controls.ts"
+import {clearImage, control, fill, image, setStatus, showImage, showResponse, values} from "./api-controls.ts"
 import {type Endpoint, type Field, CLICKABLE, INPUTS, SELECTS, cliOf, endpointGroupsOf, endpointsFor, fieldsOf, keyOf, requestOf} from "./api-endpoints.ts"
 import {$, BASE, copyField, createConsoleClient, showHost} from "./console-client.ts"
 import {imagePixelOf} from "./console-util.ts"
@@ -45,6 +45,9 @@ const update = (): void => {
     })
 
     const request = requestOf(endpoint, values())
+    $("method").textContent = endpoint.method
+    $("method").dataset.method = endpoint.method
+    $("path").textContent = BASE + endpoint.path
     $("note").textContent = endpoint.note
     // The full URL, to copy for another tool or another person: a pull-down's text cannot be selected.
     const lines = [`${request.method} ${location.origin}${BASE}${request.path}`]
@@ -86,13 +89,13 @@ const run = async ({keepImage = false} = {}): Promise<void> => {
             showImage(blob, endpoint.path, field && control(field).value)
             // What comes beside the picture in a Page- header is part of the answer.
             const headers = [...res.headers].filter(([name]) => name.startsWith("page-")).map(([name, value]) => `${name}: ${value}`)
-            control("response").value = [`${blob.type} ${blob.size} bytes`, ...headers].join("\n")
+            $("response").textContent = [`${blob.type} ${blob.size} bytes`, ...headers].join("\n")
         } else {
-            control("response").value = pretty(await res.text())
+            showResponse(await res.text())
         }
     } catch (error) {
         setStatus("ERROR", false)
-        control("response").value = String(error)
+        $("response").textContent = String(error)
     } finally {
         button.disabled = false
     }
@@ -147,7 +150,7 @@ const init = async (): Promise<void> => {
 
     await loadOptions(hasChrome).then(slots => showMenu(config, slots)).catch(error => {
         setStatus("ERROR", false)
-        control("response").value = String(error)
+        $("response").textContent = String(error)
     })
     if (saved.slot && [...$<HTMLSelectElement>("slot").options].some(option => option.value === saved.slot)) control("slot").value = saved.slot
     update()
@@ -155,7 +158,7 @@ const init = async (): Promise<void> => {
     for (const id of ["endpoint", ...SELECTS]) control(id).addEventListener("change", update)
     for (const id of INPUTS) control(id).addEventListener("input", update)
     $("reload").addEventListener("click", () => void loadOptions(hasChrome).then(update))
-    $("copy").addEventListener("click", () => void copyField($<HTMLTextAreaElement>("cli"), $("copy")))
+    $("copy").addEventListener("click", () => void copyField($<HTMLTextAreaElement>("cli"), $("copy-label")))
     $("run").addEventListener("click", () => void run())
     image().addEventListener("click", event => void clickImage(event))
 }

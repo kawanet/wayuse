@@ -118,6 +118,7 @@ body {
   color: white;
 }
 
+.api-main svg,
 .header svg,
 nav svg {
   flex: none;
@@ -494,10 +495,10 @@ a.button-sub {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
-  max-width: 1280px;
+  gap: 24px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 36px 4%;
 }
 
 @media (max-width: 900px) {
@@ -507,7 +508,7 @@ a.button-sub {
 }
 
 .api-field {
-  margin-bottom: 14px;
+  margin-bottom: 22px;
 }
 
 .api-field[hidden] {
@@ -516,8 +517,8 @@ a.button-sub {
 
 .api-field label {
   display: block;
-  margin-bottom: 4px;
-  font-size: 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -529,7 +530,7 @@ a.button-sub {
 
 .api-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .api-row {
@@ -568,9 +569,125 @@ textarea.api-editable {
   display: none;
 }
 
+.api-main .card {
+  min-width: 0;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.api-main h2 {
+  color: var(--text);
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  margin: 0 -24px 22px;
+  padding: 0 24px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.api-main h2 svg {
+  color: var(--accent);
+}
+
+.api-main :is(select, textarea, input, button) {
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 9px;
+}
+
+.api-main select {
+  padding-right: 34px;
+}
+
+.api-main textarea[readonly] {
+  background: var(--bg);
+}
+
+.api-main #run {
+  padding-inline: 22px;
+}
+
+.api-endpoint {
+  position: relative;
+}
+
 #endpoint {
-  font-family: var(--mono);
-  font-size: 12px;
+  height: 48px;
+  color: transparent;
+  cursor: pointer;
+}
+
+#endpoint :is(option, optgroup) {
+  color: var(--text);
+}
+
+.api-endpoint div {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  inset: 0 36px 0 14px;
+  font: 600 14px var(--mono);
+}
+
+#path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#method, .api-main .status:not(:empty) {
+  padding: 4px 8px;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  border-radius: 6px;
+  letter-spacing: normal;
+  background: #edf2ff;
+  color: var(--accent);
+}
+
+#method[data-method="GET"], .api-main .status.ok:not(:empty) {
+  background: #e2f8ee;
+  color: #087759;
+}
+
+#method[data-method="DELETE"], .api-main .status.ng:not(:empty) {
+  background: #ffe9e9;
+  color: #af3232;
+}
+
+#response {
+  font: 14px/1.8 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  margin: 0;
+  height: min(480px, 55vh);
+  resize: vertical;
+  counter-reset: line;
+}
+
+#response .line {
+  display: block;
+  padding-left: 50px;
+}
+
+#response .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 36px;
+  margin: 0 14px 0 -50px;
+  color: var(--muted);
+  text-align: right;
+  user-select: none;
+}
+
+#response .key { color: #4152b0; }
+#response .string { color: #087a64; }
+
+@media (max-width: 600px) {
+  .api-actions { flex-wrap: wrap; }
+  .api-main .api-actions button { padding-inline: 10px; }
 }
 
 /* ---- monitor ---- */

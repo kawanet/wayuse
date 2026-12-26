@@ -29,11 +29,14 @@
 
 <main class="api-main">
   <section class="card">
-    <h2>Request</h2>
+    <h2><svg aria-hidden="true"><use href="../icons.svg#send"/></svg> Request</h2>
 
     <div class="api-field">
       <label for="endpoint">Endpoint</label>
-      <select id="endpoint"></select>
+      <div class="api-endpoint">
+        <select id="endpoint"></select>
+        <div aria-hidden="true"><span id="method"></span><span id="path"></span></div>
+      </div>
       <p class="api-note" id="note"></p>
     </div>
 
@@ -116,24 +119,25 @@
     </div>
 
     <div class="api-field">
-      <label for="request">HTTP <span class="api-hint">(the method and the URL, then the body)</span></label>
+      <label for="request">HTTP</label>
       <textarea id="request" rows="2" readonly spellcheck="false"></textarea>
     </div>
 
     <div class="api-field">
-      <label for="cli">Command <span class="api-hint">(the same from a shell, with WAYUSE_URL and WAYUSE_JWT set)</span></label>
+      <label for="cli">Command</label>
       <textarea id="cli" rows="2" readonly spellcheck="false"></textarea>
+      <p class="api-note">Requires WAYUSE_URL and WAYUSE_JWT in your shell.</p>
     </div>
 
     <div class="api-actions">
-      <button type="button" class="button-sub" id="copy">📋 Copy the command</button>
-      <button type="button" class="button-main" id="run">▶ Run</button>
+      <button type="button" class="button-sub" id="copy"><svg aria-hidden="true"><use href="../icons.svg#copy"/></svg> <span id="copy-label">Copy command</span></button>
+      <button type="button" class="button-main" id="run"><svg aria-hidden="true"><use href="../icons.svg#run"/></svg> Run</button>
     </div>
   </section>
 
   <section class="card">
-    <h2>Response <span class="status" id="status"></span></h2>
-    <textarea id="response" rows="24" readonly spellcheck="false"></textarea>
+    <h2><svg aria-hidden="true"><use href="../icons.svg#api"/></svg> Response <span class="status" id="status"></span></h2>
+    <pre id="response" tabindex="0" aria-label="Response body">Run a request to see the response.</pre>
     <img id="image" alt="">
   </section>
 </main>
