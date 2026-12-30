@@ -114,7 +114,7 @@ export interface Point {
 }
 
 export interface ClickRequest {
-    /** A point, or a selector that stands for the center of its element. */
+    /** A point, or a selector of the element that gives one. */
     at: Point | string
     button: string
     buttons: number
