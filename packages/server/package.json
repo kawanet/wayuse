@@ -35,7 +35,14 @@
   ],
   "homepage": "https://github.com/kawanet/wayuse/tree/main/packages/server#readme",
   "keywords": [
-    "server",
+    "ai-agents",
+    "chrome-devtools",
+    "computer-use",
+    "opencode",
+    "playwright",
+    "puppeteer",
+    "remote-desktop",
+    "vnc",
     "wayland",
     "wayuse"
   ],

@@ -46,7 +46,14 @@
   ],
   "homepage": "https://github.com/kawanet/wayuse/tree/main/packages/build#readme",
   "keywords": [
+    "ai-agents",
+    "chrome",
+    "computer-use",
+    "devcontainer",
     "docker",
+    "docker-compose",
+    "dockerfile",
+    "opencode",
     "wayland",
     "wayuse"
   ],

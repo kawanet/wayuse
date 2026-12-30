@@ -28,8 +28,16 @@
   ],
   "homepage": "https://github.com/kawanet/wayuse/tree/main/packages/wayuse#readme",
   "keywords": [
-    "cli",
-    "client",
+    "ai-agents",
+    "browser-automation",
+    "browser-testing",
+    "chrome",
+    "chrome-devtools",
+    "computer-use",
+    "docker",
+    "human-in-the-loop",
+    "screenshot",
+    "vnc",
     "wayland",
     "wayuse"
   ],
