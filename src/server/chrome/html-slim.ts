@@ -40,6 +40,9 @@ const DEFAULT_SLIM_OPTIONS: Slim.Options = {
     space: true,
 
     comment: false,
+
+    // The result is read by people too, as `wayuse chrome html` prints it.
+    indent: 2,
 }
 
 /** Lightens the HTML of a page as capture.html returns it. */
