@@ -177,7 +177,12 @@ export const cliOf = (endpoint: Endpoint, values: Values): string | undefined =>
         if (isOption) return
         if (!token.startsWith(":")) return void words.push(token)
         const option = endpoint.cli![i - 1]
-        if (!option?.startsWith("--")) return void words.push(shellWord(valuesOf(token)[0] ?? ""))
+        if (!option?.startsWith("--")) {
+            const [value = ""] = valuesOf(token)
+            // An empty text is an argument, and an empty number is none.
+            if (value || !NUMBERS.includes(token.slice(1) as Field)) words.push(shellWord(value))
+            return
+        }
         // The option comes with each of its values. Without one it is left out, and the command's own default applies.
         for (const value of valuesOf(token)) words.push(option, shellWord(value))
     })

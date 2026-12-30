@@ -42,6 +42,18 @@ describe(TITLE, () => {
         assert.equal(cliOf(capture, {id: "@phone", selector: ""}), "npx wayuse chrome capture --tab @phone -o capture.jpg")
     })
 
+    it("clicks a selector or a point, and leaves it to the server to refuse both", () => {
+        const click = find("POST app/chrome/tab/:id/click")
+        const point = {id: "@phone", selector: "", x: "0", y: "20"}
+        const selector = {id: "@phone", selector: "#button", x: "", y: ""}
+        assert.deepEqual(requestOf(click, point).body, {x: 0, y: 20})
+        assert.equal(cliOf(click, point), "npx wayuse chrome click 0 20 --tab @phone")
+        assert.deepEqual(requestOf(click, selector).body, {selector: "#button"})
+        assert.equal(cliOf(click, selector), "npx wayuse chrome click --selector '#button' --tab @phone")
+        assert.deepEqual(requestOf(click, {...point, selector: "#button"}).body, {selector: "#button", x: 0, y: 20})
+        assert.equal(cliOf(click, {...point, selector: "#button"}), "npx wayuse chrome click 0 20 --selector '#button' --tab @phone")
+    })
+
     it("leaves an empty value out of the body, for the server to fill in", () => {
         assert.deepEqual(requestOf(find("PUT app/chrome/tab/"), {url: "about:blank", slot: "", width: "", height: "", context: ""}).body, {url: "about:blank"})
     })
