@@ -148,7 +148,7 @@ npx wayuse chrome click --selector '#button'
 - The numbers of `getBoundingClientRect()` are such a point as they are. A selector is another way to give the point: what covers the element gets the click. An element that has no place, as by `display: none`, is an error.
 - For most buttons and links, `chrome eval 'document.querySelector("a").click()'` is enough. `click` moves and presses the mouse, so it also reaches a `mousedown` handler, a `<canvas>` and a frame of another site.
 - To click what you see in `capture.jpg`, divide its pixels by `devicePixelRatio`: by 2 in a window held at `393x852x2`. When a phone shows the page smaller or larger than it is, divide them by `visualViewport.scale` too.
-- A point outside of `innerWidth` and `innerHeight` is an error, and so is an element there. Scroll to it first: `chrome eval 'document.querySelector("#button").scrollIntoView({block: "center", behavior: "instant"})'`. When a phone shows an enlarged page, they are more than what the phone shows.
+- A point outside of `innerWidth` and `innerHeight` is an error, and so is an element there. Scroll to it first: `chrome eval 'document.querySelector("#button").scrollIntoView({block: "center", behavior: "instant"})'`. On a phone that shows an enlarged page, the two sizes are larger than the part you see.
 - The wheel may move what a phone shows apart from the page, on a page wider or larger than the phone. Subtract `visualViewport.offsetLeft` and `visualViewport.offsetTop` from a point then. A selector needs no such care.
 
 ## WAIT
