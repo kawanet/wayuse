@@ -13,6 +13,7 @@ import {type OpenMode, openChromeTab} from "./chrome-open.ts"
 import {checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
 import {findChromeTab, getChromeTabs} from "./chrome-tab.ts"
 import {waitForLoad, withLoad} from "./chrome-wait.ts"
+import {checkSelector} from "./selector.ts"
 import {checkHeight} from "./viewport.ts"
 
 // A body that is not JSON is checked as an empty one, which names what is missing.
@@ -51,8 +52,9 @@ export const createChromeApp = (deps: ServerDeps): Hono => {
     })
 
     app.get("/app/chrome/tab/:id/capture.jpg", async c => {
-        const height = checkHeight(c.req.query("height"))
-        const jpeg = await captureChromeTab(deps, await settled(c.req.param("id"), c.req.queries("wait")), height)
+        const area = {height: checkHeight(c.req.query("height")), selector: checkSelector(c.req.query("selector"))}
+        if (area.height && area.selector) throw new HttpError(400, "Specify height or selector, not both")
+        const jpeg = await captureChromeTab(deps, await settled(c.req.param("id"), c.req.queries("wait")), area)
         return c.body(new Uint8Array(jpeg), 200, {"content-type": "image/jpeg", "cache-control": "no-store"})
     })
 

@@ -311,6 +311,8 @@ export declare namespace WayuseClient {
     interface ChromeCaptureOptions extends ChromeWaitOptions {
         /** The height to capture from where the page is scrolled to, in CSS pixels from 320. A range such as "960-4000" takes the rest of the page between the two. Either end may be left out. Default: what the tab shows. */
         height?: number | string
+        /** A CSS selector, in place of the height. The first element that matches is captured, also where it is not on the screen. */
+        selector?: string
     }
 
     /** The body of POST /app/chrome/tab/:id/click. */

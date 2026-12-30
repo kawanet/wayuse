@@ -94,6 +94,9 @@ Chrome:
                                   capture the page as JPEG
                                   --height takes the page from where it is scrolled to
                                   it may be a range to fit the page, e.g. 960-4000
+  chrome capture --selector <selector> [--tab <id>] [-o <file>]
+                 [--wait <event|msec>]...
+                                  capture the first element that matches
   chrome html [--tab <id>] [-o <file>] [--wait <event|msec>]...
                                   export the page DOM as simplified HTML
   chrome click <x> <y> [--tab <id>] [--button <button>] [--wait <event|msec>]...

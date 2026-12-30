@@ -33,7 +33,7 @@ const TAKES = new Map<string | undefined, Option[]>(Object.entries({
     open: ["slot", "size", "context", "new-window", "hold-window", "tab", "viewport", "user-agent", "max-time", "wait"],
     show: ["tab", "wait"],
     close: ["tab"],
-    capture: ["tab", "output", "height", "wait"],
+    capture: ["tab", "output", "height", "selector", "wait"],
     html: ["tab", "output", "wait"],
     click: ["tab", "selector", "button", "wait"],
     eval: ["tab", "wait"],

@@ -67,7 +67,7 @@ const runChrome = async (client: Client, command: string | undefined, args: stri
     if (command === "close") return printJson(io, await client.closeChromeTab(await tabIdOf(client, values.tab)))
 
     if (command === "capture") {
-        return writeOutput(io, values.output, await client.captureChromeTab(await tabIdOf(client, values.tab), {height: values.height, wait}))
+        return writeOutput(io, values.output, await client.captureChromeTab(await tabIdOf(client, values.tab), {height: values.height, selector: values.selector, wait}))
     }
 
     if (command === "html") return writeOutput(io, values.output, await client.captureChromeHtml(await tabIdOf(client, values.tab), {wait}))

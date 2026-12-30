@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {HttpError} from "../http-error.ts"
-import {checkHeight, checkViewport, clipPage, type PageLayout} from "./viewport.ts"
+import type {Rect} from "./selector.ts"
+import {checkHeight, checkViewport, clipElement, clipPage, type PageLayout} from "./viewport.ts"
 
 const TITLE = "server/chrome/viewport.test.ts"
 
@@ -59,6 +60,25 @@ describe(TITLE, () => {
 
         // With initial-scale=1, the inner size is the same, but the page is not shrunk.
         assert.deepEqual(clipPage({...shrunk, pinch: 1}, checkHeight("850")!, viewport), {clip: {x: 0, y: 1000, width: 400, height: 850, scale: 1}, captureBeyondViewport: false})
+    })
+
+    it("clips an element, and goes beyond the viewport only for one that is not all on the screen", () => {
+        const page = {...PAGE, top: 300, scrollY: 300}
+        const clipOf = (rect: Partial<Rect>, layout: Partial<PageLayout> = {}) => clipElement({...page, ...layout}, {x: 10, y: 20, width: 100, height: 50, ...rect})
+        assert.deepEqual(clipOf({}), {clip: {x: 10, y: 320, width: 100, height: 50, scale: 1}, captureBeyondViewport: false})
+        assert.deepEqual(clipOf({x: 10.4, width: 100.2}), {clip: {x: 10, y: 320, width: 101, height: 50, scale: 1}, captureBeyondViewport: false})
+        for (const rect of [{y: -20}, {y: 760}, {x: 310}]) assert.equal(clipOf(rect)?.captureBeyondViewport, true, JSON.stringify(rect))
+        assert.equal(clipOf({height: 20000}, {devicePixelRatio: 2})?.clip.height, 8192)
+        assert.deepEqual(clipOf({x: -30})?.clip, {x: 0, y: 320, width: 70, height: 50, scale: 1})
+        for (const rect of [{width: 0}, {height: 0}, {x: -9999}]) assert.equal(clipOf(rect), undefined, JSON.stringify(rect))
+    })
+
+    it("clips an element at the size the screen shows it", () => {
+        const viewport = {width: 400, height: 850}
+        const shrunk = {...PAGE, width: 1600, height: 3400, pageHeight: 6000, devicePixelRatio: 2, pinch: 0.25}
+        const rect = {x: 800, y: 3000, width: 800, height: 400}
+        assert.deepEqual(clipElement(shrunk, rect, viewport), {clip: {...rect, scale: 0.25}, captureBeyondViewport: false})
+        assert.deepEqual(clipElement({...PAGE, devicePixelRatio: 1.25, zoom: 1.25}, {x: 80, y: 40, width: 160, height: 80})?.clip, {x: 100, y: 50, width: 200, height: 100, scale: 1})
     })
 
     it("takes the same pixels of the screen at a zoom of the browser", () => {

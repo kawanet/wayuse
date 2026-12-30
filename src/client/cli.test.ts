@@ -146,12 +146,13 @@ describe(TITLE, () => {
         assert.deepEqual(sent, [["load", "3000"], ["load", "3000"], "?wait=load&wait=3000", "?height=960&wait=load&wait=3000"])
     })
 
-    it("sends the height of chrome capture in the query, ahead of the wait", async () => {
+    it("sends the height or the selector of chrome capture in the query, ahead of the wait", async () => {
         const sent: string[] = []
         const fetch: CLIIO["fetch"] = async url => Response.json({sent: sent.push(new URL(String(url)).search)})
         const io = {env: {}, stdout: {write: () => 0}, stderr: {write: () => 0}, fetch}
         assert.equal(await runCLI(["chrome", "capture", "--tab", "T", "--height", "960-1920", "--wait", "500"], io), 0)
-        assert.deepEqual(sent, ["?height=960-1920&wait=500"])
+        assert.equal(await runCLI(["chrome", "capture", "--tab", "T", "--selector", "a > #b", "--wait", "500"], io), 0)
+        assert.deepEqual(sent, ["?height=960-1920&wait=500", "?selector=a+%3E+%23b&wait=500"])
     })
 
     it("evaluates what STDIN gives for an expression of -, as it is", async () => {
