@@ -31,4 +31,31 @@ describe(TITLE, () => {
         assert.equal(sent.filter(line => line.endsWith("Browser.getWindowForTarget")).length, 1)
         await assert.rejects(findChromeTab(deps, "GONE"), /Tab not found: GONE/)
     })
+
+    it("leaves out a tab that closes before its window is known", async t => {
+        const {list} = await setup(t, close => ({
+            "Browser.getWindowForTarget": ({targetId}) => {
+                if (targetId !== OTHER) return {windowId: 1, bounds: {}}
+                close()
+                return new Error("No target with given id")
+            },
+        }))
+        assert.deepEqual(await list(), [TAB_ID])
+    })
+
+    it("leaves out a tab that closes after its window is known", async t => {
+        const {list} = await setup(t, close => ({
+            "Target.attachToTarget": ({targetId}) => {
+                if (targetId !== OTHER) return {sessionId: "page"}
+                close()
+                return new Error("No target with given id found")
+            },
+        }))
+        assert.deepEqual(await list(), [TAB_ID])
+    })
+
+    it("fails as before for an error about a tab that stays", async t => {
+        const {list} = await setup(t, () => ({"Browser.getWindowForTarget": new Error("Browser window not found")}))
+        await assert.rejects(list(), /Browser window not found/)
+    })
 })
