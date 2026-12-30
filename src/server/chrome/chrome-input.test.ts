@@ -11,7 +11,7 @@ describe(TITLE, () => {
         const sent: string[] = []
         const send = async (method: string, {type, x, y, expression}: {type?: string, x?: number, y?: number, expression?: string} = {}) => {
             if (expression?.includes('querySelector("#button")')) return {result: {value: {found: true, rect: {x: 10, y: 100, width: 61, height: 30, ...rect}}}}
-            if (method === "Runtime.evaluate") return {result: {value: {visibilityState: "visible", left: 0, top: 0, inner: {width: 1000, height: 800}, shown: {width: 985, height: 785}, ...page}}}
+            if (method === "Runtime.evaluate") return {result: {value: {visibilityState: "visible", left: 0, top: 0, width: 985, height: 785, innerWidth: 1000, innerHeight: 800, ...page}}}
             sent.push(`${type} ${x},${y}`)
         }
         const error = await clickPage({send} as unknown as CDP, "page", "T", resolveClickRequest(body)).then(() => undefined, error => `${error.status} ${error.message}`)
@@ -51,9 +51,18 @@ describe(TITLE, () => {
         assert.equal((await at({y: 787, height: 6})).error, "400 Out of view: 40.5,790 (985x785)")
     })
 
+    it("takes the part that a phone shows, from where it shows the page", async () => {
+        const phone = {width: 393, height: 852, innerWidth: 542, innerHeight: 1176}
+        const right = {x: 500, y: 50, width: 42, height: 21}
+        assert.equal((await click({selector: "#button"}, {...phone, left: 140}, right)).sent.at(-1), "mouseReleased 376.5,60.5")
+        assert.equal((await click({selector: "#button"}, phone, right)).error, "400 Out of view: 521,60.5 (393x852)")
+        assert.equal((await click({selector: "#button"}, {...phone, left: 140})).error, "400 Out of view: -99.5,115 (393x852)")
+        assert.equal((await click({x: 521, y: 60}, phone)).error, undefined)
+    })
+
     it("counts the center from where a phone shows the page, and a point as it is", async () => {
         const moved = {left: 30, top: 60}
-        assert.equal((await click({selector: "#button"}, moved)).sent.at(-1), "mouseReleased 10.5,55")
+        assert.equal((await click({selector: "#button"}, moved)).sent.at(-1), "mouseReleased 20.5,55")
         assert.equal((await click({x: 80.1, y: 115}, moved)).sent.at(-1), "mouseReleased 80.1,115")
     })
 
