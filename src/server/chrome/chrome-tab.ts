@@ -43,7 +43,7 @@ export const getTabState = async (cdp: CDP, targetId: string): Promise<TabState>
     }
 }
 
-const listTabs = async (cdp: CDP, {contexts, opened, names, log}: ChromeDeps, windows: Map<string, WayuseClient.SwayWindow[]>): Promise<Tab[]> => {
+const listTabs = async (cdp: CDP, {contexts, opened, names, log}: ChromeDeps, windows: Map<string, WayuseClient.SwayWindow[]>, only?: string): Promise<Tab[]> => {
     // Taken ahead of the list, which may miss a tab that opens meanwhile.
     const known = [...opened.keys()]
     const {targetInfos} = await cdp.send<{targetInfos: {targetId: string, type: string, url: string, title: string, browserContextId: string}[]}>("Target.getTargets")
@@ -56,7 +56,10 @@ const listTabs = async (cdp: CDP, {contexts, opened, names, log}: ChromeDeps, wi
     const ids = new Set(pages.map(t => t.targetId))
     known.filter(id => !ids.has(id)).forEach(id => opened.delete(id))
 
-    return Promise.all(pages.map(async ({targetId, type, url, title, browserContextId}): Promise<Tab> => {
+    // The other tabs are not asked, so a closing or a frozen one does not fail or delay an operation on one tab.
+    const asked = only == null ? pages : pages.filter(t => t.targetId === only)
+
+    return Promise.all(asked.map(async ({targetId, type, url, title, browserContextId}): Promise<Tab> => {
         const {windowId, bounds} = await cdp.send("Browser.getWindowForTarget", {targetId})
         const {width, height, windowState} = bounds
         // A frozen tab is listed with neither crashed nor document, rather than failing the whole list.
@@ -78,13 +81,13 @@ const listTabs = async (cdp: CDP, {contexts, opened, names, log}: ChromeDeps, wi
     }))
 }
 
-export const getChromeTabs = async (deps: ChromeDeps): Promise<Tab[]> => {
+export const getChromeTabs = async (deps: ChromeDeps, only?: string): Promise<Tab[]> => {
     const windows = await getSwayWindows(deps.exec)
-    return withCDP(deps.cdpOrigin, cdp => listTabs(cdp, deps, windows))
+    return withCDP(deps.cdpOrigin, cdp => listTabs(cdp, deps, windows, only))
 }
 
 export const findChromeTab = async (deps: ChromeDeps, id: string): Promise<Tab> => {
-    const tab = (await getChromeTabs(deps)).find(tab => tab.id === id)
+    const [tab] = await getChromeTabs(deps, id)
     if (!tab) throw new HttpError(404, `Tab not found: ${id}`)
     return tab
 }
