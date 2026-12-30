@@ -314,10 +314,20 @@ export declare namespace WayuseClient {
     }
 
     /** The body of POST /app/chrome/tab/:id/click. */
-    interface ChromeClickRequest {
-        /** In CSS pixels from the top left of what the tab shows, as getBoundingClientRect() has them. A fraction is fine. */
+    type ChromeClickRequest = ChromeClickOptions & (ChromeClickPoint | ChromeClickElement)
+
+    /** Where to click, in CSS pixels from the top left of what the tab shows, as getBoundingClientRect() has them. A fraction is fine. */
+    interface ChromeClickPoint {
         x: number
         y: number
+    }
+
+    interface ChromeClickElement {
+        /** A CSS selector. The click is at the center of the first element that matches. */
+        selector: string
+    }
+
+    interface ChromeClickOptions {
         /** In the notation of sway's bindsym: "button1" to "button3", with "shift+", "ctrl+", "mod1+" or "mod4+". Default: "button1". */
         button?: string
         /** As ChromeWaitOptions has it, for the page the click leads to. */

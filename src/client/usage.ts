@@ -72,6 +72,9 @@ const COMMANDS = {
                                   export the page DOM as simplified HTML
   chrome click <x> <y> [--tab <id>] [--button <button>] [--wait <event|msec>]...
                                   click at CSS pixels, as getBoundingClientRect() has them
+  chrome click --selector <selector> [--tab <id>] [--button <button>]
+               [--wait <event|msec>]...
+                                  click at the center of the first element that matches
   chrome eval <expression> [--tab <id>] [--format json|text] [--wait <event|msec>]...
                                   evaluate JavaScript, or use - to read it from stdin
   chrome cookie list [--tab <id>] list the cookies of the page, without their values

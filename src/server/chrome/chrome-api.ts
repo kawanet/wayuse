@@ -83,7 +83,8 @@ export const createChromeApp = (deps: ServerDeps): Hono => {
         const id = names.idOf(c.req.param("id"))
         const request = resolveClickRequest(await bodyOf(c))
         await withLoad(cdpOrigin, id, request.wait, () => clickChromeTab(cdpOrigin, id, request))
-        log(`${id} click ${request.x} ${request.y} ${request.button}`)
+        const {at, button} = request
+        log(`${id} click ${typeof at === "string" ? at : `${at.x} ${at.y}`} ${button}`)
         return c.json(await findChromeTab(deps, id))
     })
 

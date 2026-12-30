@@ -9,7 +9,8 @@ const TITLE = "server/chrome/chrome-input.test.ts"
 describe(TITLE, () => {
     const click = async (body: object, page: object) => {
         const sent: string[] = []
-        const send = async (method: string, {type, x, y}: {type?: string, x?: number, y?: number} = {}) => {
+        const send = async (method: string, {type, x, y, expression}: {type?: string, x?: number, y?: number, expression?: string} = {}) => {
+            if (expression?.includes('querySelector("#button")')) return {result: {value: {found: true, rect: {x: 10, y: 100, width: 61, height: 30}}}}
             if (method === "Runtime.evaluate") return {result: {value: {visibilityState: "visible", size: "1000x800", inView: true, ...page}}}
             sent.push(`${type} ${x},${y}`)
         }
@@ -21,6 +22,11 @@ describe(TITLE, () => {
         const {error, sent} = await click({x: 80.5, y: 115}, {})
         assert.equal(error, undefined)
         assert.deepEqual(sent, ["mouseMoved 80.5,115", "mousePressed 80.5,115", "mouseReleased 80.5,115"])
+    })
+
+    it("clicks the center of the element that a selector finds", async () => {
+        const {sent} = await click({selector: "#button"}, {})
+        assert.equal(sent.at(-1), "mouseReleased 40.5,115")
     })
 
     it("refuses a point where the page has no element, and a tab that is not shown", async () => {
