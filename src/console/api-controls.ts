@@ -22,6 +22,7 @@ export const setStatus = (text: string, ok?: boolean, mediaType = ""): void => {
 /** Turns the Run button into one that stops what it started, and back. */
 export const setRunButton = (name: "Run" | "Stop"): void => {
     $("run-label").textContent = name
+    $("run").classList.toggle("is-stop", name === "Stop")
     const icon = $("run").querySelector("use")!
     icon.setAttribute("href", icon.getAttribute("href")!.replace(/#.*$/, `#${name.toLowerCase()}`))
 }

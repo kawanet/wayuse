@@ -619,8 +619,54 @@ textarea.api-editable {
   background: var(--bg);
 }
 
+.api-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.api-label label {
+  margin: 0;
+}
+
+.api-main #copy {
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.api-main #copy:is(:hover, :focus-visible) {
+  background: #edf2ff;
+  color: var(--accent);
+}
+
+.api-main #copy.is-copied {
+  color: var(--ok);
+}
+
+.api-main #copy.is-copied svg:first-child,
+.api-main #copy:not(.is-copied) svg:last-child {
+  display: none;
+}
+
 .api-main #run {
   padding-inline: 22px;
+}
+
+.api-main #run.is-stop {
+  background: #ffdf85;
+  border-color: #f7ce65;
+  color: #653509;
+}
+
+.api-main #run.is-stop:hover {
+  background: #ffd262;
+  border-color: #efbd49;
 }
 
 .api-endpoint {

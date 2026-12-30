@@ -24,18 +24,29 @@ export const showHost = (hostname: string, page: string): void => {
     document.title = titleOf($("name").textContent ?? "", hostname, page)
 }
 
+let copyTimer: number | undefined
+
 /** Copies the text of a field to the clipboard, and says so on the button for a moment. */
 export const copyField = async (field: HTMLTextAreaElement, button: HTMLElement): Promise<void> => {
-    field.select()
     try {
         await navigator.clipboard.writeText(field.value)
     } catch {
         // navigator.clipboard is there only over https or on localhost.
-        document.execCommand("copy")
+        field.select()
+        const copied = document.execCommand("copy")
+        button.focus({preventScroll: true})
+        if (!copied) return
     }
-    const label = button.textContent
-    button.textContent = "✓ Copied"
-    setTimeout(() => button.textContent = label, 1200)
+    clearTimeout(copyTimer)
+    const icon = button.querySelector("svg")
+    if (icon) {
+        button.classList.add("is-copied")
+        copyTimer = window.setTimeout(() => button.classList.remove("is-copied"), 1200)
+    } else {
+        button.dataset.label ??= button.textContent
+        button.textContent = "✓ Copied"
+        copyTimer = window.setTimeout(() => button.textContent = button.dataset.label!, 1200)
+    }
 }
 
 /**

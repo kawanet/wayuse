@@ -156,7 +156,7 @@ const init = async (): Promise<void> => {
         update()
     })
     $("reload").addEventListener("click", () => void loadOptions(withChrome).then(update))
-    $("copy").addEventListener("click", () => void copyField($<HTMLTextAreaElement>("cli"), $("copy-label")))
+    $("copy").addEventListener("click", () => void copyField($<HTMLTextAreaElement>("cli"), $("copy")))
     $("run").addEventListener("click", () => runner.stop() || void run())
     image().addEventListener("click", event => void clickImage(event))
 }

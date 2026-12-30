@@ -167,13 +167,18 @@
     </div>
 
     <div class="api-field">
-      <label for="cli">Command</label>
+      <div class="api-label">
+        <label for="cli">Command</label>
+        <button type="button" id="copy" title="Copy command" aria-label="Copy command">
+          <svg aria-hidden="true"><use href="../images/icons.svg?_={{version}}#copy"/></svg>
+          <svg aria-hidden="true"><use href="../images/icons.svg?_={{version}}#check"/></svg>
+        </button>
+      </div>
       <textarea id="cli" rows="2" readonly spellcheck="false"></textarea>
       <p class="api-note">Requires WAYUSE_URL and WAYUSE_JWT in your shell.</p>
     </div>
 
     <div class="api-actions">
-      <button type="button" class="button-sub" id="copy"><svg aria-hidden="true"><use href="../images/icons.svg?_={{version}}#copy"/></svg> <span id="copy-label">Copy command</span></button>
       <button type="button" class="button-main" id="run"><svg aria-hidden="true"><use href="../images/icons.svg?_={{version}}#run"/></svg> <span id="run-label">Run</span></button>
     </div>
   </section>
