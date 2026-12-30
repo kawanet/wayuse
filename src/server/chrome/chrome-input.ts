@@ -15,7 +15,7 @@ const SLEEP = (msec: number) => new Promise(resolve => setTimeout(resolve, msec)
 // A phone may show an enlarged page from further on than it is scrolled to, and a click is counted from there.
 const VIEW = "({visibilityState: document.visibilityState, left: visualViewport.offsetLeft, top: visualViewport.offsetTop, width: innerWidth, height: innerHeight})"
 
-// The point to click, which is on the screen. Chrome answers a click outside of it as any other, though it reaches no element.
+// The point to click, within innerWidth and innerHeight. Chrome answers a click beyond them as any other, though it reaches no element.
 const locate = async (cdp: CDP, sessionId: string, targetId: string, at: ClickRequest["at"]): Promise<Point> => {
     const {result} = await cdp.send("Runtime.evaluate", {expression: VIEW, returnByValue: true}, sessionId)
     const {visibilityState, left, top, width, height} = result.value

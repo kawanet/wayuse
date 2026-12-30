@@ -40,7 +40,7 @@ describe(TITLE, () => {
         assert.equal((await click({x: 80.1, y: 115}, moved)).sent.at(-1), "mouseReleased 80.1,115")
     })
 
-    it("refuses a point outside of the screen, and a tab that is not shown", async () => {
+    it("refuses a point beyond innerWidth and innerHeight, and a tab that is not shown", async () => {
         for (const [x, y] of [[-1, 5], [5, -1], [1000, 5], [80, 2515]]) assert.deepEqual(await click({x, y}, {}), {error: `400 Out of view: ${x},${y} (1000x800)`, sent: []})
         assert.equal((await click({x: 980, y: 5}, {left: 30})).error, "400 Out of view: 980,5 (1000x800)")
         for (const [x, y] of [[0, 0], [999, 799]]) assert.equal((await click({x, y}, {})).error, undefined)
