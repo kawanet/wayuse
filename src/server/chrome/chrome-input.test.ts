@@ -11,6 +11,7 @@ describe(TITLE, () => {
         const sent: string[] = []
         const send = async (method: string, {type, x, y, expression}: {type?: string, x?: number, y?: number, expression?: string} = {}) => {
             if (expression?.includes('querySelector("#button")')) return {result: {value: {found: true, rect: {x: 10, y: 100, width: 61, height: 30}}}}
+            if (expression?.includes('querySelector("#empty")')) return {result: {value: {found: true, rect: {x: 10, y: 100, width: 61, height: 0}}}}
             if (method === "Runtime.evaluate") return {result: {value: {visibilityState: "visible", left: 0, top: 0, width: 1000, height: 800, ...page}}}
             sent.push(`${type} ${x},${y}`)
         }
@@ -27,6 +28,10 @@ describe(TITLE, () => {
     it("clicks the center of the element that a selector finds", async () => {
         const {sent} = await click({selector: "#button"}, {})
         assert.equal(sent.at(-1), "mouseReleased 40.5,115")
+    })
+
+    it("clicks an element without a size at its place, for what it holds may be shown there", async () => {
+        assert.equal((await click({selector: "#empty"}, {})).sent.at(-1), "mouseReleased 40.5,100")
     })
 
     it("counts the center from where a phone shows the page, and a point as it is", async () => {
