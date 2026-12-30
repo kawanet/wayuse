@@ -38,7 +38,7 @@ export const readRect = async (cdp: CDP, sessionId: string, selector: string): P
     return rect
 }
 
-/** The node of the element in CDP's DOM, which answers for a page whose script has stopped too. */
+/** The node of the element in the DOM of CDP, which has the HTML of a node. */
 export const findNode = async (cdp: CDP, sessionId: string, rootId: number, selector: string): Promise<number> => {
     const {nodeId} = await cdp.send<{nodeId: number}>("DOM.querySelector", {nodeId: rootId, selector}, sessionId).catch(error => {
         throw /while querying/.test(error.message) ? invalid(selector) : error
