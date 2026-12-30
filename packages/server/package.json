@@ -1,7 +1,7 @@
 {
   "name": "@wayuse/server",
   "description": "The HTTP server that runs inside the wayuse container.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "author": "Kawanet",
   "bin": {
     "wayuse-server": "bin/wayuse-server.js"
@@ -35,7 +35,14 @@
   ],
   "homepage": "https://github.com/kawanet/wayuse/tree/main/packages/server#readme",
   "keywords": [
-    "server",
+    "ai-agents",
+    "chrome-devtools",
+    "computer-use",
+    "opencode",
+    "playwright",
+    "puppeteer",
+    "remote-desktop",
+    "vnc",
     "wayland",
     "wayuse"
   ],

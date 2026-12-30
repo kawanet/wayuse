@@ -1,7 +1,7 @@
 {
   "name": "@wayuse/build",
   "description": "Build the wayuse Docker image.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "author": "Kawanet",
   "bin": {
     "wayuse-build": "bin/wayuse-build.js"
@@ -46,7 +46,14 @@
   ],
   "homepage": "https://github.com/kawanet/wayuse/tree/main/packages/build#readme",
   "keywords": [
+    "ai-agents",
+    "chrome",
+    "computer-use",
+    "devcontainer",
     "docker",
+    "docker-compose",
+    "dockerfile",
+    "opencode",
     "wayland",
     "wayuse"
   ],
