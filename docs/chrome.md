@@ -120,21 +120,37 @@ npx wayuse chrome capture --height 960-4000 --wait 1000 -o page.jpg
 - An element fixed to the screen, such as a cookie banner, covers a part of the picture. Close it first.
 - Some pages scroll inside an element of their own, and have nothing below the screen. [Hold a window](#hold-a-window) with a tall viewport for such a page. The same goes for another width.
 
-## CLICK
+## CAPTURE AN ELEMENT
 
-`click` takes a point in CSS pixels, from the top left of what the tab shows. Pass the numbers of `getBoundingClientRect()` as they are:
+`capture` and `html` take a CSS selector for a part of the page:
 
 ```sh
-npx wayuse chrome click $(npx wayuse chrome eval --format text '(() => {
-    const {x, y, width, height} = document.querySelector("a").getBoundingClientRect()
-    return [x + width / 2, y + height / 2].join(" ")
-})()')
+npx wayuse chrome capture --selector 'video#player' -o player.jpg
+npx wayuse chrome html --selector main -o main.html
 ```
 
+`GET /app/chrome/tab/:id/capture.jpg?selector=video%23player` and `capture.html?selector=main` are the same requests. A `#` in a URL is written as `%23`.
+
+- The first element that matches is taken. When nothing matches, it is an error.
+- `capture` takes an element above or below the screen too, and leaves the page where it is scrolled to.
+- What covers the element is in the picture too. An element without a size, as by `display: none`, is an error.
+- `--selector` goes without `--height`. A side of more than 16384 pixels is cut there.
+
+## CLICK
+
+`click` takes a point in CSS pixels, from the top left of what the tab shows, or the selector of an element:
+
+```sh
+npx wayuse chrome click 100 200
+npx wayuse chrome click --selector '#button'
+```
+
+- With a selector, the point is the center of the part of the element that is on the screen.
+- The numbers of `getBoundingClientRect()` are such a point as they are. A selector is another way to give the point: what covers the element gets the click. An element that has no place, as by `display: none`, is an error.
 - For most buttons and links, `chrome eval 'document.querySelector("a").click()'` is enough. `click` moves and presses the mouse, so it also reaches a `mousedown` handler, a `<canvas>` and a frame of another site.
 - To click what you see in `capture.jpg`, divide its pixels by `devicePixelRatio`: by 2 in a window held at `393x852x2`. When a phone shows the page smaller or larger than it is, divide them by `visualViewport.scale` too.
-- Scroll to the element first when it is above or below the screen. Chrome takes a point outside of `innerWidth` and `innerHeight` too, but no button or link there gets the click.
-- The wheel may move what a phone shows apart from the page, on a page wider or larger than the phone. Subtract `visualViewport.offsetLeft` and `visualViewport.offsetTop` then.
+- A point outside of `innerWidth` and `innerHeight` is an error, and so is an element with no part on the screen. Scroll to it first: `chrome eval 'document.querySelector("#button").scrollIntoView({block: "center", behavior: "instant"})'`. The two sizes may be larger than what a phone shows. A point beyond that still gets the click, and an element does not.
+- The wheel may move what a phone shows apart from the page, on a page wider or larger than the phone. Subtract `visualViewport.offsetLeft` and `visualViewport.offsetTop` from a point then. A selector needs no such care.
 
 ## WAIT
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {createSerializerByKey} from "../utils/serialize-by-key.ts"
 import type {CDP} from "./cdp.ts"
-import {captureChromeTab} from "./chrome-capture.ts"
+import {type CaptureArea, captureChromeTab} from "./chrome-capture.ts"
 
 const TITLE = "server/chrome/chrome-capture.test.ts"
 
@@ -13,6 +13,10 @@ describe(TITLE, () => {
         const send = async (method: string, params: {expression?: string, clip?: {height: number}} = {}, sessionId?: string) => {
             if (method === "Target.attachToTarget") return {sessionId: "state"}
             if (method === "Runtime.evaluate" && sessionId === "state") return {result: {value: {visibilityState: "visible"}}}
+            if (params.expression?.includes('querySelector("#')) {
+                const height = Number(/"#h(\d+)"/.exec(params.expression)?.[1])
+                return {result: {value: {found: true, rect: {x: 0, y: 200, width: 393, height}}}}
+            }
             if (method === "Runtime.evaluate") {
                 if (params.expression?.includes("scrollTo({left: 0, top: 300,")) sent.push("restore")
                 return {result: {value: {width: 393, height: 852, scrollX: 0, scrollY: 300, devicePixelRatio: 2}}}
@@ -26,8 +30,9 @@ describe(TITLE, () => {
         const cdp = {send, on: () => () => undefined} as unknown as CDP
         const holds = new Map([["T", {cdp, sessionId: "page", viewport: {width: 393, height: 852, scale: 2, mobile: true}}]])
         const deps = {cdpOrigin: "http://127.0.0.1:9", holds, withTab: createSerializerByKey()}
-        const capture = (height?: number) => captureChromeTab(deps, "T", height == null ? undefined : {minHeight: height, maxHeight: height}).then(String, error => error.message)
-        return {capture, sent}
+        const captureArea = (area?: CaptureArea) => captureChromeTab(deps, "T", area).then(String, error => error.message)
+        const capture = (height?: number) => captureArea(height == null ? undefined : {height: {minHeight: height, maxHeight: height}})
+        return {capture, captureArea, sent}
     }
 
     it("captures a held tab by the connection that holds it", async () => {
@@ -42,6 +47,13 @@ describe(TITLE, () => {
             assert.equal(await capture(1500), failure ? "closed" : "jpeg")
             assert.deepEqual(sent, ["capture 1500", "restore"])
         }
+    })
+
+    it("captures an element alone, and restores the page only if it is beyond the viewport", async () => {
+        const {captureArea, sent} = setup()
+        for (const selector of ["#h300", "#h2000"]) assert.equal(await captureArea({selector}), "jpeg")
+        assert.equal(await captureArea({selector: "#h0"}), "Element is not shown: #h0")
+        assert.deepEqual(sent, ["capture 300", "capture 2000", "restore"])
     })
 
     it("restores the page before the next capture of the tab", async () => {

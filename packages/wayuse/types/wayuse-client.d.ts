@@ -311,13 +311,31 @@ export declare namespace WayuseClient {
     interface ChromeCaptureOptions extends ChromeWaitOptions {
         /** The height to capture from where the page is scrolled to, in CSS pixels from 320. A range such as "960-4000" takes the rest of the page between the two. Either end may be left out. Default: what the tab shows. */
         height?: number | string
+        /** A CSS selector, in place of the height. The first element that matches is captured, also where it is not on the screen. */
+        selector?: string
+    }
+
+    /** The query of capture.html. */
+    interface ChromeHtmlOptions extends ChromeWaitOptions {
+        /** A CSS selector. Only the first element that matches is returned. Default: the whole page. */
+        selector?: string
     }
 
     /** The body of POST /app/chrome/tab/:id/click. */
-    interface ChromeClickRequest {
-        /** In CSS pixels from the top left of what the tab shows, as getBoundingClientRect() has them. A fraction is fine. */
+    type ChromeClickRequest = ChromeClickOptions & (ChromeClickPoint | ChromeClickElement)
+
+    /** Where to click, in CSS pixels from the top left of what the tab shows, as getBoundingClientRect() has them. A fraction is fine. */
+    interface ChromeClickPoint {
         x: number
         y: number
+    }
+
+    interface ChromeClickElement {
+        /** A CSS selector. The click is at the center of the first element that matches, or of the part that is on the screen. */
+        selector: string
+    }
+
+    interface ChromeClickOptions {
         /** In the notation of sway's bindsym: "button1" to "button3", with "shift+", "ctrl+", "mod1+" or "mod4+". Default: "button1". */
         button?: string
         /** As ChromeWaitOptions has it, for the page the click leads to. */
@@ -486,7 +504,7 @@ export declare namespace WayuseClient {
         /** A JPEG of what the tab shows. */
         captureChromeTab(id: string, options?: ChromeCaptureOptions): Promise<Uint8Array>
         /** The tab's DOM as it is now, as HTML without scripts, styles and what else a reader has no use for. */
-        captureChromeHtml(id: string, options?: ChromeWaitOptions): Promise<string>
+        captureChromeHtml(id: string, options?: ChromeHtmlOptions): Promise<string>
         clickChromeTab(id: string, request: ChromeClickRequest): Promise<ChromeTab>
         /** The cookies Chrome sends to the tab's page, without their values. */
         getChromeCookies(id: string): Promise<ChromeCookie[]>

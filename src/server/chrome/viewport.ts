@@ -2,6 +2,7 @@ import type {WayuseClient} from "wayuse"
 import {HttpError} from "../http-error.ts"
 import type {CDP} from "./cdp.ts"
 import {checkInteger} from "./chrome-request.ts"
+import type {Rect} from "./selector.ts"
 
 // The longest side Safari shows of a picture, in device pixels.
 const MAX_SIDE = 16384
@@ -83,10 +84,21 @@ const LAY_OUT = "{const style = new CSSStyleSheet(); style.replaceSync(':root {o
 export const restorePage = (cdp: CDP, sessionId: string, {scrollX, scrollY}: PageLayout): Promise<unknown> =>
     cdp.send("Runtime.evaluate", {expression: `${LAY_OUT} scrollTo({left: ${scrollX}, top: ${scrollY}, behavior: "instant"})`}, sessionId)
 
+type Shown = Pick<Viewport, "width" | "height">
+
+// The inner size of a held page may be of more than it shows.
+const shownOf = ({width, height, zoom}: PageLayout, viewport?: Shown): Shown => viewport ?? {width: Math.round(width * zoom), height: Math.round(height * zoom)}
+
+/** What Page.captureScreenshot takes for a part of the page. */
+export interface PageClip {
+    clip: Rect & {scale: number}
+    captureBeyondViewport: boolean
+}
+
 /** The parameters of a capture from where the page is scrolled to, as tall as the range has for the rest of the page. */
-export const clipPage = ({left, top, width, height: innerHeight, pageHeight, devicePixelRatio, zoom, pinch}: PageLayout, {minHeight, maxHeight}: HeightRange, viewport?: Pick<Viewport, "width" | "height">) => {
-    // The inner size of a held page may be of more than it shows.
-    const shown = viewport ?? {width: Math.round(width * zoom), height: Math.round(innerHeight * zoom)}
+export const clipPage = (page: PageLayout, {minHeight, maxHeight}: HeightRange, viewport?: Shown): PageClip => {
+    const {left, top, pageHeight, devicePixelRatio, zoom, pinch} = page
+    const shown = shownOf(page, viewport)
     const max = Math.floor(MAX_SIDE * zoom / devicePixelRatio)
     const min = checkInteger("height", minHeight, MIN_SIDE, max)
     const height = Math.min(maxHeight, max, Math.max(min, Math.ceil((pageHeight - top) * zoom * pinch)))
@@ -95,5 +107,22 @@ export const clipPage = ({left, top, width, height: innerHeight, pageHeight, dev
         clip: {x: left * zoom, y: top * zoom, width: shown.width / pinch, height: height / pinch, scale: pinch},
         // Chrome resizes the page for a moment for it.
         captureBeyondViewport: height > shown.height,
+    }
+}
+
+/** The parameters of a capture of an element, on the screen or not. Nothing for one that has no size, or that is left of the page or above it. */
+export const clipElement = (page: PageLayout, {x, y, width, height}: Rect, viewport?: Shown): PageClip | undefined => {
+    const {left, top, scrollX, scrollY, devicePixelRatio, zoom, pinch} = page
+    const shown = shownOf(page, viewport)
+    const max = Math.floor(MAX_SIDE * zoom / devicePixelRatio) / pinch
+
+    // Chrome paints a box from a whole pixel to a whole pixel too.
+    const from = {x: Math.max(0, Math.round((scrollX + x) * zoom)), y: Math.max(0, Math.round((scrollY + y) * zoom))}
+    const to = {x: Math.round((scrollX + x + width) * zoom), y: Math.round((scrollY + y + height) * zoom)}
+    if (to.x <= from.x || to.y <= from.y) return
+
+    return {
+        clip: {...from, width: Math.min(max, to.x - from.x), height: Math.min(max, to.y - from.y), scale: pinch},
+        captureBeyondViewport: from.x < left * zoom || from.y < top * zoom || to.x > left * zoom + shown.width / pinch || to.y > top * zoom + shown.height / pinch,
     }
 }

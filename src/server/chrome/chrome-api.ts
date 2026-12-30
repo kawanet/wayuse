@@ -13,6 +13,7 @@ import {type OpenMode, openChromeTab} from "./chrome-open.ts"
 import {checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
 import {findChromeTab, getChromeTabs} from "./chrome-tab.ts"
 import {waitForLoad, withLoad} from "./chrome-wait.ts"
+import {checkSelector} from "./selector.ts"
 import {checkHeight} from "./viewport.ts"
 
 // A body that is not JSON is checked as an empty one, which names what is missing.
@@ -51,13 +52,15 @@ export const createChromeApp = (deps: ServerDeps): Hono => {
     })
 
     app.get("/app/chrome/tab/:id/capture.jpg", async c => {
-        const height = checkHeight(c.req.query("height"))
-        const jpeg = await captureChromeTab(deps, await settled(c.req.param("id"), c.req.queries("wait")), height)
+        const area = {height: checkHeight(c.req.query("height")), selector: checkSelector(c.req.query("selector"))}
+        if (area.height && area.selector) throw new HttpError(400, "Specify height or selector, not both")
+        const jpeg = await captureChromeTab(deps, await settled(c.req.param("id"), c.req.queries("wait")), area)
         return c.body(new Uint8Array(jpeg), 200, {"content-type": "image/jpeg", "cache-control": "no-store"})
     })
 
     app.get("/app/chrome/tab/:id/capture.html", async c => {
-        const html = await captureChromeHtml(cdpOrigin, await settled(c.req.param("id"), c.req.queries("wait")))
+        const selector = checkSelector(c.req.query("selector"))
+        const html = await captureChromeHtml(cdpOrigin, await settled(c.req.param("id"), c.req.queries("wait")), selector)
         // Another site's HTML served from this origin: sandboxed, it runs no script and reads no storage when opened in a browser.
         return c.body(html, 200, {"content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "sandbox"})
     })
@@ -83,7 +86,8 @@ export const createChromeApp = (deps: ServerDeps): Hono => {
         const id = names.idOf(c.req.param("id"))
         const request = resolveClickRequest(await bodyOf(c))
         await withLoad(cdpOrigin, id, request.wait, () => clickChromeTab(cdpOrigin, id, request))
-        log(`${id} click ${request.x} ${request.y} ${request.button}`)
+        const {at, button} = request
+        log(`${id} click ${typeof at === "string" ? at : `${at.x} ${at.y}`} ${button}`)
         return c.json(await findChromeTab(deps, id))
     })
 

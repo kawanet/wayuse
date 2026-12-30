@@ -1,6 +1,7 @@
 import type {WayuseClient} from "wayuse"
 import {HttpError} from "../http-error.ts"
 import {type Modifier, parseCombo} from "../input/combo.ts"
+import {checkSelector} from "./selector.ts"
 
 type Config = WayuseClient.Config
 
@@ -107,28 +108,39 @@ const BUTTONS: Record<string, {button: string, buttons: number}> = {
 // The bits of CDP's Input.dispatchMouseEvent. mod4 is Meta.
 const MODIFIER_BITS: Record<Modifier, number> = {mod1: 1, ctrl: 2, mod4: 4, shift: 8}
 
-export interface ClickRequest {
+export interface Point {
     x: number
     y: number
+}
+
+export interface ClickRequest {
+    /** A point, or a selector of the element that gives one. */
+    at: Point | string
     button: string
     buttons: number
     modifiers: number
     wait?: Wait
 }
 
+// Any point that getBoundingClientRect() may give: a fraction, or a negative one above the screen.
+const pointOf = (x: unknown, y: unknown): Point => {
+    if (!Number.isFinite(x)) throw new HttpError(400, `Invalid x: ${JSON.stringify(x)}`)
+    if (!Number.isFinite(y)) throw new HttpError(400, `Invalid y: ${JSON.stringify(y)}`)
+    return {x: x as number, y: y as number}
+}
+
 /**
  * Checks the body of POST /app/chrome/tab/:id/click, and turns bindsym's notation into what CDP takes.
  */
 export const resolveClickRequest = (body: unknown): ClickRequest => {
-    const {x, y, button = "button1", wait} = (body ?? {}) as Record<string, unknown>
-    // Any point that getBoundingClientRect() may give: a fraction, or a negative one above the screen.
-    if (!Number.isFinite(x)) throw new HttpError(400, `Invalid x: ${JSON.stringify(x)}`)
-    if (!Number.isFinite(y)) throw new HttpError(400, `Invalid y: ${JSON.stringify(y)}`)
+    const {x, y, selector, button = "button1", wait} = (body ?? {}) as Record<string, unknown>
+    if (selector != null && (x != null || y != null)) throw new HttpError(400, "Specify x and y, or selector")
+    const at = checkSelector(selector) ?? pointOf(x, y)
     if (typeof button !== "string") throw new HttpError(400, `Invalid button: ${JSON.stringify(button)}`)
 
     const {modifiers, key} = parseCombo(button)
     const found = BUTTONS[key.toLowerCase()]
     if (!found) throw new HttpError(400, `Invalid button: ${button}`)
 
-    return {x: x as number, y: y as number, ...found, modifiers: modifiers.reduce((bits, modifier) => bits | MODIFIER_BITS[modifier], 0), ...(wait != null && {wait: checkWait(wait)})}
+    return {at, ...found, modifiers: modifiers.reduce((bits, modifier) => bits | MODIFIER_BITS[modifier], 0), ...(wait != null && {wait: checkWait(wait)})}
 }

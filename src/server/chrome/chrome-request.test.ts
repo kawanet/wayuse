@@ -75,9 +75,9 @@ describe(TITLE, () => {
     })
 
     it("turns a button in bindsym's notation into CDP's button and modifier bits", () => {
-        assert.deepEqual(resolveClickRequest({x: 10, y: 20}), {x: 10, y: 20, button: "left", buttons: 1, modifiers: 0})
-        assert.deepEqual(resolveClickRequest({x: 0, y: 0, button: "ctrl+shift+button3"}), {x: 0, y: 0, button: "right", buttons: 2, modifiers: 10})
-        assert.deepEqual(resolveClickRequest({x: 0, y: 0, button: "mod1+mod4+Button2"}), {x: 0, y: 0, button: "middle", buttons: 4, modifiers: 5})
+        assert.deepEqual(resolveClickRequest({x: 10, y: 20}), {at: {x: 10, y: 20}, button: "left", buttons: 1, modifiers: 0})
+        assert.deepEqual(resolveClickRequest({x: 0, y: 0, button: "ctrl+shift+button3"}), {at: {x: 0, y: 0}, button: "right", buttons: 2, modifiers: 10})
+        assert.deepEqual(resolveClickRequest({x: 0, y: 0, button: "mod1+mod4+Button2"}), {at: {x: 0, y: 0}, button: "middle", buttons: 4, modifiers: 5})
     })
 
     it("keeps the event a click waits for, and refuses what is no name", () => {
@@ -86,14 +86,20 @@ describe(TITLE, () => {
     })
 
     it("takes any point, and refuses a click without coordinates and a button CDP has none for", () => {
-        assert.deepEqual(resolveClickRequest({x: 81.5, y: 0.25}), {x: 81.5, y: 0.25, button: "left", buttons: 1, modifiers: 0})
-        assert.deepEqual(resolveClickRequest({x: -20, y: 9000}), {x: -20, y: 9000, button: "left", buttons: 1, modifiers: 0})
+        assert.deepEqual(resolveClickRequest({x: 81.5, y: 0.25}), {at: {x: 81.5, y: 0.25}, button: "left", buttons: 1, modifiers: 0})
+        assert.deepEqual(resolveClickRequest({x: -20, y: 9000}), {at: {x: -20, y: 9000}, button: "left", buttons: 1, modifiers: 0})
         for (const body of [undefined, {x: 1}, {x: "1", y: 0}, {x: 0, y: Infinity}]) {
             assert.throws(() => resolveClickRequest(body), status(400, /^Invalid [xy]/), JSON.stringify(body))
         }
         for (const button of ["button4", "button", "l", 1]) {
             assert.throws(() => resolveClickRequest({x: 0, y: 0, button}), status(400, /^Invalid button/), String(button))
         }
+    })
+
+    it("takes a selector in place of a point, and refuses both", () => {
+        assert.equal(resolveClickRequest({selector: "#button"}).at, "#button")
+        assert.throws(() => resolveClickRequest({selector: "#button", x: 1, y: 2}), status(400, /^Specify x and y, or selector/))
+        assert.throws(() => resolveClickRequest({selector: ""}), status(400, /^Invalid selector/))
     })
 
     it("takes a tab id of CDP's shape alone", () => {

@@ -18,6 +18,7 @@ interface ChromeValues extends InspectValues, HoldValues {
     slot?: string
     size?: string
     height?: string
+    selector?: string
     context?: string
     "new-window"?: boolean
     "hold-window"?: boolean
@@ -66,14 +67,15 @@ const runChrome = async (client: Client, command: string | undefined, args: stri
     if (command === "close") return printJson(io, await client.closeChromeTab(await tabIdOf(client, values.tab)))
 
     if (command === "capture") {
-        return writeOutput(io, values.output, await client.captureChromeTab(await tabIdOf(client, values.tab), {height: values.height, wait}))
+        return writeOutput(io, values.output, await client.captureChromeTab(await tabIdOf(client, values.tab), {height: values.height, selector: values.selector, wait}))
     }
 
-    if (command === "html") return writeOutput(io, values.output, await client.captureChromeHtml(await tabIdOf(client, values.tab), {wait}))
+    if (command === "html") return writeOutput(io, values.output, await client.captureChromeHtml(await tabIdOf(client, values.tab), {selector: values.selector, wait}))
 
     if (command === "click") {
-        const point = pointOf(args, "chrome click takes <x> <y>")
-        return printJson(io, await client.clickChromeTab(await tabIdOf(client, values.tab), {...point, button: values.button, wait}))
+        const {selector, button} = values
+        const at = selector != null && !args.length ? {selector} : {...pointOf(args, "chrome click takes <x> <y>, or --selector"), selector}
+        return printJson(io, await client.clickChromeTab(await tabIdOf(client, values.tab), {...at, button, wait}))
     }
 
     if (command === "eval") {
