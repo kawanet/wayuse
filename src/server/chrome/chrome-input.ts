@@ -12,26 +12,27 @@ const INPUT_TIMEOUT = 10000
 
 const SLEEP = (msec: number) => new Promise(resolve => setTimeout(resolve, msec))
 
-// Chrome answers a click outside of the view as any other, though it reaches no element. So the page is asked first.
-const checkPoint = async (cdp: CDP, sessionId: string, targetId: string, {x, y}: Point): Promise<void> => {
-    const expression = `({visibilityState: document.visibilityState, size: innerWidth + "x" + innerHeight, inView: document.elementFromPoint(${x}, ${y}) != null})`
-    const {result} = await cdp.send("Runtime.evaluate", {expression, returnByValue: true}, sessionId)
-    const {visibilityState, size, inView} = result.value
-    if (visibilityState !== "visible") throw new HttpError(409, `Tab is ${visibilityState}: ${targetId}`)
-    if (!inView) throw new HttpError(400, `Out of view: ${x},${y} (${size})`)
-}
+// A phone may show an enlarged page from further on than it is scrolled to, and a click is counted from there.
+const VIEW = "({visibilityState: document.visibilityState, left: visualViewport.offsetLeft, top: visualViewport.offsetTop, width: innerWidth, height: innerHeight})"
 
-const centerOf = async (cdp: CDP, sessionId: string, selector: string): Promise<Point> => {
-    const {x, y, width, height} = await readRect(cdp, sessionId, selector)
-    return {x: x + width / 2, y: y + height / 2}
+// The point to click, which is on the screen. Chrome answers a click outside of it as any other, though it reaches no element.
+const locate = async (cdp: CDP, sessionId: string, targetId: string, at: ClickRequest["at"]): Promise<Point> => {
+    const {result} = await cdp.send("Runtime.evaluate", {expression: VIEW, returnByValue: true}, sessionId)
+    const {visibilityState, left, top, width, height} = result.value
+    if (visibilityState !== "visible") throw new HttpError(409, `Tab is ${visibilityState}: ${targetId}`)
+
+    if (typeof at === "string") {
+        const rect = await readRect(cdp, sessionId, at)
+        at = {x: rect.x + rect.width / 2 - left, y: rect.y + rect.height / 2 - top}
+    }
+    const {x, y} = at
+    if (x + left < 0 || y + top < 0 || x + left >= width || y + top >= height) throw new HttpError(400, `Out of view: ${x},${y} (${width}x${height})`)
+    return {x, y}
 }
 
 /** Clicks the page of a session at a point in CSS pixels. */
 export const clickPage = async (cdp: CDP, sessionId: string, targetId: string, {at, button, buttons, modifiers}: ClickRequest): Promise<void> => {
-    const {x, y} = typeof at === "string" ? await centerOf(cdp, sessionId, at) : at
-    await checkPoint(cdp, sessionId, targetId, {x, y})
-
-    const point = {x, y, modifiers}
+    const point = {...await locate(cdp, sessionId, targetId, at), modifiers}
     await cdp.send("Input.dispatchMouseEvent", {type: "mouseMoved", ...point}, sessionId)
     await SLEEP(CLICK_DELAY)
     await cdp.send("Input.dispatchMouseEvent", {type: "mousePressed", ...point, button, buttons, clickCount: 1}, sessionId)
