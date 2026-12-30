@@ -331,7 +331,7 @@ export declare namespace WayuseClient {
     }
 
     interface ChromeClickElement {
-        /** A CSS selector. The click is at the center of the first element that matches. */
+        /** A CSS selector. The click is at the center of the first element that matches, or of the part that is on the screen. */
         selector: string
     }
 
