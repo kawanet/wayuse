@@ -59,7 +59,8 @@ export const createChromeApp = (deps: ServerDeps): Hono => {
     })
 
     app.get("/app/chrome/tab/:id/capture.html", async c => {
-        const html = await captureChromeHtml(cdpOrigin, await settled(c.req.param("id"), c.req.queries("wait")))
+        const selector = checkSelector(c.req.query("selector"))
+        const html = await captureChromeHtml(cdpOrigin, await settled(c.req.param("id"), c.req.queries("wait")), selector)
         // Another site's HTML served from this origin: sandboxed, it runs no script and reads no storage when opened in a browser.
         return c.body(html, 200, {"content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "sandbox"})
     })

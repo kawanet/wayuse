@@ -123,13 +123,14 @@ describe(TITLE, () => {
             return Response.json({result: {type: "undefined"}})
         }
         const io = {env: {}, stdout: {write: () => 0}, stderr: {write: () => 0}, fetch}
-        for (const args of [["show"], ["capture"], ["html"], ["click", "1", "2"], ["click", "--selector", "#a"], ["eval", "go()"]]) {
+        for (const args of [["show"], ["capture"], ["html"], ["html", "--selector", "main"], ["click", "1", "2"], ["click", "--selector", "#a"], ["eval", "go()"]]) {
             assert.equal(await runCLI(["chrome", ...args, "--tab", "T", "--wait", "networkIdle"], io), 0, args.join(" "))
         }
         assert.deepEqual(sent, [
             ["GET", "T?wait=networkIdle", undefined],
             ["GET", "capture.jpg?wait=networkIdle", undefined],
             ["GET", "capture.html?wait=networkIdle", undefined],
+            ["GET", "capture.html?selector=main&wait=networkIdle", undefined],
             ["POST", "click", {x: 1, y: 2, wait: "networkIdle"}],
             ["POST", "click", {selector: "#a", wait: "networkIdle"}],
             ["POST", "evaluate", {expression: "go()", wait: "networkIdle"}],

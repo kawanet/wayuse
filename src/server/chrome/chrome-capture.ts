@@ -4,16 +4,16 @@ import {type CDP, checkTarget, withCDP} from "./cdp.ts"
 import type {ChromeHold} from "./chrome-hold.ts"
 import {type ChromeDeps, getTabState} from "./chrome-tab.ts"
 import {slimHtml} from "./html-slim.ts"
-import {readRect} from "./selector.ts"
+import {findNode, readRect} from "./selector.ts"
 import {clipElement, clipPage, type HeightRange, type PageClip, readLayout, restorePage} from "./viewport.ts"
 
 // A frozen page answers neither a capture nor anything else, even in a front tab.
 const CAPTURE_TIMEOUT = 10000
 
 /**
- * The tab's DOM as it is now, as lightened HTML. Read from CDP's DOM, so a page whose script has stopped still answers.
+ * The tab's DOM as it is now, or an element of it, as lightened HTML. Read from CDP's DOM, so a page whose script has stopped still answers.
  */
-export const captureChromeHtml = (cdpOrigin: string, targetId: string): Promise<string> => withCDP(cdpOrigin, async cdp => {
+export const captureChromeHtml = (cdpOrigin: string, targetId: string, selector?: string): Promise<string> => withCDP(cdpOrigin, async cdp => {
     await checkTarget(cdp, targetId)
 
     // A crashed tab has no DOM to give. A tab behind another has, so that one is not refused.
@@ -24,7 +24,8 @@ export const captureChromeHtml = (cdpOrigin: string, targetId: string): Promise<
 
     const read = async (): Promise<string> => {
         const {root} = await cdp.send<{root: {nodeId: number}}>("DOM.getDocument", {depth: 0}, sessionId)
-        const {outerHTML} = await cdp.send<{outerHTML: string}>("DOM.getOuterHTML", {nodeId: root.nodeId}, sessionId)
+        const nodeId = selector ? await findNode(cdp, sessionId, root.nodeId, selector) : root.nodeId
+        const {outerHTML} = await cdp.send<{outerHTML: string}>("DOM.getOuterHTML", {nodeId}, sessionId)
         return outerHTML
     }
     return slimHtml(await withTimeout(read(), CAPTURE_TIMEOUT, `Capture timed out: ${targetId}`))

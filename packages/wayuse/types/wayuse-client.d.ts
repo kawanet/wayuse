@@ -315,6 +315,12 @@ export declare namespace WayuseClient {
         selector?: string
     }
 
+    /** The query of capture.html. */
+    interface ChromeHtmlOptions extends ChromeWaitOptions {
+        /** A CSS selector. Only the first element that matches is returned. Default: the whole page. */
+        selector?: string
+    }
+
     /** The body of POST /app/chrome/tab/:id/click. */
     type ChromeClickRequest = ChromeClickOptions & (ChromeClickPoint | ChromeClickElement)
 
@@ -498,7 +504,7 @@ export declare namespace WayuseClient {
         /** A JPEG of what the tab shows. */
         captureChromeTab(id: string, options?: ChromeCaptureOptions): Promise<Uint8Array>
         /** The tab's DOM as it is now, as HTML without scripts, styles and what else a reader has no use for. */
-        captureChromeHtml(id: string, options?: ChromeWaitOptions): Promise<string>
+        captureChromeHtml(id: string, options?: ChromeHtmlOptions): Promise<string>
         clickChromeTab(id: string, request: ChromeClickRequest): Promise<ChromeTab>
         /** The cookies Chrome sends to the tab's page, without their values. */
         getChromeCookies(id: string): Promise<ChromeCookie[]>

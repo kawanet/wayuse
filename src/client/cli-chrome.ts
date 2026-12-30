@@ -70,7 +70,7 @@ const runChrome = async (client: Client, command: string | undefined, args: stri
         return writeOutput(io, values.output, await client.captureChromeTab(await tabIdOf(client, values.tab), {height: values.height, selector: values.selector, wait}))
     }
 
-    if (command === "html") return writeOutput(io, values.output, await client.captureChromeHtml(await tabIdOf(client, values.tab), {wait}))
+    if (command === "html") return writeOutput(io, values.output, await client.captureChromeHtml(await tabIdOf(client, values.tab), {selector: values.selector, wait}))
 
     if (command === "click") {
         const {selector, button} = values
