@@ -32,7 +32,7 @@ The `package.json` that the sample's build writes:
   "private": true,
   "dependencies": {
     "@wayuse/server": "^0.9",
-    "html-slim": "^0.5.0",
+    "html-slim": "^0.5.1",
     "node-pty": "1.2.0-beta.19",
     "wayuse": "^0.9"
   }

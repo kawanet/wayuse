@@ -74,4 +74,9 @@ describe(TITLE, () => {
         assert.match(result, /<p>Body text<\/p>/)
         assert.ok(result.length < source.length / 2)
     })
+
+    it("indents each level by two spaces", () => {
+        assert.match(result, /^ {2}<body>$/m)
+        assert.match(result, /^ {6}<h1>Heading<\/h1>$/m)
+    })
 })

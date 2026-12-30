@@ -130,7 +130,7 @@ describe(TITLE, () => {
 
     it("installs what the server needs for Chrome beside the server", () => {
         const files = generatedFilesOf(uidConfig)
-        assert.deepEqual(JSON.parse(files["rootfs/opt/wayuse/package.json"]!).dependencies, {"@wayuse/server": rangeOf(VERSION), "html-slim": "^0.5.0", "wayuse": rangeOf(VERSION)})
+        assert.deepEqual(JSON.parse(files["rootfs/opt/wayuse/package.json"]!).dependencies, {"@wayuse/server": rangeOf(VERSION), "html-slim": "^0.5.1", "wayuse": rangeOf(VERSION)})
     })
 
     it("installs OpenSSH and prepares a persistent host key only for SSH", () => {
