@@ -8,19 +8,21 @@ import {type Clickable, CHROME_CLICKABLE, CHROME_ENDPOINTS} from "./api-endpoint
 import {hashParams} from "./console-util.ts"
 
 /** The form's fields. A path takes them as `:name`, a body as its items, a command as its arguments. */
-export type Field = "slot" | "id" | "cookie" | "url" | "width" | "height" | "context" | "x" | "y" | "button" | "keys" | "text" | "key" | "expression"
+export type Field = "slot" | "id" | "cookie" | "url" | "width" | "height" | "context" | "selector" | "x" | "y" | "button" | "keys" | "text" | "key" | "expression"
     | "url-pattern" | "header" | "query" | "req" | "res" | "max-count" | "max-time"
 
 export type Values = Partial<Record<Field, string>>
 
 export const SELECTS: Field[] = ["slot", "id", "context"]
-export const INPUTS: Field[] = ["cookie", "url", "width", "height", "x", "y", "button", "keys", "text", "key", "expression", "url-pattern", "header", "query", "req", "res", "max-count", "max-time"]
+export const INPUTS: Field[] = ["cookie", "url", "width", "height", "selector", "x", "y", "button", "keys", "text", "key", "expression", "url-pattern", "header", "query", "req", "res", "max-count", "max-time"]
 
 export interface Endpoint {
     /** "WS" is a WebSocket, and its body is the first message. */
     method: "GET" | "PUT" | "POST" | "DELETE" | "WS"
     /** Relative to the server's root, with `:slot` and `:id` where the form's values go. */
     path: string
+    /** The fields of the query. One left empty is left out. */
+    query?: Field[]
     /** The fields of the JSON body. One left empty is left out, and the server fills in its default. */
     body?: Field[]
     /** What the response is shown as. Default: JSON. */
@@ -111,12 +113,12 @@ export const endpointGroupsOf = (endpoints: Endpoint[], base: string): ENode[] =
     return [...groups].map(([name, options]) => EN`<optgroup label="${name}">${options}</optgroup>`)
 }
 
-/** Every field the endpoint takes, in its path or in its body. */
-export const fieldsOf = (endpoint: Endpoint): Field[] => [...(endpoint.path.match(/:\w+/g) ?? []).map(name => name.slice(1) as Field), ...(endpoint.body ?? [])]
+/** Every field the endpoint takes. */
+export const fieldsOf = (endpoint: Endpoint): Field[] => [...(endpoint.path.match(/:\w+/g) ?? []).map(name => name.slice(1) as Field), ...(endpoint.query ?? []), ...(endpoint.body ?? [])]
 
 export interface ApiRequest {
     method: Endpoint["method"]
-    /** Relative to the server's root. */
+    /** Relative to the server's root, with the query. */
     path: string
     body?: Record<string, string | number | string[]>
     /** Why the request is shown and not to be sent. */
@@ -128,13 +130,15 @@ export interface ApiRequest {
  */
 export const requestOf = (endpoint: Endpoint, values: Values): ApiRequest => {
     let refusal: string | undefined
-    const path = endpoint.path.replace(/:(\w+)/g, (placeholder, field: Field) => {
+    let path = endpoint.path.replace(/:(\w+)/g, (placeholder, field: Field) => {
         const value = values[field] ?? ""
         if (field !== "cookie" || isCookieName(value)) return encodeURIComponent(value)
         // Shown as ":cookie" and not sent. It is a name Chrome takes too, and an empty one would name every cookie.
         refusal = `Invalid cookie name: ${JSON.stringify(value)}`
         return placeholder
     })
+    const query = new URLSearchParams(endpoint.query?.flatMap(field => values[field] ? [[field, values[field]]] : []))
+    if (query.size) path += `?${query}`
     if (!endpoint.body) return {method: endpoint.method, path, ...(refusal && {refusal})}
 
     const body: ApiRequest["body"] = {}

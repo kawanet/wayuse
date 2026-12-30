@@ -20,7 +20,7 @@ const shellSplit = (command: string): string[] =>
 
 const VALUES: Values = {
     slot: "HEADLESS-2", id: "0123456789ABCDEF0123456789ABCDEF", url: "https://example.test/?a=1&b=2", width: "1024", height: "768", context: "temporary",
-    cookie: "sid", x: "100", y: "200", button: "ctrl+button1", keys: "ctrl+l .. Return", text: "it's a text", key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI0example user@example.test", expression: "document.title",
+    cookie: "sid", selector: "main > a#button", x: "100", y: "200", button: "ctrl+button1", keys: "ctrl+l .. Return", text: "it's a text", key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI0example user@example.test", expression: "document.title",
     "url-pattern": " */api/*  */login ", header: "set-cookie", query: "*", req: "", res: "application/json text/*", "max-count": "2", "max-time": "5000",
 }
 
@@ -32,6 +32,14 @@ describe(TITLE, () => {
         assert.deepEqual(requestOf(find("POST slot/:slot/click"), VALUES), {method: "POST", path: "slot/HEADLESS-2/click", body: {x: 100, y: 200, button: "ctrl+button1"}})
         assert.deepEqual(requestOf(find("POST ssh/authorized_keys"), VALUES), {method: "POST", path: "ssh/authorized_keys", body: {key: VALUES.key}})
         assert.deepEqual(requestOf(find("PUT app/chrome/tab/"), VALUES).body, {url: VALUES.url, slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary"})
+    })
+
+    it("puts a selector into the query, and leaves an empty one out", () => {
+        const capture = find("GET app/chrome/tab/:id/capture.jpg")
+        assert.equal(requestOf(capture, {id: "@phone", selector: "#button"}).path, "app/chrome/tab/%40phone/capture.jpg?selector=%23button")
+        assert.equal(cliOf(capture, {id: "@phone", selector: "#button"}), "npx wayuse chrome capture --selector '#button' --tab @phone -o capture.jpg")
+        assert.equal(requestOf(capture, {id: "@phone", selector: ""}).path, "app/chrome/tab/%40phone/capture.jpg")
+        assert.equal(cliOf(capture, {id: "@phone", selector: ""}), "npx wayuse chrome capture --tab @phone -o capture.jpg")
     })
 
     it("leaves an empty value out of the body, for the server to fill in", () => {
@@ -160,7 +168,7 @@ describe(TITLE, () => {
         const server = createFakeServer()
         const sent: {method: string, path: string, body?: unknown}[] = []
         const fetch: typeof server.fetch = async (input, init) => {
-            sent.push({method: init?.method ?? "GET", path: input.pathname.slice(1), body: init?.body ? JSON.parse(String(init.body)) : undefined})
+            sent.push({method: init?.method ?? "GET", path: input.pathname.slice(1) + input.search, body: init?.body ? JSON.parse(String(init.body)) : undefined})
             return server.fetch(input, init)
         }
 

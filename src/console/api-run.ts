@@ -35,7 +35,8 @@ export const createRunner = (client: WayuseClient.Client) => {
 
         if (endpoint.shows === "image" && res.ok) {
             const blob = await res.blob()
-            const field = CLICKABLE[endpoint.path]?.field
+            // The picture of an element does not start where the tab does, so a pixel of it is no point to click.
+            const field = path.includes("?") ? undefined : CLICKABLE[endpoint.path]?.field
             showImage(blob, endpoint.path, field && control(field).value)
             // The picture is the response, so there is no text until a click on it.
             hideResponse()
