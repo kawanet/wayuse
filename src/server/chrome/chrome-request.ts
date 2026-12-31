@@ -1,6 +1,8 @@
 import type {WayuseClient} from "wayuse"
 import {HttpError} from "../http-error.ts"
 import {type Modifier, parseCombo} from "../input/combo.ts"
+import {checkSlotSize} from "../slot/slot-size.ts"
+import {checkInteger} from "../utils/check-integer.ts"
 import {checkSelector} from "./selector.ts"
 
 type Config = WayuseClient.Config
@@ -36,13 +38,6 @@ export const checkTabName = (tab: unknown): string | undefined => {
     return tab
 }
 
-export const checkInteger = (name: string, value: unknown, min: number, max: number): number => {
-    if (!Number.isInteger(value) || (value as number) < min || (value as number) > max) {
-        throw new HttpError(400, `Invalid ${name}: ${JSON.stringify(value)} (${min} to ${max})`)
-    }
-    return value as number
-}
-
 // setTimeout takes no more.
 const MAX_TIME = 2 ** 31 - 1
 
@@ -76,23 +71,18 @@ export const resolveOpenRequest = (body: unknown, config: Config, slotIds: strin
     if (typeof url !== "string" || !PROTOCOLS.includes(URL.parse(url)?.protocol ?? "")) throw new HttpError(400, `Invalid url: ${JSON.stringify(url)}`)
     if (!CONTEXTS.includes(context as string)) throw new HttpError(400, `Invalid context: ${JSON.stringify(context)}`)
 
-    // One of the two alone leaves the aspect ratio open.
-    if ((width == null) !== (height == null)) throw new HttpError(400, "Specify both width and height")
+    // The outputs are spaced so that a window up to the largest would not reach the next. An image with Chrome has a screen.
+    const size = width == null && height == null ? undefined : checkSlotSize(config.screen!, width, height)
 
     // Without a slot the window still goes to a definite one: the first, not wherever sway's focus happens to be.
     const first = slotIds[0]
     if (first == null) throw new HttpError(503, "sway has no output")
     if (slot != null && typeof slot !== "string") throw new HttpError(400, `Invalid slot: ${JSON.stringify(slot)}`)
 
-    // The outputs are spaced so that a window up to the largest would not reach the next. An image with Chrome has a screen.
-    const screen = config.screen!
     return {
         url,
         slot: slot ?? first,
-        ...(width != null && {
-            width: checkInteger("width", width, screen.minWidth, screen.maxWidth),
-            height: checkInteger("height", height, screen.minHeight, screen.maxHeight),
-        }),
+        ...size,
         context: context as OpenRequest["context"],
         ...(wait != null && {wait: checkWait(wait)}),
     }

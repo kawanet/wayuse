@@ -53,6 +53,7 @@ export const ENDPOINTS: Endpoint[] = [
     {method: "GET", path: "slot/:slot/capture.png", shows: "image", cli: ["slot", "capture", "--slot", ":slot", "-o", "capture.png"], note: "A PNG of the whole screen. A click on the picture is sent as a click at that pixel."},
     {method: "POST", path: "slot/:slot/click", body: ["x", "y", "button"], cli: ["slot", "click", ":x", ":y", "--slot", ":slot", "--button", ":button"], note: "Clicks a pixel of the screen's capture, whatever is there. The button is in the notation of sway's bindsym."},
     {method: "POST", path: "slot/:slot/key", body: ["keys"], cli: ["slot", "key", ":keys", "--slot", ":slot"], note: "Sends keys to the screen, in the notation of sway's bindsym separated by spaces. Two dots pause for 200ms."},
+    {method: "POST", path: "slot/:slot/resize", body: ["width", "height"], cli: ["slot", "resize", ":size", "--slot", ":slot"], note: "Changes the size of the screen. The windows on it keep theirs."},
     ...CHROME_ENDPOINTS,
     {method: "POST", path: "app/opencode/pair", app: "opencode", note: "Issues a code that signs one browser in to opencode, at auth/connect/<code> of opencode."},
     {method: "GET", path: "app/vscode/token", app: "vscode", note: "The token that signs a browser in to VS Code, at ?tkn=<token> of VS Code."},
@@ -179,8 +180,8 @@ export const cliOf = (endpoint: Endpoint, values: Values): string | undefined =>
         const option = endpoint.cli![i - 1]
         if (!option?.startsWith("--")) {
             const [value = ""] = valuesOf(token)
-            // An empty text is an argument, and an empty number is none.
-            if (value || !NUMBERS.includes(token.slice(1) as Field)) words.push(shellWord(value))
+            // An empty text is an argument, and an empty number or size is none.
+            if (value || (token !== ":size" && !NUMBERS.includes(token.slice(1) as Field))) words.push(shellWord(value))
             return
         }
         // The option comes with each of its values. Without one it is left out, and the command's own default applies.

@@ -69,6 +69,8 @@ Screens and clipboard:
   slot click <x> <y> [--slot <slot>] [--button <button>]
                                   click at screen coordinates
   slot key <keys> [--slot <slot>] send keys, e.g. "ctrl+l .. ctrl+v .. Return"
+  slot resize <width>x<height> [--slot <slot>]
+                                  change the size of the screen
   slot vnc [--slot <slot>]        print the VNC WebSocket URL and ticket subprotocols
   --slot defaults to the first screen.
   clipboard get [--format text|json]

@@ -2,7 +2,7 @@ import {parseArgs} from "node:util"
 import type {WayuseClient} from "wayuse"
 import {clientOf} from "./cli-api.ts"
 import {formatOf} from "./cli-format.ts"
-import {type CLIIO, type CommandHandler, UsageError, pointOf, printJson, unknownCommand, writeOutput} from "./cli-io.ts"
+import {type CLIIO, type CommandHandler, UsageError, pointOf, printJson, sizeOf, unknownCommand, writeOutput} from "./cli-io.ts"
 
 type Client = WayuseClient.Client
 
@@ -47,6 +47,13 @@ const runSlot = async (client: Client, command: string | undefined, args: string
         const [keys] = args
         if (!keys) throw new UsageError("slot key takes the keys as one argument")
         return printJson(io, await client.keySlot(await id(), keys))
+    }
+
+    if (command === "resize") {
+        const usage = "slot resize takes <width>x<height>"
+        if (args.length !== 1) throw new UsageError(usage)
+        const size = sizeOf(args[0]!, usage)
+        return printJson(io, await client.resizeSlot(await id(), size))
     }
 
     throw unknownCommand("slot", command)

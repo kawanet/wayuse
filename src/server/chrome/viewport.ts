@@ -1,7 +1,7 @@
 import type {WayuseClient} from "wayuse"
 import {HttpError} from "../http-error.ts"
+import {checkInteger} from "../utils/check-integer.ts"
 import type {CDP} from "./cdp.ts"
-import {checkInteger} from "./chrome-request.ts"
 import type {Rect} from "./selector.ts"
 
 // The longest side Safari shows of a picture, in device pixels.

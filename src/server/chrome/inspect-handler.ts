@@ -1,5 +1,6 @@
 import type {WayuseClient} from "wayuse"
-import {checkInteger, checkMaxTime} from "./chrome-request.ts"
+import {checkInteger} from "../utils/check-integer.ts"
+import {checkMaxTime} from "./chrome-request.ts"
 import {checkPatterns} from "./inspect-patterns.ts"
 import {runInspect} from "./inspect-run.ts"
 import {type RequestSocketOptions, createRequestSocket, requestBodyOf} from "./request-socket.ts"

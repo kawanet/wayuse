@@ -132,7 +132,7 @@ const init = async (): Promise<void> => {
         control("width").setAttribute("max", String(screen.maxWidth))
         control("height").setAttribute("min", String(screen.minHeight))
         control("height").setAttribute("max", String(screen.maxHeight))
-        $("width-hint").textContent = `(${screen.minWidth} to ${screen.maxWidth}, with height. Empty to resize nothing)`
+        $("width-hint").textContent = `(${screen.minWidth} to ${screen.maxWidth}, with height)`
         $("height-hint").textContent = `(${screen.minHeight} to ${screen.maxHeight})`
     }
 

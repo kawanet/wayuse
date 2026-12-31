@@ -3,6 +3,7 @@ import type {ServerDeps} from "../deps.ts"
 import {HttpError} from "../http-error.ts"
 import {getSwayOutputs, getSwayWindows, swayCommand} from "../sway/swaymsg.ts"
 import {waitFor} from "../utils/wait-for.ts"
+import type {SlotSize} from "./slot-size.ts"
 
 type Slot = WayuseClient.Slot
 
@@ -61,6 +62,14 @@ export const clearSlot = async (deps: SlotDeps, id: string): Promise<void> => {
 
     // kill only asks the window to close, and the caller goes on to use the empty slot.
     await waitFor(async () => !(await getSwayWindows(deps.exec)).get(id)?.length, `Windows not closed: ${id}`)
+}
+
+/**
+ * Sets the resolution of the screen. The windows on it keep their sizes.
+ */
+export const resizeSlot = async ({exec}: Pick<ServerDeps, "exec">, id: string, {width, height}: SlotSize): Promise<void> => {
+    slotNumberOf(id)
+    await swayCommand(exec, `output ${id} mode ${width}x${height}`)
 }
 
 /**

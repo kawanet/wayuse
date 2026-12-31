@@ -39,6 +39,7 @@ In an image [without a screen](container.md#without-a-screen), the list is empty
 | `DELETE /slot/HEADLESS-1` | Closes every window on the screen. |
 | `POST /slot/HEADLESS-1/click` | Clicks a pixel of the capture, whatever is there: `{"x": 100, "y": 200, "button": "ctrl+button1"}`. |
 | `POST /slot/HEADLESS-1/key` | Sends keys to the screen: `{"keys": "ctrl+l .. ctrl+v .. Return"}`. |
+| `POST /slot/HEADLESS-1/resize` | Changes the size of the screen: `{"width": 1600, "height": 1000}`. |
 | `GET /clipboard` | The text on the clipboard, as `{"text": "..."}`. |
 | `PUT /clipboard` | Puts `{"text": "..."}` on the clipboard. |
 
@@ -46,6 +47,9 @@ In an image [without a screen](container.md#without-a-screen), the list is empty
 The modifiers are `shift`, `ctrl`, `mod1` (Alt) and `mod4` (Meta). In `keys`, two to ten dots pause for 100ms each.
 
 A click or a key of `/slot/` reaches whatever is on the screen, Chrome's own address bar included.
+
+A resize takes both sides, within the [`screen` bounds of the configuration](configuration.md#the-items).
+The windows on the screen keep their sizes.
 
 ## CHROME
 
