@@ -38,7 +38,7 @@
     "init-profile": "[ ! -d ~/.config/wayuse ] && mkdir -p -m 700 ~/.config/wayuse && npx wayuse jwt keygen -o ~/.config/wayuse/sign.env && npx wayuse --profile sign jwt public-key -o ~/.config/wayuse/server.env && npx wayuse --profile sign jwt sign --sub guest --format env -o ~/.config/wayuse/default.env",
     "ncu": "ncu () { for f in . packages/*/; do ( cd \"$f\" && npx npm-check-updates \"$@\" ); done }\nncu",
     "prepare": "make -C builder is-not-buildable 2> /dev/null || make -C builder clean all test",
-    "set-version": "npm version --workspaces --include-workspace-root --no-git-tag-version",
+    "set-version": "set_version () { npm version \"$@\" --workspaces --include-workspace-root --no-git-tag-version --no-workspaces-update && make -C builder; }\nset_version",
     "test": "make -C builder test",
     "ts-refine": "./node_modules/.bin/ts-refine format && ./node_modules/.bin/ts-refine imports"
   },
