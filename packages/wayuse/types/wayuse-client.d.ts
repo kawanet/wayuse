@@ -284,7 +284,7 @@ export declare namespace WayuseClient {
 
     /** The body of POST /app/chrome/tab/, which opens one more window. */
     interface ChromeWindowRequest extends ChromeOpenRequest {
-        /** The new window's size. Give it with height, within the image's screen bounds. Without them, Chrome chooses. */
+        /** The size of the page in the new window, without the tabs and address bar. Give it with height, within the image's screen bounds. Without them, Chrome chooses. */
         width?: number
         height?: number
     }
@@ -511,7 +511,7 @@ export declare namespace WayuseClient {
         getChromeTab(id: string, options?: ChromeWaitOptions): Promise<ChromeTab>
         /** Shows the URL full screen, and closes every other window on the slot. With a size, the screen changes to it. */
         openChromeTab(request: ChromeOpenRequest): Promise<ChromeTab>
-        /** Opens the URL in a new window, and keeps the others on the slot. With a size, the window opens at it. */
+        /** Opens the URL in a new window, and keeps the others on the slot. With a size, the page of the window has it. */
         addChromeTab(request: ChromeWindowRequest): Promise<ChromeTab>
         /** Resolves to the tab as it was before it closed. */
         closeChromeTab(id: string): Promise<ChromeTab>

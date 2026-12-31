@@ -78,6 +78,28 @@ describe(TITLE, () => {
         left.names.take("@phone")
     })
 
+    it("gives the page of the new window a size that is asked for, ahead of the URL", async t => {
+        const sizes: object[] = []
+        const answers = {
+            "Browser.setContentsSize": (params: object) => {
+                sizes.push(params)
+                return {}
+            },
+        }
+        const sized = await setup(t, {url: URL, width: 800, height: 600}, answers)
+        await sized.started()
+        assert.deepEqual(sizes, [{windowId: 1, width: 800, height: 600}])
+        assert.ok(sized.sent.indexOf("- Browser.setContentsSize") < sized.sent.indexOf("page Page.navigate"))
+        sized.ws.close()
+        await sized.gone()
+
+        const unsized = await setup(t, {url: URL}, answers)
+        await unsized.started()
+        assert.equal(sizes.length, 1)
+        unsized.ws.close()
+        await unsized.gone()
+    })
+
     it("sets the viewport and the User-Agent ahead of the URL", async t => {
         const set: Record<string, object> = {}
         const keep = (name: string) => (params: object) => {

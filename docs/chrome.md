@@ -43,7 +43,7 @@ npx wayuse chrome inspect                   # the requests of the page for 10 se
 |---|---|---|
 | `url` | required | `http:`, `https:` or `about:`. |
 | `slot` | the first screen | The screen the window opens on. |
-| `width`, `height` | none | The new window's size, for `POST` alone. Give both, within the bounds in the image's configuration. Without them, Chrome chooses. |
+| `width`, `height` | none | The size of the page in the new window, for `POST` alone. Give both, within the bounds in the image's configuration. Without them, Chrome chooses. |
 | `context` | `"default"` | `"temporary"` opens the window in a context of its own, which shares no login and no cookie with any other. |
 | `wait` | none | Wait for a CDP event such as `DOMContentLoaded`, `load`, `networkAlmostIdle` or `networkIdle`, or for a number of milliseconds up to 60000. With [a list](#wait), the first to come ends the wait. |
 
@@ -53,6 +53,8 @@ The screen keeps its size. To show a page on a screen of another size, resize th
 npx wayuse slot resize 1920x1080
 npx wayuse chrome open https://example.com/
 ```
+
+The tabs and the address bar of a new window come on top of its page. With a page as large as the screen, the window is taller than the screen.
 
 The response is the new tab. Its `id` is the targetId of the Chrome DevTools Protocol, and the other requests take it in their path. Its `openedAt` is the time it was opened. A tab opened by hand or by a page has none.
 

@@ -43,7 +43,6 @@ const fakeSway = () => {
 describe(TITLE, () => {
     // HEADLESS-1 of the recorded sway has no window.
     const unsized: OpenRequest = {url: "about:blank", slot: "HEADLESS-1", context: "default"}
-    const sized: OpenRequest = {...unsized, width: 1024, height: 768}
 
     it("leaves the size of the screen as it is", async () => {
         const {deps, sent} = fakeSway()
@@ -51,10 +50,9 @@ describe(TITLE, () => {
         assert.deepEqual(sent, [])
     })
 
-    it("resizes an added window only to a size that is given", async () => {
+    it("places an added window, and leaves its size to Chrome", async () => {
         const {deps} = fakeSway()
-        assert.equal(await prepareSlot(deps, sized, "add"), "resize set width 1024 px height 768 px, move position 0 0")
-        assert.equal(await prepareSlot(deps, unsized, "add"), "move position 0 0")
+        assert.equal(await prepareSlot(deps, {...unsized, width: 1024, height: 768}, "add"), "move position 0 0")
     })
 
     it("steps an added window down to the right, and back to the corner at the tenth", () => {

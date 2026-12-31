@@ -23,8 +23,8 @@ export type OpenMode = "replace" | "add"
 /** Where the next window goes on a slot that already has `count` of them. */
 export const cascadeOffset = (count: number): number => count % CASCADE_COUNT * CASCADE_STEP
 
-// Runs in the slot's queue before the window exists, and returns the sway commands that size and place it.
-export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, {slot, width, height}: OpenRequest, mode: OpenMode): Promise<string> => {
+// Runs in the slot's queue before the window exists, and returns the sway commands that place it, filling the screen when it replaces the others.
+export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, {slot}: OpenRequest, mode: OpenMode): Promise<string> => {
     if (mode === "replace") {
         await clearSlot(deps, slot)
 
@@ -34,16 +34,14 @@ export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" |
 
     const [windows] = await Promise.all([getSwayWindows(deps.exec), getSlot(deps, slot)])
     const offset = cascadeOffset(windows.get(slot)?.length ?? 0)
-    const move = `move position ${offset} ${offset}`
-    // Without a size, the window has the one Chrome gives it.
-    return width == null ? move : `resize set width ${width} px height ${height} px, ${move}`
+    return `move position ${offset} ${offset}`
 }
 
 /**
  * Opens a new Chrome window on the slot and navigates it, and returns the id of its tab. With request.wait it returns after the first of the events, or after the time from when the page has begun to come. prepare() has the tab before the URL does.
  */
 export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode: OpenMode, prepare?: (targetId: string) => Promise<void>): Promise<string> => {
-    const {slot, url, wait} = request
+    const {slot, url, width, height, wait} = request
     const {exec, contexts, locks, log} = deps
 
     // sway tells this window from any other by a title no other has. A title set later reaches sway too late.
@@ -75,6 +73,8 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
 
                 // Moved even when it is already there: the placement applies on the output it is moved to.
                 await swayCommand(exec, `[con_id=${found.w!.id}] mark --add ${chromeWindowMark(windowId)}, move container to output ${slot}, ${placement}`)
+                // The size is the page's, and Chrome alone knows what its tabs and address bar add to it.
+                if (width != null) await cdp.send("Browser.setContentsSize", {windowId, width, height})
                 log(`${slot} open ${found.w!.id} ${url} appeared on ${found.output}`)
             })
 
