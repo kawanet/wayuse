@@ -23,17 +23,21 @@ export type OpenMode = "replace" | "add"
 /** Where the next window goes on a slot that already has `count` of them. */
 export const cascadeOffset = (count: number): number => count % CASCADE_COUNT * CASCADE_STEP
 
-// Runs in the slot's queue before the window exists, and returns the sway commands that place it, filling the screen when it replaces the others.
-export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, {slot}: OpenRequest, mode: OpenMode): Promise<string> => {
+// sway has no maximize, and fullscreen would hide Chrome's tabs and address bar.
+const FILL = "resize set width 100 ppt height 100 ppt, move position 0 0"
+
+// Runs in the slot's queue before the window exists, and returns the sway commands that place it.
+export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, {slot, width}: OpenRequest, mode: OpenMode): Promise<string> => {
     if (mode === "replace") {
         await clearSlot(deps, slot)
-
-        // sway has no maximize, and fullscreen would hide Chrome's tabs and address bar.
-        return "resize set width 100 ppt height 100 ppt, move position 0 0"
+        return FILL
     }
 
     const [windows] = await Promise.all([getSwayWindows(deps.exec), getSlot(deps, slot)])
-    const offset = cascadeOffset(windows.get(slot)?.length ?? 0)
+    const count = windows.get(slot)?.length ?? 0
+    // Without a size, Chrome takes that of its last window, which may be larger than an empty screen.
+    if (!count && width == null) return FILL
+    const offset = cascadeOffset(count)
     return `move position ${offset} ${offset}`
 }
 

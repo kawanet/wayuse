@@ -284,7 +284,7 @@ export declare namespace WayuseClient {
 
     /** The body of POST /app/chrome/tab/, which opens one more window. */
     interface ChromeWindowRequest extends ChromeOpenRequest {
-        /** The size of the page in the new window, without the tabs and address bar. Give it with height, within the image's screen bounds. Without them, Chrome chooses. */
+        /** The size of the page in the new window, without the tabs and address bar. Give it with height, within the image's screen bounds. Without them, the window fills an empty screen, and Chrome chooses on one with windows. */
         width?: number
         height?: number
     }

@@ -43,7 +43,7 @@ npx wayuse chrome inspect                   # the requests of the page for 10 se
 |---|---|---|
 | `url` | required | `http:`, `https:` or `about:`. |
 | `slot` | the first screen | The screen the window opens on. |
-| `width`, `height` | none | The size of the page in the new window, for `POST` alone. Give both, within the bounds in the image's configuration. Without them, Chrome chooses. |
+| `width`, `height` | none | The size of the page in the new window, for `POST` alone. Give both, within the bounds in the image's configuration. Without them, the window fills an empty screen, and Chrome chooses on one with windows. |
 | `context` | `"default"` | `"temporary"` opens the window in a context of its own, which shares no login and no cookie with any other. |
 | `wait` | none | Wait for a CDP event such as `DOMContentLoaded`, `load`, `networkAlmostIdle` or `networkIdle`, or for a number of milliseconds up to 60000. With [a list](#wait), the first to come ends the wait. |
 

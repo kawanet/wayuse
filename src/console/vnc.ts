@@ -39,7 +39,7 @@ const setState = (name: State, message: string = STATES[name].message ?? ""): vo
 }
 
 // A person who opens an empty screen wants something on it. POST adds a window, where PUT would close one opened meanwhile.
-// Chrome chooses its size. A size is that of the page, and a page as large as the screen would not fit.
+// Without a size, the window fills the empty screen.
 const openIfEmpty = async (): Promise<void> => {
     const slot = await client.getSlot(SLOT)
     if (slot.sway.windows.length) return
