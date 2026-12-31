@@ -54,7 +54,7 @@ npx wayuse slot resize 1920x1080
 npx wayuse chrome open https://example.com/
 ```
 
-The tabs and the address bar of a new window come on top of its page. With a page as large as the screen, the window is taller than the screen.
+The tabs and the address bar of a new window come on top of its page. With a page as large as the screen, the window is taller than the screen. Chrome makes no window narrower than 500 pixels.
 
 The response is the new tab. Its `id` is the targetId of the Chrome DevTools Protocol, and the other requests take it in their path. Its `openedAt` is the time it was opened. A tab opened by hand or by a page has none.
 
