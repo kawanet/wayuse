@@ -42,6 +42,18 @@
     "wayuse"
   ],
   "license": "MIT",
+  "peerDependencies": {
+    "@wayuse/build": "^0.10",
+    "@wayuse/server": "^0.10"
+  },
+  "peerDependenciesMeta": {
+    "@wayuse/build": {
+      "optional": true
+    },
+    "@wayuse/server": {
+      "optional": true
+    }
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kawanet/wayuse.git",
