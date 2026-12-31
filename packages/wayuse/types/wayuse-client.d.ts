@@ -270,19 +270,23 @@ export declare namespace WayuseClient {
     /** "temporary" is a context the server made for one window. "other" is any it did not make, such as an incognito window. */
     type ChromeContext = "default" | "temporary" | "other"
 
-    /** The body of PUT and POST /app/chrome/tab/. */
+    /** The body of PUT /app/chrome/tab/, which shows the URL on the whole screen. */
     interface ChromeOpenRequest {
         /** http:, https: or about: */
         url: string
         /** Default: the first slot. */
         slot?: string
-        /** The screen's size for PUT, or the new window's size for POST. Give it with height, within the image's screen bounds. Without them, the screen keeps its size. */
-        width?: number
-        height?: number
         /** "temporary" shares no login and no cookie with any other window. Default: "default". */
         context?: "default" | "temporary"
         /** As ChromeWaitOptions has it, for the page that opens. */
         wait?: ChromeWaitOptions["wait"]
+    }
+
+    /** The body of POST /app/chrome/tab/, which opens one more window. */
+    interface ChromeWindowRequest extends ChromeOpenRequest {
+        /** The new window's size. Give it with height, within the image's screen bounds. Without them, Chrome chooses. */
+        width?: number
+        height?: number
     }
 
     interface ChromeWaitOptions {
@@ -304,7 +308,7 @@ export declare namespace WayuseClient {
      * The first message to the WebSocket at /app/chrome/hold, as JSON. It opens a new window, as POST /app/chrome/tab/ does.
      * The server answers with the ChromeTab, and closes the window as the WebSocket closes. As the tab closes, so does the WebSocket.
      */
-    interface ChromeHoldRequest extends ChromeOpenRequest {
+    interface ChromeHoldRequest extends ChromeWindowRequest {
         /** A name for the tab while the WebSocket is open: "@" and letters, digits or any of ". _ - : +". The requests for a tab take it in place of the id. */
         tab?: string
         /** The viewport of the tab while the WebSocket is open. Default: the window's. */
@@ -508,7 +512,7 @@ export declare namespace WayuseClient {
         /** Shows the URL full screen, and closes every other window on the slot. With a size, the screen changes to it. */
         openChromeTab(request: ChromeOpenRequest): Promise<ChromeTab>
         /** Opens the URL in a new window, and keeps the others on the slot. With a size, the window opens at it. */
-        addChromeTab(request: ChromeOpenRequest): Promise<ChromeTab>
+        addChromeTab(request: ChromeWindowRequest): Promise<ChromeTab>
         /** Resolves to the tab as it was before it closed. */
         closeChromeTab(id: string): Promise<ChromeTab>
         /** A JPEG of what the tab shows. */

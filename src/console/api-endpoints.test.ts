@@ -32,7 +32,8 @@ describe(TITLE, () => {
         assert.deepEqual(requestOf(find("POST slot/:slot/click"), VALUES), {method: "POST", path: "slot/HEADLESS-2/click", body: {x: 100, y: 200, button: "ctrl+button1"}})
         assert.deepEqual(requestOf(find("POST slot/:slot/resize"), VALUES), {method: "POST", path: "slot/HEADLESS-2/resize", body: {width: 1024, height: 768}})
         assert.deepEqual(requestOf(find("POST ssh/authorized_keys"), VALUES), {method: "POST", path: "ssh/authorized_keys", body: {key: VALUES.key}})
-        assert.deepEqual(requestOf(find("PUT app/chrome/tab/"), VALUES).body, {url: VALUES.url, slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary"})
+        assert.deepEqual(requestOf(find("PUT app/chrome/tab/"), VALUES).body, {url: VALUES.url, slot: "HEADLESS-2", context: "temporary"})
+        assert.deepEqual(requestOf(find("POST app/chrome/tab/"), VALUES).body, {url: VALUES.url, slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary"})
     })
 
     it("puts a selector into the query, and leaves an empty one out", () => {
@@ -79,7 +80,8 @@ describe(TITLE, () => {
     })
 
     it("drops an option whose value is empty, and keeps an empty argument", () => {
-        assert.equal(cliOf(find("PUT app/chrome/tab/"), {url: "about:blank", width: "1024"}), "npx wayuse chrome open about:blank")
+        assert.equal(cliOf(find("PUT app/chrome/tab/"), {url: "about:blank", width: "1024", height: "768"}), "npx wayuse chrome open about:blank")
+        assert.equal(cliOf(find("POST app/chrome/tab/"), {url: "about:blank", width: "1024"}), "npx wayuse chrome open about:blank --new-window")
         assert.equal(cliOf(find("PUT clipboard"), {text: ""}), "printf %s '' | npx wayuse clipboard set")
     })
 

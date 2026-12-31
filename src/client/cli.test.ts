@@ -84,7 +84,7 @@ describe(TITLE, () => {
     })
 
     it("checks the arguments of a command before it calls the server", async () => {
-        for (const args of [["chrome", "open"], ["chrome", "open", "about:blank", "--size", "1280"], ["chrome", "open", "about:blank", "--tab", "@phone"], ["chrome", "click", "10"], ["chrome", "click", "a", "b", "--tab", "x"], ["chrome", "eval", "--tab", "x"], ["slot", "click", "1"], ["slot", "key"], ["slot", "resize"], ["slot", "resize", "1280"], ["slot", "resize", "1280", "960"], ["clipboard", "set"]]) {
+        for (const args of [["chrome", "open"], ["chrome", "open", "about:blank", "--size", "1280x960"], ["chrome", "open", "about:blank", "--new-window", "--size", "1280"], ["chrome", "open", "about:blank", "--tab", "@phone"], ["chrome", "click", "10"], ["chrome", "click", "a", "b", "--tab", "x"], ["chrome", "eval", "--tab", "x"], ["slot", "click", "1"], ["slot", "key"], ["slot", "resize"], ["slot", "resize", "1280"], ["slot", "resize", "1280", "960"], ["clipboard", "set"]]) {
             const {code, stderr} = await run(args)
             assert.equal(code, 95, args.join(" "))
             assert.match(stderr, /^(chrome \w+|slot \w+|clipboard set|--size) takes /, args.join(" "))

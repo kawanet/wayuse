@@ -79,10 +79,12 @@ Screens and clipboard:
 
 Chrome:
   chrome list                     list tabs
-  chrome open <url> [--slot <slot>] [--size <width>x<height>] [--context temporary]
-                    [--new-window] [--wait <event|msec>]...
+  chrome open <url> [--slot <slot>] [--context temporary] [--wait <event|msec>]...
                                   open the URL full screen, replacing all windows on the slot
-                                  --new-window keeps existing windows and applies --size to the new one
+  chrome open <url> --new-window [--slot <slot>] [--size <width>x<height>]
+                    [--context temporary] [--wait <event|msec>]...
+                                  open the URL in a new window, keeping existing windows
+                                  --size is that of the window, with its tabs and address bar
   chrome open <url> --hold-window [--tab <@name>] [--viewport <width>x<height>[x<scale>]]
                     [--user-agent <text>] [--max-time <msec>] [--slot <slot>]
                     [--size <width>x<height>] [--context temporary] [--wait <event|msec>]...
