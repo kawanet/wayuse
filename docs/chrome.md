@@ -122,6 +122,7 @@ The server answers with the new tab. The window closes as the WebSocket closes.
 
 - The items have the names of `Emulation.setDeviceMetricsOverride` and `Emulation.setUserAgentOverride` of the Chrome DevTools Protocol.
 - With `userAgent` and no `userAgentMetadata`, Chrome sends no client hints, as Safari does.
+- Chrome puts `navigator.platform` back to its own as another client leaves the tab, as after `chrome show` or `chrome eval`. The next page load has the device's again.
 - `@wayuse/build/devices/` has `windows`, `mac`, `iphone15pro` and `pixel9a`. They are samples taken from real devices, so their versions grow old.
 - The devices are baked into the image. Build it again after a change.
 

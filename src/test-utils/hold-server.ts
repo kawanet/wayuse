@@ -14,7 +14,7 @@ import {fakeExec} from "./fake-server.ts"
 
 // The devices of the image of the server.
 const DEVICES = {
-    phone: {width: 393, height: 852, deviceScaleFactor: 2, mobile: true, userAgent: "Mozilla/5.0 (iPhone)"},
+    phone: {width: 393, height: 852, deviceScaleFactor: 2, mobile: true, userAgent: "Mozilla/5.0 (iPhone)", platform: "iPhone"},
     screen: {width: 393, height: 852},
     agent: {userAgent: "Mozilla/5.0 (iPhone)"},
     language: {acceptLanguage: "ja,en"},

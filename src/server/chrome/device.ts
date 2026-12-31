@@ -12,14 +12,22 @@ export const hasMetrics = ({width, deviceScaleFactor, mobile}: Device): boolean 
 export const setMetrics = (cdp: CDP, sessionId: string, {width = 0, height = 0, deviceScaleFactor = 0, mobile = false}: Device): Promise<unknown> =>
     cdp.send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor, mobile}, sessionId)
 
+// An empty userAgent leaves Chrome's own.
+const sendAgent = (cdp: CDP, sessionId: string, {userAgent = "", acceptLanguage, platform, userAgentMetadata}: Device): Promise<unknown> =>
+    cdp.send("Emulation.setUserAgentOverride", {userAgent, acceptLanguage, platform, userAgentMetadata}, sessionId)
+
+/** Chrome puts navigator.platform back to its own as another session leaves the tab, so this sets it again. */
+export const restorePlatform = async (cdp: CDP, sessionId: string, device: Device): Promise<void> => {
+    if (device.platform != null) await sendAgent(cdp, sessionId, device)
+}
+
 /** Sets who the tab says it is, in its frames of other sites too. */
-export const setUserAgent = async (cdp: CDP, page: string, {userAgent, acceptLanguage, platform, userAgentMetadata}: Device): Promise<void> => {
+export const setUserAgent = async (cdp: CDP, page: string, device: Device): Promise<void> => {
+    const {userAgent, acceptLanguage, platform} = device
     if (userAgent == null && acceptLanguage == null && platform == null) return
 
-    // An empty userAgent leaves Chrome's own.
-    const params = {userAgent: userAgent ?? "", acceptLanguage, platform, userAgentMetadata}
     const set = (sessionId: string) => [
-        cdp.send("Emulation.setUserAgentOverride", params, sessionId),
+        sendAgent(cdp, sessionId, device),
         cdp.send("Target.setAutoAttach", {autoAttach: true, waitForDebuggerOnStart: true, flatten: true}, sessionId),
     ]
     // A frame of another site has a session of its own, and is held until it has the User-Agent too. A session without a parent is a capture's.

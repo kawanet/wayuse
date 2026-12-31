@@ -50,7 +50,8 @@ describe(TITLE, () => {
         }
         const {run, opened} = await setup(t, {"Emulation.setDeviceMetricsOverride": keep, "Emulation.setUserAgentOverride": keep})
         assert.equal(await run("--device", "phone", "--max-time", "50"), 0)
-        assert.deepEqual(set, [{userAgent: "Mozilla/5.0 (iPhone)"}, {width: 393, height: 852, deviceScaleFactor: 2, mobile: true}])
+        const agent = {userAgent: "Mozilla/5.0 (iPhone)", platform: "iPhone"}
+        assert.deepEqual(set, [agent, {width: 393, height: 852, deviceScaleFactor: 2, mobile: true}, agent])
         assert.equal(opened(), false)
     })
 

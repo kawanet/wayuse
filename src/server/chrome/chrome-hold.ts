@@ -6,7 +6,7 @@ import {closeChromeTab} from "./chrome-close.ts"
 import {openChromeTab} from "./chrome-open.ts"
 import type {OpenRequest} from "./chrome-request.ts"
 import {type ChromeDeps, findChromeTab} from "./chrome-tab.ts"
-import {hasMetrics, setMetrics, setUserAgent} from "./device.ts"
+import {hasMetrics, restorePlatform, setMetrics, setUserAgent} from "./device.ts"
 import type {TakenName} from "./tab-names.ts"
 import type {Shown} from "./viewport.ts"
 
@@ -52,6 +52,7 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
 
     const cdp = await connectCDP(deps.cdpOrigin, () => leave(new HttpError(503, "Chrome closed the connection")))
     let id: string | undefined
+    let page: string | undefined
     let name: TakenName | undefined
     let timer: NodeJS.Timeout | undefined
 
@@ -60,6 +61,7 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         if (over) throw new Error("The client has left")
         id = targetId
         const {sessionId} = await cdp.send<{sessionId: string}>("Target.attachToTarget", {targetId, flatten: true})
+        page = sessionId
         cdp.on("Target.detachedFromTarget", params => params.sessionId === sessionId && end())
         await setUserAgent(cdp, sessionId, device)
         if (!hasMetrics(device)) return
@@ -74,8 +76,10 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         const opened = await openChromeTab(deps, request, "add", prepare)
         if (over) return
         name?.assign(opened)
+        // It takes a session of its own to the tab.
         const tab = await findChromeTab(deps, opened)
         if (over) return
+        await restorePlatform(cdp, page!, device)
         ws.send(JSON.stringify(tab))
         if (maxTime) timer = setTimeout(() => end(), maxTime)
     }

@@ -119,8 +119,12 @@ describe(TITLE, () => {
         await started()
         assert.deepEqual(set, {
             layout: {width: 393, height: 852, deviceScaleFactor: 2, mobile: true},
-            userAgent: {userAgent: "Mozilla/5.0 (iPhone)"},
+            userAgent: {userAgent: "Mozilla/5.0 (iPhone)", platform: "iPhone"},
         })
+        // Set again once the server has let go of the session that found the tab, for navigator.platform.
+        const overrides = sent.flatMap((line, i) => line === "page Emulation.setUserAgentOverride" ? [i] : [])
+        assert.equal(overrides.length, 2)
+        assert.ok(overrides[1]! > sent.lastIndexOf("- Target.getTargets"))
         // The window has the device's size too, though no screen may be that narrow.
         assert.deepEqual(sizes, [{windowId: 1, width: 393, height: 852}])
         assert.deepEqual(holds.get(TAB_ID)?.viewport, {width: 393, height: 852})
