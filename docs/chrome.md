@@ -116,7 +116,7 @@ The server answers with the new tab. The window closes as the WebSocket closes.
 | `deviceScaleFactor` | The `devicePixelRatio`, from 1 to 4. A capture of 393x852 at 3 has 1179x2556 pixels. |
 | `mobile` | `true` lays the page out as on a phone. |
 | `userAgent` | The User-Agent. |
-| `acceptLanguage` | The `Accept-Language` header and `navigator.languages`. |
+| `acceptLanguage` | The `Accept-Language` header and `navigator.languages`, as `ja,en-US`. Chrome adds the `q` weights. |
 | `platform` | `navigator.platform`. |
 | `userAgentMetadata` | The client hints, as `Sec-CH-UA-Platform` and `navigator.userAgentData` have them. It needs `userAgent`. |
 

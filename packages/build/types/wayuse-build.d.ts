@@ -99,7 +99,7 @@ export declare namespace WayuseBuild {
         /** The page is laid out as on a phone. */
         mobile?: boolean
         userAgent?: string
-        /** As the Accept-Language header and navigator.languages have it. */
+        /** Languages for the Accept-Language header and navigator.languages, as "ja,en-US". Chrome adds the q weights. */
         acceptLanguage?: string
         /** What navigator.platform returns. */
         platform?: string
