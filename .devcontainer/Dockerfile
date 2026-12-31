@@ -48,7 +48,7 @@ RUN groupadd -r wayusers && \
     usermod -aG wayusers wayuse && \
     install -d -m 730 -o root -g wayusers /run/wayuse
 
-RUN install -d /etc/xdg/wayuse/prestart.d /etc/xdg/wayuse/poststart.d /etc/xdg/wayuse/service.d
+RUN install -d /etc/xdg/wayuse/environment.d /etc/xdg/wayuse/prestart.d /etc/xdg/wayuse/poststart.d /etc/xdg/wayuse/service.d
 
 RUN echo "wayuse ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/wayuse && \
     chmod 440 /etc/sudoers.d/wayuse
