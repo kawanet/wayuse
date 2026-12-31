@@ -4,7 +4,8 @@ import {hasScreen} from "../../config/features.ts"
 import type {ServerDeps} from "../deps.ts"
 import {HttpError} from "../http-error.ts"
 import {clickSlot, keySlot} from "./slot-input.ts"
-import {captureSlot, clearSlot, getSlot, getSlots} from "./slot.ts"
+import {checkSlotSize} from "./slot-size.ts"
+import {captureSlot, clearSlot, getSlot, getSlots, resizeSlot} from "./slot.ts"
 
 /**
  * The routes of /slot/: what sway, wayvnc and grim do for a screen, whatever application is on it.
@@ -54,6 +55,18 @@ export const createSlotApp = (deps: ServerDeps): Hono => {
         if (typeof keys !== "string" || !keys.trim()) throw new HttpError(400, `Invalid keys: ${JSON.stringify(keys)}`)
 
         await deps.locks.withSlot(id, () => keySlot(deps, id, keys))
+        return c.json(await getSlot(deps, id))
+    })
+
+    app.post("/slot/:id/resize", async c => {
+        const id = c.req.param("id")
+        const {width, height} = ((await c.req.json().catch(() => undefined)) ?? {}) as Record<string, unknown>
+        const size = checkSlotSize(deps.config.screen!, width, height)
+
+        await deps.locks.withSlot(id, async () => {
+            await getSlot(deps, id)
+            await resizeSlot(deps, id, size)
+        })
         return c.json(await getSlot(deps, id))
     })
 

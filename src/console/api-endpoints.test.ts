@@ -30,6 +30,7 @@ describe(TITLE, () => {
     it("puts the values into the path, and into the body as numbers where they are", () => {
         assert.deepEqual(requestOf(find("GET slot/:slot/capture.png"), VALUES), {method: "GET", path: "slot/HEADLESS-2/capture.png"})
         assert.deepEqual(requestOf(find("POST slot/:slot/click"), VALUES), {method: "POST", path: "slot/HEADLESS-2/click", body: {x: 100, y: 200, button: "ctrl+button1"}})
+        assert.deepEqual(requestOf(find("POST slot/:slot/resize"), VALUES), {method: "POST", path: "slot/HEADLESS-2/resize", body: {width: 1024, height: 768}})
         assert.deepEqual(requestOf(find("POST ssh/authorized_keys"), VALUES), {method: "POST", path: "ssh/authorized_keys", body: {key: VALUES.key}})
         assert.deepEqual(requestOf(find("PUT app/chrome/tab/"), VALUES).body, {url: VALUES.url, slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary"})
     })
@@ -61,6 +62,8 @@ describe(TITLE, () => {
     it("writes the wayuse command, with quotes where a shell needs them", () => {
         assert.equal(cliOf(find("GET slot/"), VALUES), "npx wayuse slot list")
         assert.equal(cliOf(find("POST slot/:slot/key"), VALUES), "npx wayuse slot key 'ctrl+l .. Return' --slot HEADLESS-2")
+        assert.equal(cliOf(find("POST slot/:slot/resize"), VALUES), "npx wayuse slot resize 1024x768 --slot HEADLESS-2")
+        assert.equal(cliOf(find("POST slot/:slot/resize"), {slot: "HEADLESS-2", width: "1024", height: ""}), "npx wayuse slot resize --slot HEADLESS-2")
         assert.equal(cliOf(find("PUT clipboard"), VALUES), `printf %s 'it'\\''s a text' | npx wayuse clipboard set`)
         assert.equal(cliOf(find("POST app/chrome/tab/"), VALUES), "npx wayuse chrome open 'https://example.test/?a=1&b=2' --new-window --slot HEADLESS-2 --size 1024x768 --context temporary")
         assert.equal(cliOf(find("POST ssh/authorized_keys"), VALUES), undefined)

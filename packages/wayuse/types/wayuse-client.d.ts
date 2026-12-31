@@ -129,6 +129,14 @@ export declare namespace WayuseClient {
         button?: string
     }
 
+    /** The body of POST /slot/:id/resize. */
+    interface SlotResizeRequest {
+        /** From screen.minWidth to screen.maxWidth of the configuration. */
+        width: number
+        /** From screen.minHeight to screen.maxHeight of the configuration. */
+        height: number
+    }
+
     /** A ticket that stands in for the token once, where a WebSocket cannot carry one. */
     interface AuthTicket {
         /** What the WebSocket offers as its subprotocols, as they are: ["v1.wayuse", "ticket.<UUID>"]. */
@@ -480,6 +488,8 @@ export declare namespace WayuseClient {
         clickSlot(id: string, request: SlotClickRequest): Promise<Slot>
         /** Sends keys in the notation of sway's bindsym, separated by spaces: "ctrl+l .. ctrl+v .. Return". Two to ten dots pause for 100ms each. */
         keySlot(id: string, keys: string): Promise<Slot>
+        /** Changes the size of the screen. The windows on it keep theirs. */
+        resizeSlot(id: string, request: SlotResizeRequest): Promise<Slot>
 
         /** A ticket that stands in for the token on one WebSocket. It names no screen: the URL below does. */
         createAuthTicket(): Promise<AuthTicket>

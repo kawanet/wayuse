@@ -72,6 +72,7 @@ export const createClient: typeof declared.createClient = ({url, token, fetch: f
         clearSlot: id => json(slotPath(id), "DELETE"),
         clickSlot: (id, request) => json(`${slotPath(id)}/click`, "POST", request),
         keySlot: (id, keys) => json(`${slotPath(id)}/key`, "POST", {keys}),
+        resizeSlot: (id, request) => json(`${slotPath(id)}/resize`, "POST", request),
 
         createAuthTicket: () => json("auth/ticket", "POST"),
 
