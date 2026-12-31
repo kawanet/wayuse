@@ -11,7 +11,7 @@ import {execCommand, runNamedCommand} from "./cli-exec.ts"
 import {type CLIIO, type CommandHandler, EXIT_FAILURE, NoSubcommandError, UsageError, extendIO} from "./cli-io.ts"
 import {jwtCommand} from "./cli-jwt.ts"
 import {packageOf, runPackage} from "./cli-package.ts"
-import {profileFileOf} from "./cli-profile.ts"
+import {profileFileOf, withEnvFiles} from "./cli-profile.ts"
 import {slotCommand} from "./cli-slot.ts"
 import {sshKeyCommand} from "./cli-ssh-key.ts"
 import {sshProxyCommand} from "./cli-ssh-proxy.ts"
@@ -45,6 +45,7 @@ const COMMANDS: Record<Command, CommandHandler> = {
 // The options before the command, which are those of wayuse itself. -h and -v take no command.
 const GLOBAL = {
     profile: {type: "string", multiple: true},
+    "env-file": {type: "string", multiple: true},
     version: {type: "boolean", short: "v"},
     help: {type: "boolean", short: "h"},
 } as const
@@ -53,7 +54,7 @@ const dispatch = async (command: string, args: string[], io: CLIIO): Promise<num
     if (command === "help") return await runHelp(args, io)
 
     if (isCommand(command)) {
-        if (soleOptionOf(args) !== "help") return await COMMANDS[command](args, io)
+        if (soleOptionOf(args) !== "help") return await COMMANDS[command](args, withEnvFiles(io))
         io.stdout.write(usageOf(command))
         return 0
     }
@@ -87,9 +88,9 @@ const runCommand = async (options: string[], command: string | undefined, args: 
         return EXIT_FAILURE
     }
 
-    // Neither --help nor --version reads a file, so they answer without the one of a profile too.
-    const profiles = soleOptionOf(args) ? [] : (global.profile ?? []).map(name => profileFileOf(name, io.env))
-    return await dispatch(command, args, extendIO(io, {profiles}))
+    // Neither --help nor --version reads a file, so they answer without a file that is missing too.
+    const envFiles = soleOptionOf(args) ? [] : [...(global.profile ?? []).map(name => profileFileOf(name, io.env)), ...global["env-file"] ?? []]
+    return await dispatch(command, args, extendIO(io, {envFiles}))
 }
 
 // Where the help for a wrong command line is.

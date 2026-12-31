@@ -27,7 +27,7 @@ chmod 600 ~/.config/wayuse/production.env
 
 ## THE OPTION
 
-Place `--profile` before the command and `--env-file` after it.
+Place `--profile` and `--env-file` before the command.
 For each variable, the environment takes precedence over `--env-file`, which takes precedence over profiles.
 Within each group, the last file wins. For example, load a signing key and a server URL together.
 
@@ -45,17 +45,17 @@ Client commands read `default.env` if it exists and you specify neither `--profi
 ```sh
 npx wayuse status                           # reads ~/.config/wayuse/default.env
 npx wayuse --profile production status      # reads production.env alone
-npx wayuse status --env-file .env           # reads .env alone
+npx wayuse --env-file .env status           # reads .env alone
 ```
 
-`wayuse build` reads only the files you specify. It receives each profile as an `--env-file`.
+`wayuse build` and `wayuse server` read only the files you specify. The variables are set before the command starts.
 
 ## KEYS
 
 | File under `~/.config/wayuse/` | Contents | How to read it |
 |---|---|---|
 | `sign.env` | Private and public keys | `wayuse --profile sign jwt sign --sub alice` |
-| `server.env` | Public key only | `wayuse-server --env-file ~/.config/wayuse/server.env` |
+| `server.env` | Public key only | `wayuse --profile server server` |
 | `default.env` | Token | The client reads it by default. |
 
 Only `default.env` is read automatically. See [Tokens](tokens.md) to create these files.

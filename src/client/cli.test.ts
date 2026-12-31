@@ -217,7 +217,7 @@ describe(TITLE, () => {
 
             // Nothing is exported here, so the token comes from the file alone.
             const env: Env = {}
-            const {code, stdout} = await run(["auth", "me", "--env-file", file], env)
+            const {code, stdout} = await run(["--env-file", file, "auth", "me"], env)
             assert.equal(code, 0)
             assert.equal(JSON.parse(stdout).sub, "user@example.test")
 
@@ -225,7 +225,7 @@ describe(TITLE, () => {
             assert.deepEqual(env, {})
 
             // What the environment carries wins, and this token the server refuses.
-            const {code: refused} = await run(["auth", "me", "--env-file", file], {WAYUSE_JWT: "nonsense"})
+            const {code: refused} = await run(["--env-file", file, "auth", "me"], {WAYUSE_JWT: "nonsense"})
             assert.equal(refused, 95)
         } finally {
             await rm(dir, {recursive: true, force: true})
@@ -235,7 +235,7 @@ describe(TITLE, () => {
     // The arguments are well formed, so the usage would only bury the one line that matters.
     it("ends a file it cannot read in that line alone, with exit code 95", async () => {
         const missing = join(tmpdir(), "wayuse-nosuch", ".env")
-        const {code, stdout, stderr} = await run(["auth", "me", "--env-file", missing], {})
+        const {code, stdout, stderr} = await run(["--env-file", missing, "auth", "me"], {})
         assert.deepEqual({code, stdout, stderr}, {code: 95, stdout: "", stderr: `${missing}: not found\n`})
     })
 

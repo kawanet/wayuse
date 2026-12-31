@@ -21,7 +21,6 @@ Usage: wayuse-server [options]
   -p, --port <port>    listen on this port (default: 9580)
   -c, --config <file>  read the generated configuration (default: /opt/wayuse/wayuse.config.json)
   --htdocs <dir>       serve public files from this directory (default: /opt/wayuse/htdocs)
-  --env-file <file>    load environment variables from a file (repeatable)
   -v, --version        show the package version
   -h, --help           show this help
 Environment:

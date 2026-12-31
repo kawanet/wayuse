@@ -88,13 +88,13 @@ describe(TITLE, () => {
             await writeFile(third, "WAYUSE_URL=http://third.test/\n")
 
             const callerEnv: Record<string, string | undefined> = {}
-            const dashFirst = await run(["jwt", "sign", "--env-file", first, `--env-file=${second}`, "--sub", "alice", "--format", "url"], callerEnv, dir)
+            const dashFirst = await run(["--env-file", first, `--env-file=${second}`, "jwt", "sign", "--sub", "alice", "--format", "url"], callerEnv, dir)
             assert.equal(dashFirst.code, 0)
             assert.equal(dashFirst.stderr, "")
             assert.equal("WAYUSE_JWT_PRIVATE_KEY" in callerEnv, false)
             assert.match(dashFirst.stdout, /^http:\/\/second\.test\/console\/#!\?jwt=/)
 
-            const afterWins = await run(["jwt", "sign", "--env-file", first, `--env-file=${second}`, "--env-file", third, "--sub", "alice", "--format", "url"], callerEnv, dir)
+            const afterWins = await run(["--env-file", first, `--env-file=${second}`, "--env-file", third, "jwt", "sign", "--sub", "alice", "--format", "url"], callerEnv, dir)
             assert.equal(afterWins.code, 0)
             assert.equal(afterWins.stderr, "")
             assert.match(afterWins.stdout, /^http:\/\/third\.test\/console\/#!\?jwt=/)

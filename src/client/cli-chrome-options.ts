@@ -1,7 +1,6 @@
-import {ENV_FILE_OPTION, UsageError} from "./cli-io.ts"
+import {UsageError} from "./cli-io.ts"
 
 export const CHROME_OPTIONS = {
-    ...ENV_FILE_OPTION,
     format: {type: "string"},
     output: {type: "string", short: "o"},
     slot: {type: "string"},
@@ -46,7 +45,7 @@ export const checkChromeOptions = (command: string | undefined, values: Partial<
     const takes = TAKES.get(command)
     if (!takes) return
     // The formats are checked by the command too, and elsewhere.
-    const known: Option[] = ["env-file", "format", ...takes]
+    const known: Option[] = ["format", ...takes]
     const other = (Object.keys(values) as Option[]).find(name => !known.includes(name))
     if (other) throw new UsageError(`chrome ${command} takes no --${other}`)
 }

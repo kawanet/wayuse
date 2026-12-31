@@ -2,15 +2,14 @@ import {readFile} from "node:fs/promises"
 import {parseArgs} from "node:util"
 import {pathFrom} from "../utils/path-from.ts"
 import {clientOf} from "./cli-api.ts"
-import {type CommandHandler, ENV_FILE_OPTION, UsageError, unknownCommand} from "./cli-io.ts"
-import {withEnvFiles} from "./cli-profile.ts"
+import {type CommandHandler, UsageError, unknownCommand} from "./cli-io.ts"
 
 /** The ssh-key commands: the public keys SSH lets into the container. */
 export const sshKeyCommand: CommandHandler = async (args, io) => {
-    const {positionals: [command, file, ...rest], values} = parseArgs({args, allowPositionals: true, options: ENV_FILE_OPTION})
+    const {positionals: [command, file, ...rest]} = parseArgs({args, allowPositionals: true, options: {}})
     if (command !== "add") throw unknownCommand("ssh-key", command)
     if (file == null || rest.length) throw new UsageError("ssh-key add takes one public key file")
-    const client = clientOf(withEnvFiles(io, values["env-file"]))
+    const client = clientOf(io)
 
     const key = await readFile(pathFrom(io.cwd, file), "utf8")
     // A private key file has such a line, and it would not leave this machine.

@@ -20,7 +20,13 @@ describe(TITLE, () => {
         assert.match(format.stderr, /^Unknown option '--format'/)
         assert.match((await run(["--slot", "HEADLESS-2", "slot", "show"])).stderr, /^Unknown option '--slot'/)
         assert.match((await run(["-t", "exec", "ls"])).stderr, /^Unknown option '-t'/)
-        assert.match((await run(["--env-file", ".env", "status"])).stderr, /^Unknown option '--env-file'/)
-        assert.match((await run(["--env-file=.env", "build"])).stderr, /^Unknown option '--env-file'/)
+    })
+
+    it("takes --env-file before the command alone", async () => {
+        for (const args of [["status"], ["chrome", "list"], ["exec"], ["run"], ["ssh-key", "add", "key.pub"], ["ssh-proxy"]]) {
+            const {code, stderr} = await run([args[0]!, "--env-file", ".env", ...args.slice(1)])
+            assert.equal(code, 95, args[0])
+            assert.match(stderr, /^Unknown option '--env-file'/, args[0])
+        }
     })
 })
