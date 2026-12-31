@@ -9,6 +9,10 @@ export default defineConfig({
     output: {
         dir: "docker/wayuse",
     },
+    docker: {
+        // The server verifies tokens with the key the host has.
+        env: {WAYUSE_JWT_PUBLIC_KEY: true},
+    },
     apps: {
         chrome: {},
     },
