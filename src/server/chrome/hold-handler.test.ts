@@ -125,6 +125,8 @@ describe(TITLE, () => {
         const overrides = sent.flatMap((line, i) => line === "page Emulation.setUserAgentOverride" ? [i] : [])
         assert.equal(overrides.length, 2)
         assert.ok(overrides[1]! > sent.lastIndexOf("- Target.getTargets"))
+        // The session that navigates is there before the one of the device, or the first page would not have its platform.
+        assert.equal(sent.slice(0, overrides[0]).filter(line => line === "- Target.attachToTarget").length, 2)
         // The window has the device's size too, though no screen may be that narrow.
         assert.deepEqual(sizes, [{windowId: 1, width: 393, height: 852}])
         assert.deepEqual(holds.get(TAB_ID)?.viewport, {width: 393, height: 852})

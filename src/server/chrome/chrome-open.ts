@@ -82,8 +82,9 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
                 log(`${slot} open ${found.w!.id} ${url} appeared on ${found.output}`)
             })
 
-            await prepare?.(targetId!)
             const {sessionId} = await cdp.send("Target.attachToTarget", {targetId, flatten: true})
+            // After the attach above, as a navigation takes navigator.platform from the session that came last.
+            await prepare?.(targetId!)
             const lifecycle = wait?.events.length ? await watchLifecycle(cdp, sessionId) : undefined
             const navigated = cdp.send("Page.navigate", {url}, sessionId).catch(error => log(`${slot} ${error}`))
 
