@@ -51,6 +51,7 @@ For each phase, the container runs scripts from `/opt/wayuse/` (image) then `/et
 
 | Directory | When its `*.sh` run | If one fails |
 |---|---|---|
+| `environment.d/` | Before everything else, read into the start script with `.`. | The container ends. |
 | `prestart.d/` | Before the services, one at a time. | The container ends. |
 | `poststart.d/` | In the background alongside the services. | The log names it. |
 | `service.d/` | Under the process supervisor. | It is started again. |
@@ -58,7 +59,8 @@ For each phase, the container runs scripts from `/opt/wayuse/` (image) then `/et
 With [SSH](terminal.md#ssh) enabled, `/opt/wayuse/prestart.d/ssh-host-key.sh` creates the host key once in `~/.config/wayuse/ssh/`. Containers sharing the home volume also share this identity.
 
 Scripts run at every start as the configured user (`wayuse` by default) with the container environment.
-A file is run as `bash <file>`, so no mode of its own is needed, and a name that does not end in `.sh` is left alone.
+A file needs no mode of its own, and a name that does not end in `.sh` is left alone.
+Outside `environment.d`, a file is run as `bash <file>`.
 In the two `service.d` directories, a name with a space in it is left alone as well, and the log names it.
 The screen is not there yet while `prestart.d` runs, so what needs the screen goes in one of the others.
 
@@ -80,7 +82,7 @@ npx wayuse build
 docker compose --env-file ~/.config/wayuse/server.env up -d --build
 ```
 
-Or it mounts a directory of its own over one of the three, and builds nothing:
+Or it mounts a directory of its own over one of them, and builds nothing:
 
 ```yaml
 services:
@@ -94,6 +96,20 @@ services:
 ```sh
 docker/wayuse/docker-run.sh -v "$PWD/poststart.d:/etc/xdg/wayuse/poststart.d:ro"
 ```
+
+## ENVIRONMENT FILES
+
+A file in `environment.d/` sets variables for the whole container. Every variable it sets is exported:
+
+```sh
+# /etc/xdg/wayuse/environment.d/10-project.sh
+EDITOR=nano
+TZ=${TZ:-Asia/Tokyo}
+```
+
+The services have them, and so does what `wayuse exec` and `wayuse run` start. SSH has them with [`inheritContext`](terminal.md#ssh). `docker compose exec` and the terminal of an editor do not.
+
+The file is a shell script, so it wins over the environment of the container, `docker run -e` among it. Write `NAME=${NAME:-value}` to keep a value that the container was given.
 
 ## DOCKER RUN
 

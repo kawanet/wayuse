@@ -259,7 +259,7 @@ describe(TITLE, () => {
     it("makes the directories a project drops its own scripts into, and looks in each of them", () => {
         const start = readFileSync(new URL("../../packages/build/rootfs/opt/wayuse/bin/container-start.sh", import.meta.url), "utf8")
         const made = generatedFilesOf(uidConfig)["Dockerfile"]!.match(/^RUN install -d (\/etc\/.+)$/m)![1]!.split(" ")
-        assert.deepEqual(made, ["/etc/xdg/wayuse/prestart.d", "/etc/xdg/wayuse/poststart.d", "/etc/xdg/wayuse/service.d"])
+        assert.deepEqual(made, ["/etc/xdg/wayuse/environment.d", "/etc/xdg/wayuse/prestart.d", "/etc/xdg/wayuse/poststart.d", "/etc/xdg/wayuse/service.d"])
         for (const dir of made) assert.ok(start.includes(`${dir.replace("/etc/xdg/", "/opt/")}/*.sh ${dir}/*.sh`), dir)
     })
 })
