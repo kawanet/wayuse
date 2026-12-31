@@ -11,6 +11,14 @@ mkdir -p -m 700 "${XDG_RUNTIME_DIR:?}"
 # A socket left from before `docker restart` would pass for a running sway.
 rm -rf "${XDG_RUNTIME_DIR:?}"/*
 
+# Read into this shell ahead of everything else, so every script and service has what they set.
+for file in /opt/wayuse/environment.d/*.sh /etc/xdg/wayuse/environment.d/*.sh; do
+    echo "environment: $file" >&2
+    set -a
+    . "$file"
+    set +a
+done
+
 # The services wait for these, so each one runs to its end in turn.
 for file in /opt/wayuse/prestart.d/*.sh /etc/xdg/wayuse/prestart.d/*.sh; do
     echo "prestart: $file" >&2

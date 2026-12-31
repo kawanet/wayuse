@@ -70,7 +70,7 @@ RUN ARCH="$(uname -m | sed -e s/x86_64/x64/ -e s/aarch64/arm64/)" && \\
 
 // Where a project drops scripts of its own for the container to run. The image leaves them empty.
 const DROP_IN_DIRS = `
-RUN install -d /etc/xdg/wayuse/prestart.d /etc/xdg/wayuse/poststart.d /etc/xdg/wayuse/service.d
+RUN install -d /etc/xdg/wayuse/environment.d /etc/xdg/wayuse/prestart.d /etc/xdg/wayuse/poststart.d /etc/xdg/wayuse/service.d
 `.trim()
 
 // The build fails on a name tzdata and tzdata-legacy do not have, rather than leaving a dangling link.
