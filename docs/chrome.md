@@ -89,7 +89,7 @@ kill $!
 |---|---|---|
 | `--tab` | none | A name for the tab: `@` and letters, digits or any of `. _ - : +`. Every command with `--tab` takes it in place of the id. |
 | `--device` | none | One of `apps.chrome.devices`. `wayuse config` lists them. |
-| `--size` | the device's | The size of the page in the window, as with `--new-window`. The device keeps its own layout. |
+| `--size` | the device's, if it has one | The size of the page in the window, as with `--new-window`. The device keeps its own layout. |
 | `--max-time` | none | Closes the window after these milliseconds. |
 
 - The name works from when the tab is printed until the command ends. `chrome list` shows the names in use.
