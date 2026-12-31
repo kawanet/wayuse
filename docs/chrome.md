@@ -60,11 +60,23 @@ The response is the new tab. Its `id` is the targetId of the Chrome DevTools Pro
 
 ## HOLD A WINDOW
 
-A site may send another page to a phone. Open it with the User-Agent and the viewport of a phone:
+A site may send another page to a phone. Give the configuration a [device](#devices):
+
+```ts
+import {defineConfig} from "@wayuse/build"
+import iphone15pro from "@wayuse/build/devices/iphone15pro.json" with {type: "json"}
+
+export default defineConfig({
+    apps: {
+        chrome: {devices: {iphone15pro}},
+    },
+})
+```
+
+Then open a window as that device:
 
 ```sh
-npx wayuse chrome open https://example.com/ --hold-window --tab @phone-1 --viewport 393x852x2 \
-    --user-agent "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)" --max-time 60000 > /dev/null &
+npx wayuse chrome open https://example.com/ --hold-window --tab @phone-1 --device iphone15pro --max-time 60000 > /dev/null &
 
 until npx wayuse chrome show --tab @phone-1 > /dev/null 2>&1; do kill -0 $! || exit 1; sleep 0.1; done
 npx wayuse chrome capture --tab @phone-1 -o page.jpg
@@ -76,23 +88,42 @@ kill $!
 | Option | Default | Meaning |
 |---|---|---|
 | `--tab` | none | A name for the tab: `@` and letters, digits or any of `. _ - : +`. Every command with `--tab` takes it in place of the id. |
-| `--viewport` | the window's | The size of the page in CSS pixels, and its `devicePixelRatio`. A capture at `393x852x2` has 786x1704 pixels. With a width below 744, the page is laid out as on a phone. |
-| `--user-agent` | Chrome's | The User-Agent, as it is sent to a site. |
+| `--device` | none | One of `apps.chrome.devices`. `wayuse config` lists them. |
+| `--size` | the device's | The size of the page in the window, as with `--new-window`. The device keeps its own layout. |
 | `--max-time` | none | Closes the window after these milliseconds. |
 
 - The name works from when the tab is printed until the command ends. `chrome list` shows the names in use.
 - A name that another command has is an error. Put a time or a UUID in the name when several commands may run at once.
-- The viewport and the User-Agent are those of this tab alone. A tab that the page opens has Chrome's own.
-- The width and the height start at 320, and the scale is from 1 to 4. No side of a capture may exceed 16384 pixels.
+- The device is that of this tab alone. A tab that the page opens has Chrome's own.
+- No side of a capture may exceed 16384 pixels.
 - To open another page on the same screen meanwhile, use `--new-window`. Without it, `open` closes this window too.
 
 A program can have the same from `ws://<host>/app/chrome/hold`. The first message is the body of `POST /app/chrome/tab/`, and may have these too:
 
 ```json
-{"url": "https://example.com/", "tab": "@phone", "viewport": {"width": 393, "height": 852, "scale": 2}, "userAgent": "Mozilla/5.0 ...", "maxTime": 60000}
+{"url": "https://example.com/", "tab": "@phone", "device": "iphone15pro", "maxTime": 60000}
 ```
 
 The server answers with the new tab. The window closes as the WebSocket closes.
+
+## DEVICES
+
+`apps.chrome.devices` gives each device a name. Every item may be left out, and then it is Chrome's own.
+
+| Item | Meaning |
+|---|---|
+| `width`, `height` | The size of the page in CSS pixels, from 320. Give both. |
+| `deviceScaleFactor` | The `devicePixelRatio`, from 1 to 4. A capture of 393x852 at 3 has 1179x2556 pixels. |
+| `mobile` | `true` lays the page out as on a phone. |
+| `userAgent` | The User-Agent. |
+| `acceptLanguage` | The `Accept-Language` header and `navigator.languages`. |
+| `platform` | `navigator.platform`. |
+| `userAgentMetadata` | The client hints, as `Sec-CH-UA-Platform` and `navigator.userAgentData` have them. It needs `userAgent`. |
+
+- The items have the names of `Emulation.setDeviceMetricsOverride` and `Emulation.setUserAgentOverride` of the Chrome DevTools Protocol.
+- With `userAgent` and no `userAgentMetadata`, Chrome sends no client hints, as Safari does.
+- `@wayuse/build/devices/` has `windows`, `mac`, `iphone15pro` and `pixel9a`. They are samples taken from real devices, so their versions grow old.
+- The devices are baked into the image. Build it again after a change.
 
 ## CAPTURE A LONG PAGE
 
@@ -124,7 +155,7 @@ npx wayuse chrome capture --height 960-4000 --wait 1000 -o page.jpg
 - The picture starts from where the page is scrolled to.
 - A height that fits the screen does not scroll or resize the page. A taller one may move what a phone shows, so capture again before a `click`.
 - An element fixed to the screen, such as a cookie banner, covers a part of the picture. Close it first.
-- Some pages scroll inside an element of their own, and have nothing below the screen. [Hold a window](#hold-a-window) with a tall viewport for such a page. The same goes for another width.
+- Some pages scroll inside an element of their own, and have nothing below the screen. [Hold a window](#hold-a-window) as a tall device for such a page. The same goes for another width.
 
 ## CAPTURE AN ELEMENT
 

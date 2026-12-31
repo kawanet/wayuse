@@ -86,12 +86,13 @@ Chrome:
                                   open the URL in a new window, keeping existing windows
                                   --size is that of the page, without the tabs and address bar
                                   without it, the window fills an empty screen
-  chrome open <url> --hold-window [--tab <@name>] [--viewport <width>x<height>[x<scale>]]
-                    [--user-agent <text>] [--max-time <msec>] [--slot <slot>]
-                    [--size <width>x<height>] [--context temporary] [--wait <event|msec>]...
+  chrome open <url> --hold-window [--tab <@name>] [--device <name>] [--max-time <msec>]
+                    [--slot <slot>] [--size <width>x<height>] [--context temporary]
+                    [--wait <event|msec>]...
                                   open a new window, print its tab and keep running
                                   the window closes as the command ends, at --max-time at the latest
-                                  --tab, --viewport and --user-agent are those of the tab until then
+                                  --tab and --device are those of the tab until then
+                                  --device is one of apps.chrome.devices, and gives its size too
   chrome show [--tab <id>] [--wait <event|msec>]...
                                   show tab details
   chrome close [--tab <id>]       close a tab

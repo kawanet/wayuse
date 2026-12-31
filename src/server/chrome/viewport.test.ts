@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {HttpError} from "../http-error.ts"
 import type {Rect} from "./selector.ts"
-import {checkHeight, checkViewport, clipElement, clipPage, type PageLayout} from "./viewport.ts"
+import {checkHeight, clipElement, clipPage, type PageLayout} from "./viewport.ts"
 
 const TITLE = "server/chrome/viewport.test.ts"
 
@@ -11,20 +11,6 @@ const status = (code: number, message: RegExp) => (error: unknown): boolean => e
 const PAGE: PageLayout = {left: 0, top: 0, scrollX: 0, scrollY: 0, width: 400, height: 800, pageHeight: 1500, devicePixelRatio: 1, zoom: 1, pinch: 1}
 
 describe(TITLE, () => {
-    it("fills in the scale of a viewport, and tells a phone by its width", () => {
-        assert.equal(checkViewport(undefined), undefined)
-        assert.deepEqual(checkViewport({width: 743, height: 852}), {width: 743, height: 852, scale: 1, mobile: true})
-        assert.deepEqual(checkViewport({width: 744, height: 1133, scale: 2.5}), {width: 744, height: 1133, scale: 2.5, mobile: false})
-    })
-
-    it("bounds a viewport by the smallest phone and by the pixels of its picture", () => {
-        assert.equal(checkViewport({width: 320, height: 320})?.height, 320)
-        assert.equal(checkViewport({width: 1280, height: 5461, scale: 3})?.height, 5461)
-        assert.throws(() => checkViewport({width: 1280, height: 5462, scale: 3}), status(400, /^Invalid height: 5462 \(320 to 5461\)/))
-        for (const width of [319, 16385, 390.5, "393", undefined]) assert.throws(() => checkViewport({width, height: 960}), status(400, /^Invalid width/), String(width))
-        for (const scale of [0, 0.9, 4.1, -1, NaN, "2"]) assert.throws(() => checkViewport({width: 1280, height: 960, scale}), status(400, /^Invalid scale: .* \(1 to 4\)/), String(scale))
-    })
-
     it("takes a height or a range of them, with either end left out", () => {
         const range = (height: string) => Object.values(checkHeight(height)!)
         assert.equal(checkHeight(undefined), undefined)

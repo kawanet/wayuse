@@ -6,21 +6,13 @@ import {openRequestSocket} from "./request-socket.ts"
 /** The options of chrome open that --hold-window alone takes. What they set ends with the command. */
 export interface HoldValues {
     tab?: string
-    viewport?: string
-    "user-agent"?: string
+    device?: string
     "max-time"?: string
-}
-
-const viewportOf = (viewport: string | undefined): WayuseClient.ChromeViewport | undefined => {
-    if (viewport == null) return
-    const [, width, height, scale] = /^(\d+)x(\d+)(?:x(\d+(?:\.\d+)?))?$/.exec(viewport) ?? []
-    if (!width || !height) throw new UsageError(`--viewport takes <width>x<height>[x<scale>]: ${viewport}`)
-    return {width: Number(width), height: Number(height), scale: scale == null ? undefined : Number(scale)}
 }
 
 /** Refuses the options that would have no effect once the command has ended. */
 export const checkNotHeld = (values: HoldValues): void => {
-    const names = ["tab", "viewport", "user-agent", "max-time"] as const
+    const names = ["tab", "device", "max-time"] as const
     const name = names.find(name => values[name] != null)
     if (name) throw new UsageError(`chrome open takes --${name} with --hold-window alone`)
 }
@@ -32,8 +24,7 @@ export const runHold = async (client: WayuseClient.Client, open: WayuseClient.Ch
     const request: WayuseClient.ChromeHoldRequest = {
         ...open,
         tab: values.tab,
-        viewport: viewportOf(values.viewport),
-        userAgent: values["user-agent"],
+        device: values.device,
         maxTime: numberOf(values["max-time"], "--max-time takes milliseconds"),
     }
     const {ws, ended} = openRequestSocket(io, client, "app/chrome/hold", request)

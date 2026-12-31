@@ -39,6 +39,43 @@ export declare namespace WayuseClient {
         policies: Record<string, unknown>
         /** Chrome's User-Agent, as the image has it. Present only when the configuration gives one. */
         userAgent?: string
+        /** The devices of chrome open --hold-window, by name. Present only when the configuration gives them. */
+        devices?: Record<string, ChromeDeviceConfig>
+    }
+
+    /** A device that chrome open --hold-window can be. The items have CDP's own names, and go to it as they are. */
+    interface ChromeDeviceConfig {
+        /** The page's size in CSS pixels, from 320. Given together. */
+        width?: number
+        height?: number
+        /** The page's devicePixelRatio, from 1 to 4. No side of a capture may exceed 16384 device pixels. */
+        deviceScaleFactor?: number
+        /** The page is laid out as on a phone. */
+        mobile?: boolean
+        userAgent?: string
+        /** As the Accept-Language header and navigator.languages have it. */
+        acceptLanguage?: string
+        /** What navigator.platform returns. */
+        platform?: string
+        /** The User-Agent Client Hints. It needs userAgent. */
+        userAgentMetadata?: UserAgentMetadata
+    }
+
+    interface UserAgentMetadata {
+        brands?: UserAgentBrandVersion[]
+        fullVersionList?: UserAgentBrandVersion[]
+        platform: string
+        platformVersion: string
+        architecture: string
+        model: string
+        mobile: boolean
+        bitness?: string
+        formFactors?: string[]
+    }
+
+    interface UserAgentBrandVersion {
+        brand: string
+        version: string
     }
 
     /** A launcher of desktop applications on every screen. It has no items yet. */
@@ -294,16 +331,6 @@ export declare namespace WayuseClient {
         wait?: string | number | (string | number)[]
     }
 
-    /** The size a page is laid out at. Below a width of 744 it is as on a phone. */
-    interface ChromeViewport {
-        /** In CSS pixels, from 320. */
-        width: number
-        /** In CSS pixels, from 320. */
-        height: number
-        /** The page's devicePixelRatio, from 1 to 4. No side of a picture may exceed 16384 device pixels. Default: 1. */
-        scale?: number
-    }
-
     /**
      * The first message to the WebSocket at /app/chrome/hold, as JSON. It opens a new window, as POST /app/chrome/tab/ does.
      * The server answers with the ChromeTab, and closes the window as the WebSocket closes. As the tab closes, so does the WebSocket.
@@ -311,10 +338,8 @@ export declare namespace WayuseClient {
     interface ChromeHoldRequest extends ChromeWindowRequest {
         /** A name for the tab while the WebSocket is open: "@" and letters, digits or any of ". _ - : +". The requests for a tab take it in place of the id. */
         tab?: string
-        /** The viewport of the tab while the WebSocket is open. Default: the window's. */
-        viewport?: ChromeViewport
-        /** The User-Agent of the tab while the WebSocket is open. Default: Chrome's. */
-        userAgent?: string
+        /** One of apps.chrome.devices, which the tab is while the WebSocket is open. Without width and height, the window has the device's. */
+        device?: string
         /** Closes the window after these milliseconds. Default: no limit. */
         maxTime?: number
     }

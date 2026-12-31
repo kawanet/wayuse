@@ -5,7 +5,6 @@ import {type HoldRequest, runHold} from "./chrome-hold.ts"
 import {checkMaxTime, checkTabName, resolveOpenRequest} from "./chrome-request.ts"
 import type {ChromeDeps} from "./chrome-tab.ts"
 import {type RequestSocketOptions, createRequestSocket, requestBodyOf} from "./request-socket.ts"
-import {checkViewport} from "./viewport.ts"
 
 export interface HoldHandlerOptions extends RequestSocketOptions {
     /** The resolved configuration the image was built from. */
@@ -13,20 +12,24 @@ export interface HoldHandlerOptions extends RequestSocketOptions {
     deps: ChromeDeps
 }
 
-// It goes to a site as a header.
-const checkUserAgent = (userAgent: unknown): string | undefined => {
-    if (userAgent == null) return
-    if (typeof userAgent !== "string" || !/^[\x21-\x7e]([\x20-\x7e]*[\x21-\x7e])?$/.test(userAgent)) throw new HttpError(400, `Invalid userAgent: ${JSON.stringify(userAgent)}`)
-    return userAgent
+const deviceOf = (name: unknown, config: WayuseClient.Config): WayuseClient.ChromeDeviceConfig | undefined => {
+    if (name == null) return
+    const devices = config.apps.chrome?.devices
+    if (typeof name !== "string" || !devices || !Object.hasOwn(devices, name)) throw new HttpError(400, `Unknown device: ${name}`)
+    return devices[name]
 }
 
 export const holdRequestOf = (text: string, config: WayuseClient.Config, slotIds: string[]): HoldRequest => {
     const body = requestBodyOf(text)
+    const request = resolveOpenRequest(body, config, slotIds)
+    const device = deviceOf(body.device, config)
     return {
-        ...resolveOpenRequest(body, config, slotIds),
+        ...request,
+        // A window without a size of its own has the device's, which may be narrower than a screen can be.
+        width: request.width ?? device?.width,
+        height: request.height ?? device?.height,
         tab: checkTabName(body.tab),
-        viewport: checkViewport(body.viewport),
-        userAgent: checkUserAgent(body.userAgent),
+        device,
         maxTime: checkMaxTime(body.maxTime),
     }
 }
