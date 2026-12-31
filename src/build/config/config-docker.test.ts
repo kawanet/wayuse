@@ -45,8 +45,8 @@ describe(TITLE, () => {
         }
     })
 
-    it("takes any text on one line as a value of docker.env", () => {
-        const env = {EDITOR: "vim", EMPTY: "", _TEXT: "it's \"$(date)\" `id` \\", LANG: "ja_JP.UTF-8"}
+    it("takes any text on one line, or true, as a value of docker.env", () => {
+        const env = {EDITOR: "vim", EMPTY: "", _TEXT: "it's \"$(date)\" `id` \\", LANG: "ja_JP.UTF-8", PASSED: true} as const
         assert.equal(dockerOf({}).env, undefined)
         assert.deepEqual(dockerOf({docker: {env}}).env, env)
     })
@@ -55,7 +55,8 @@ describe(TITLE, () => {
         const refused: [string, unknown][] = [
             ["a name with a space", {"A B": "1"}],
             ["a name that starts with a digit", {"1A": "1"}],
-            ["a value that is not a string", {A: 1}],
+            ["a value that is neither a string nor true", {A: 1}],
+            ["a value of false", {A: false}],
             ["a value that is not given", {A: undefined}],
             ["a value on two lines", {A: "1\nRUN id"}],
             ["a list", ["A=1"]],

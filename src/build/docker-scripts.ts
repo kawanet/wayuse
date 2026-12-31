@@ -49,7 +49,7 @@ const projectDirOf = (options: BuildOptions): string => {
 
 const runOptionsOf = (config: Resolved, options: BuildOptions): string => {
     const {hostname, uts} = options.docker ?? {}
-    const lines = Object.keys(passedOf(config)).map(name => `    -e ${name} \\`)
+    const lines = passedOf(options).map(name => `    -e ${name} \\`)
     if (uts) lines.unshift(`    --uts ${uts} \\`)
     if (hostname) lines.unshift(`    --hostname "${hostname}" \\`)
     lines.unshift(...portsOf(options).map(port => `    -p "${port}" \\`))
@@ -69,7 +69,7 @@ ${headerOf(config)}
 set -eu
 
 # A value in the environment wins, such as one that EnvironmentFile= of a systemd unit gives.
-${shellDefaultsOf({WAYUSE_IMAGE: imageOf(options), ...passedOf(config)})}${projectDirOf(options)}
+${shellDefaultsOf({WAYUSE_IMAGE: imageOf(options)})}${projectDirOf(options)}
 # The container gets the variables named here alone, so a private key in the environment stays out.
 exec docker run --rm --name ${containerOf(options)} \\
 ${runOptionsOf(config, options)}

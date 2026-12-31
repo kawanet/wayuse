@@ -141,10 +141,26 @@ The configuration is TypeScript, so a value can come from the environment of the
 A build writes them to the `Dockerfile` as `ENV`, each value as it is. A `$` in a value is not expanded.
 The image keeps the values. Give a secret to the container when it starts instead.
 
+With `true` in place of a string, the container takes the value of the host as it starts. The image has no value of it.
+
+```ts
+docker: {
+    env: {WAYUSE_JWT_PUBLIC_KEY: true, ANTHROPIC_API_KEY: true},
+},
+```
+
+| `output.runner` | What passes the value |
+|---|---|
+| `"compose"` | `environment` of `compose.yml`, from the shell or from the file of `docker compose --env-file` |
+| `"sh"` | `-e` of `docker-run.sh`, from its environment |
+| `"devcontainer"` | `-e` in `runArgs` of `devcontainer.json`, from the process that starts the container |
+
+A name that the host does not set is unset in the container, also when the base image has it.
+
 A variable takes the first value it has in this order:
 
-1. `docker run -e`, `environment` of Docker Compose or `containerEnv` of `devcontainer.json`
-2. `docker.env`
+1. `docker run -e`, `environment` of Docker Compose, `containerEnv` of `devcontainer.json` or a name with `true`
+2. A string of `docker.env`
 3. The base image of `docker.from`
 
 `LANG` is `C.UTF-8` when none of them sets it. Any other locale must be in the image, for example from `packages: ["locales-all"]`.
@@ -227,24 +243,33 @@ services:
       # From this host alone, the console is http://127.0.0.1:9580/console/
       - "127.0.0.1:9580:9580"
     environment:
-      # A value from the shell or from the file of --env-file wins.
-      WAYUSE_SCREEN_OUTPUTS: "${WAYUSE_SCREEN_OUTPUTS:-1}"
-      WAYUSE_JWT_PUBLIC_KEY: "${WAYUSE_JWT_PUBLIC_KEY:-}"
+      # The values come from the shell or from the file of --env-file.
+      - "WAYUSE_JWT_PUBLIC_KEY"
     volumes:
       - "home_wayuse:/home/wayuse"
 ```
 
 It gives the container what the [`docker run` table](#docker-run) names.
-It passes on the `-e` variables there from the shell or from the file that `--env-file` names, or else the values the image has.
-A variable the image does not read is left out, such as the key for an image built with `auth: false`.
+The `-e` variables there come only for the [names that `docker.env` has with `true`](#environment-variables). The sample names the public key.
 
 Use the public key from [server.env](profiles.md#keys):
 
 ```sh
-WAYUSE_SCREEN_OUTPUTS=2 docker compose --env-file ~/.config/wayuse/server.env up -d --build
+docker compose --env-file ~/.config/wayuse/server.env up -d --build
 ```
 
-This starts two screens. The generated service passes only the public key to the container.
+The generated service passes only the public key to the container.
+To choose the number of screens at startup, name that variable too:
+
+```ts
+docker: {
+    env: {WAYUSE_JWT_PUBLIC_KEY: true, WAYUSE_SCREEN_OUTPUTS: true},
+},
+```
+
+```sh
+WAYUSE_SCREEN_OUTPUTS=2 docker compose --env-file ~/.config/wayuse/server.env up -d --build
+```
 
 Configure port mappings with `docker.ports` and the container hostname with `docker.hostname` or `docker.uts`.
 For example, `"0.0.0.0:9580:9580"` lets other machines on your network use the server.
@@ -283,8 +308,6 @@ With this setting and the [quickstart configuration](configuration.md#the-sample
 ```sh
 # A value in the environment wins, such as one that EnvironmentFile= of a systemd unit gives.
 export WAYUSE_IMAGE=${WAYUSE_IMAGE:-"myproject-wayuse"}
-export WAYUSE_SCREEN_OUTPUTS=${WAYUSE_SCREEN_OUTPUTS:-"1"}
-export WAYUSE_JWT_PUBLIC_KEY=${WAYUSE_JWT_PUBLIC_KEY:-""}
 
 # The container gets the variables named here alone, so a private key in the environment stays out.
 exec docker run --rm --name myproject-wayuse-1 \
@@ -292,7 +315,6 @@ exec docker run --rm --name myproject-wayuse-1 \
     --add-host host.docker.internal:host-gateway \
     -p "127.0.0.1:9580:9580" \
     --hostname "myhost-wayuse" \
-    -e WAYUSE_SCREEN_OUTPUTS \
     -e WAYUSE_JWT_PUBLIC_KEY \
     -v myproject_home_wayuse:/home/wayuse \
     "$@" \
@@ -337,7 +359,9 @@ For that sample, a build writes this `devcontainer.json`. Its header comment is 
   "remoteUser": "wayuse",
   "runArgs": [
     "--shm-size=400m",
-    "--add-host=host.docker.internal:host-gateway"
+    "--add-host=host.docker.internal:host-gateway",
+    "-e",
+    "WAYUSE_JWT_PUBLIC_KEY"
   ],
   "appPort": [
     "127.0.0.1:9580:9580"
@@ -348,7 +372,7 @@ For that sample, a build writes this `devcontainer.json`. Its header comment is 
 }
 ```
 
-It gives the container what the [`docker run` table](#docker-run) names, but for the public key.
+It gives the container what the [`docker run` table](#docker-run) names.
 `overrideCommand` keeps the command of the image, which starts the server.
 `remoteUser` is the user of the container. An image of `docker.from` may name another, as the images of Dev Containers do.
 [samples/devcontainer-debian-13/](../packages/build/samples/devcontainer-debian-13/) builds on one of those, and runs as its user `vscode`.
@@ -365,12 +389,13 @@ devcontainer: {
     runArgs: [
         "--shm-size=400m",
         "--add-host=host.docker.internal:host-gateway",
+        "-e", "WAYUSE_JWT_PUBLIC_KEY",
         "--env-file=${localWorkspaceFolder}/.env",
     ],
 },
 ```
 
-That `--env-file` gives the container the public key, from a file in the folder:
+That `--env-file` gives the container the public key from a file in the folder, where the host does not set the variable:
 
 ```sh
 npx wayuse --profile sign jwt public-key -o .env

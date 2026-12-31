@@ -5,6 +5,7 @@ export default defineConfig({
         dir: "docker/wayuse",
     },
     docker: {
+        env: {WAYUSE_JWT_PUBLIC_KEY: true},
         from: "node:26-trixie",
     },
     node: {

@@ -42,8 +42,8 @@ export declare namespace WayuseBuild {
     interface DockerConfig {
         /** The image to build on, as FROM of a Dockerfile takes it, such as "debian:trixie". Default: "ubuntu:26.04". */
         from?: string
-        /** Environment variables of the container, such as {EDITOR: "vim"}. `docker run -e` of the same name wins. They are baked into the image, so no secrets. Default: none. */
-        env?: Record<string, string>
+        /** Environment variables of the container, such as {EDITOR: "vim"}. A string is baked into the image, so no secrets. With true, the runner passes the host's value as the container starts. Default: none. */
+        env?: Record<string, string | true>
         /** The ports the host publishes, each as `docker run -p` takes it, such as "0.0.0.0:9580:9580". Default: ["127.0.0.1:9580:9580"], the server for this host alone. */
         ports?: string[]
         /** The host name in the container, such as "myhost-wayuse". Default: the id of the container. Not with uts. */

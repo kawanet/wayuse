@@ -63,16 +63,26 @@ describe(TITLE, () => {
         assert.equal(sizeOf({}, {shmSize: "1g"}), "1g")
     })
 
-    it("passes on to the container the variables it reads, and no key to an image that checks no token", () => {
-        const namesOf = (compose: string) => [...compose.matchAll(/^ {6}(\w+): "\$\{\1:-.*\}"$/gm)].map(match => match[1])
-        assert.deepEqual(namesOf(generatedFilesOf(config)["compose.yml"]!), ["WAYUSE_SCREEN_OUTPUTS", "WAYUSE_JWT_PUBLIC_KEY"])
-        assert.deepEqual(namesOf(generatedFilesOf(resolveConfig({auth: false}, "wayuse.config.ts"))["compose.yml"]!), ["WAYUSE_SCREEN_OUTPUTS"])
+    it("passes on the names of docker.env with true alone, as each runner takes them", () => {
+        const docker = {ports: [], env: {EDITOR: "vim", WAYUSE_JWT_PUBLIC_KEY: true, NULL: true} as const}
+        const compose = generatedFilesOf(config, {docker})["compose.yml"]!
+        assert.match(compose, /^ {4}environment:\n {6}#.*\n {6}- "WAYUSE_JWT_PUBLIC_KEY"\n {6}- "NULL"$/m)
+        const run = generatedFilesOf(config, {runner: "sh", docker})["docker-run.sh"]!
+        assert.match(run, /^ {4}-e WAYUSE_JWT_PUBLIC_KEY \\\n {4}-e NULL \\$/m)
+        assert.doesNotMatch(run, /export (WAYUSE_JWT_PUBLIC_KEY|NULL)=/)
+        const json = JSON.parse(generatedFilesOf(config, {runner: "devcontainer", docker})["devcontainer.json"]!.replace(/^\/\/.*\n/, ""))
+        assert.deepEqual(json.runArgs.slice(-4), ["-e", "WAYUSE_JWT_PUBLIC_KEY", "-e", "NULL"])
+        assert.equal(json.containerEnv, undefined)
+
+        // The image has the strings, and none of the others.
+        const dockerfile = generatedFilesOf(config, {docker})["Dockerfile"]!
+        assert.match(dockerfile, /^ENV EDITOR="vim"$/m)
+        assert.doesNotMatch(dockerfile, /^ENV (WAYUSE_JWT_PUBLIC_KEY|NULL)=/m)
     })
 
-    it("gives the container the values the image has, unless the shell or the file of --env-file has one", () => {
-        const compose = generatedFilesOf(resolveConfig({screen: {outputs: 3}}, "wayuse.config.ts"))["compose.yml"]!
-        assert.match(compose, /^ {6}WAYUSE_SCREEN_OUTPUTS: "\$\{WAYUSE_SCREEN_OUTPUTS:-3\}"$/m)
-        assert.match(compose, /^ {6}WAYUSE_JWT_PUBLIC_KEY: "\$\{WAYUSE_JWT_PUBLIC_KEY:-\}"$/m)
+    it("passes nothing on without a name with true", () => {
+        assert.doesNotMatch(generatedFilesOf(config)["compose.yml"]!, /environment:/)
+        assert.doesNotMatch(generatedFilesOf(config, {runner: "sh"})["docker-run.sh"]!, /^ {4}-e /m)
     })
 
     it("gives an image without a screen neither a number of screens nor a size of /dev/shm", () => {

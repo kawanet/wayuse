@@ -144,7 +144,8 @@ CMD ${JSON.stringify(["/opt/wayuse/bin/container-start.sh"])}
  */
 export const dockerfileOf = (config: Resolved, options: BuildOptions = {}): string => {
     const sudo = config.user.sudo
-    const env = options.docker?.env ?? {}
+    // A value of true is not of the image.
+    const env = Object.fromEntries(Object.entries(options.docker?.env ?? {}).filter((entry): entry is [string, string] => entry[1] !== true))
 
     const steps = [
         headerOf(config, options),

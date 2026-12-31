@@ -7,6 +7,10 @@ export default defineConfig({
     },
     docker: {
         // from: "ubuntu:26.04",
+        env: {
+            // The container takes the public key of the host as it starts.
+            WAYUSE_JWT_PUBLIC_KEY: true,
+        },
         ports: [
             "127.0.0.1:9580:9580",
         ],
