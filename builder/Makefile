@@ -43,7 +43,7 @@ BUILDABLE := $(shell node -e 'console.log(process.features.typescript ? "YES" : 
 
 ####
 
-all: is-buildable $(ALL) $(README) $(CONTAINER_DOC)
+all: is-buildable peer-ranges $(ALL) $(README) $(CONTAINER_DOC)
 
 # A build starts only where it can finish: with type stripping, and with the devDependencies installed.
 is-buildable:
@@ -109,6 +109,10 @@ $(CLIENT_README): ../src/client/usage.ts ../src/client/cli-api.ts ../src/jwt/jwt
 $(CONTAINER_DOC): ./docs-package.ts ../src/build/npm-package.ts ../packages/build/samples/quickstart/wayuse.config.ts $(BUILD_DST)
 	node $< $@
 
+# The CLI takes the build and the server of its own minor, as the image does.
+peer-ranges:
+	node ./peer-ranges.ts ../packages/wayuse/package.json
+
 ####
 
 # `npm install` runs prepare, which ends here: the build is enough for it, and the tests would only slow it.
@@ -135,4 +139,4 @@ clean:
 clean-full:
 	/bin/rm -fr $(ALL) $(dir $(CONSOLE_DST)) $(dir $(SERVER_DST))server
 
-.PHONY: all clean clean-full test test-full test-quick is-buildable is-not-buildable
+.PHONY: all clean clean-full test test-full test-quick is-buildable is-not-buildable peer-ranges
