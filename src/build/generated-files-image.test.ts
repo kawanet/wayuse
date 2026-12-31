@@ -187,8 +187,8 @@ describe(TITLE, () => {
     // sshd refuses a key file below a directory that a group can write, as a umask of 002 on the build host makes.
     it("removes the write modes of a group and others from the paths of wayuse after the copy", () => {
         const dockerfile = generatedFilesOf(uidConfig)["Dockerfile"]!
-        assert.match(dockerfile, /^    chmod go-w \/etc \/opt && \\\n    find \/opt\/wayuse \/etc\/wayuse ! -type l -perm \/go\+w -exec chmod go-w \{\} \+$/m)
-        assert.ok(dockerfile.indexOf("\nCOPY rootfs/ /\n") < dockerfile.indexOf("\n    chmod go-w /etc /opt"))
+        assert.match(dockerfile, /^    chmod go-w \/etc \/etc\/xdg \/opt && \\\n    find \/opt\/wayuse \/etc\/xdg\/wayuse ! -type l -perm \/go\+w -exec chmod go-w \{\} \+$/m)
+        assert.ok(dockerfile.indexOf("\nCOPY rootfs/ /\n") < dockerfile.indexOf("\n    chmod go-w /etc /etc/xdg /opt"))
     })
 
     it("makes the scripts executable in the image, whatever mode they came with", () => {
@@ -259,7 +259,7 @@ describe(TITLE, () => {
     it("makes the directories a project drops its own scripts into, and looks in each of them", () => {
         const start = readFileSync(new URL("../../packages/build/rootfs/opt/wayuse/bin/container-start.sh", import.meta.url), "utf8")
         const made = generatedFilesOf(uidConfig)["Dockerfile"]!.match(/^RUN install -d (\/etc\/.+)$/m)![1]!.split(" ")
-        assert.deepEqual(made, ["/etc/wayuse/prestart.d", "/etc/wayuse/poststart.d", "/etc/wayuse/service.d"])
-        for (const dir of made) assert.ok(start.includes(`${dir.replace("/etc/", "/opt/")}/*.sh ${dir}/*.sh`), dir)
+        assert.deepEqual(made, ["/etc/xdg/wayuse/prestart.d", "/etc/xdg/wayuse/poststart.d", "/etc/xdg/wayuse/service.d"])
+        for (const dir of made) assert.ok(start.includes(`${dir.replace("/etc/xdg/", "/opt/")}/*.sh ${dir}/*.sh`), dir)
     })
 })

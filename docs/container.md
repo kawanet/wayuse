@@ -47,7 +47,7 @@ noVNC is under the MPL 2.0. It comes from its own package and is in none of wayu
 
 ## STARTUP
 
-For each phase, the container runs scripts from `/opt/wayuse/` (image) then `/etc/wayuse/` (project), in name order within each directory.
+For each phase, the container runs scripts from `/opt/wayuse/` (image) then `/etc/xdg/wayuse/` (project), in name order within each directory.
 
 | Directory | When its `*.sh` run | If one fails |
 |---|---|---|
@@ -65,7 +65,7 @@ The screen is not there yet while `prestart.d` runs, so what needs the screen go
 `/home/wayuse` is a volume that outlives the container, so what a script puts there is there the next time, and a guard of its own is what keeps it from doing the work twice:
 
 ```sh
-# /etc/wayuse/poststart.d/10-claude.sh
+# /etc/xdg/wayuse/poststart.d/10-claude.sh
 claude --version >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash
 ```
 
@@ -74,8 +74,8 @@ claude --version >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | ba
 A project bakes a script into the image by writing it under the build directory, outside `rootfs/opt/wayuse/`:
 
 ```sh
-mkdir -p docker/wayuse/rootfs/etc/wayuse/poststart.d
-cp 10-claude.sh docker/wayuse/rootfs/etc/wayuse/poststart.d/
+mkdir -p docker/wayuse/rootfs/etc/xdg/wayuse/poststart.d
+cp 10-claude.sh docker/wayuse/rootfs/etc/xdg/wayuse/poststart.d/
 npx wayuse build
 docker compose --env-file ~/.config/wayuse/server.env up -d --build
 ```
@@ -86,13 +86,13 @@ Or it mounts a directory of its own over one of the three, and builds nothing:
 services:
   wayuse:
     volumes:
-      - "./poststart.d:/etc/wayuse/poststart.d:ro"
+      - "./poststart.d:/etc/xdg/wayuse/poststart.d:ro"
 ```
 
 `docker-run.sh` takes the same as options of `docker run`:
 
 ```sh
-docker/wayuse/docker-run.sh -v "$PWD/poststart.d:/etc/wayuse/poststart.d:ro"
+docker/wayuse/docker-run.sh -v "$PWD/poststart.d:/etc/xdg/wayuse/poststart.d:ro"
 ```
 
 ## DOCKER RUN

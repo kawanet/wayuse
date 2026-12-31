@@ -105,10 +105,10 @@ docker/wayuse/docker-build.sh
 docker/wayuse/docker-run.sh
 ```
 
-To install a tool at startup, add a script under `/etc/wayuse/poststart.d/`.
+To install a tool at startup, add a script under `/etc/xdg/wayuse/poststart.d/`.
 
 ```sh
-# /etc/wayuse/poststart.d/10-claude.sh
+# /etc/xdg/wayuse/poststart.d/10-claude.sh
 claude --version >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash
 ```
 

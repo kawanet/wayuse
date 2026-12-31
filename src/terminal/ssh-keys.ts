@@ -6,7 +6,7 @@ import {createHash} from "node:crypto"
 export const BUILT_KEYS_FILE = "/opt/wayuse/config/authorized_keys"
 
 /** A key file that the container may be given, such as by a mount. */
-export const GIVEN_KEYS_FILE = "/etc/wayuse/config/authorized_keys"
+export const GIVEN_KEYS_FILE = "/etc/xdg/wayuse/ssh/authorized_keys"
 
 export interface SshKeyLine {
     /** What stands before the key type, such as command="...". Not interpreted. */
