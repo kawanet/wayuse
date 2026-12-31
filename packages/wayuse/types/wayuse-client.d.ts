@@ -509,7 +509,7 @@ export declare namespace WayuseClient {
 
         getChromeTabs(): Promise<ChromeTab[]>
         getChromeTab(id: string, options?: ChromeWaitOptions): Promise<ChromeTab>
-        /** Shows the URL full screen, and closes every other window on the slot. With a size, the screen changes to it. */
+        /** Shows the URL full screen, and closes every other window on the slot. */
         openChromeTab(request: ChromeOpenRequest): Promise<ChromeTab>
         /** Opens the URL in a new window, and keeps the others on the slot. With a size, the page of the window has it. */
         addChromeTab(request: ChromeWindowRequest): Promise<ChromeTab>
