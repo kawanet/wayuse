@@ -54,22 +54,14 @@ export const portsOf = (options: BuildOptions): string[] => options.docker?.port
 const headerOf = (config: Resolved): string =>
     `# ${generatedBy(config)}`
 
-/**
- * The variables the container reads, each with the value the image has.
- */
-export const passedOf = (config: Resolved): Record<string, string> => ({
-    ...(hasScreen(config) && {WAYUSE_SCREEN_OUTPUTS: String(config.screen.outputs)}),
-    // The key is given to each container. One that checks no token refuses a key.
-    ...(config.auth !== false && {WAYUSE_JWT_PUBLIC_KEY: ""}),
-})
+/** The names of docker.env with true, whose values the host gives each container. */
+export const passedOf = ({docker}: BuildOptions): string[] =>
+    Object.entries(docker?.env ?? {}).filter(([, value]) => value === true).map(([name]) => name)
 
-const environmentOf = (config: Resolved): string => {
-    const lines = Object.entries(passedOf(config)).map(([name, value]) => {
-        const interpolated = `\${${name}:-${value}}`
-        return `      ${name}: ${JSON.stringify(interpolated)}`
-    })
+const environmentOf = (options: BuildOptions): string => {
+    const lines = passedOf(options).map(name => `      - ${name}`)
     if (!lines.length) return ""
-    return ["    environment:", "      # A value from the shell or from the file of --env-file wins.", ...lines].join("\n")
+    return ["    environment:", "      # The values come from the shell or from the file of --env-file.", ...lines].join("\n")
 }
 
 const shmLineOf = (config: Resolved, options: BuildOptions): string => {
@@ -130,7 +122,7 @@ ${shmLineOf(config, options) || "↵"}
       # A server on this host is http://host.docker.internal:<port>/
       - "${HOST_GATEWAY}"
 ${portLinesOf(config, options) || "↵"}
-${environmentOf(config) || "↵"}
+${environmentOf(options) || "↵"}
     volumes:
       - "${volumeKeyOf(config)}:${homeOf(config.user)}"
 ${bindLinesOf(options) || "↵"}

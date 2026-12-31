@@ -62,7 +62,7 @@ With Docker Compose, use the same file.
 docker compose --env-file ~/.config/wayuse/server.env up -d
 ```
 
-The generated Compose file and shell script forward `WAYUSE_JWT_PUBLIC_KEY`. Keep the private key on the signing host.
+The generated files forward `WAYUSE_JWT_PUBLIC_KEY` when [`docker.env`](container.md#environment-variables) has it with `true`, as the samples do. Keep the private key on the signing host.
 
 ## WITHOUT TOKENS
 

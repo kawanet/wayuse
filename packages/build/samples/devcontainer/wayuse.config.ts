@@ -5,4 +5,7 @@ export default defineConfig({
         dir: ".devcontainer",
         runner: "devcontainer",
     },
+    docker: {
+        env: {WAYUSE_JWT_PUBLIC_KEY: true},
+    },
 })

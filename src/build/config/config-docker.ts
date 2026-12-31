@@ -5,7 +5,7 @@ import type {DockerOptions} from "../build-options.ts"
 import {DEFAULT_PORTS} from "../compose.ts"
 import {DEFAULT_FROM} from "../dockerfile.ts"
 import {ConfigError, isRecord, recordOf} from "./config-check.ts"
-import {CONTAINER_ENV, envOf} from "./config-env.ts"
+import {CONTAINER_ENV, envEntriesOf} from "./config-env.ts"
 import {mountsOf, volumesOf} from "./config-mounts.ts"
 
 // A reference to an image is one word of a Dockerfile. Docker checks the rest of its syntax itself.
@@ -49,14 +49,14 @@ const fromOf = (input: unknown): string => {
     throw new ConfigError(`config.docker.from takes an image as FROM of a Dockerfile takes it, such as ${JSON.stringify(DEFAULT_FROM)}: ${JSON.stringify(input)}`)
 }
 
-const dockerEnvOf = (input: unknown): Record<string, string> => {
-    const env = envOf(input, "config.docker.env", CONTAINER_ENV)
-    for (const [name, value] of Object.entries(env)) {
+const dockerEnvOf = (input: unknown): Record<string, string | true> =>
+    Object.fromEntries(envEntriesOf(input, "config.docker.env", CONTAINER_ENV).map(([name, value]) => {
+        if (value === true) return [name, value]
+        if (typeof value !== "string") throw new ConfigError(`config.docker.env.${name} must be a string, or true`)
         // An instruction of a Dockerfile ends with its line.
         if (/[\0\r\n]/.test(value)) throw new ConfigError(`config.docker.env.${name} must be on one line`)
-    }
-    return env
-}
+        return [name, value]
+    }))
 
 const portsOf = (input: unknown): string[] => {
     const ports = input ?? DEFAULT_PORTS

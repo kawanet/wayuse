@@ -25,7 +25,7 @@ export interface DockerOptions {
     /** The image to build on in place of the default. */
     from?: string
     /** The variables of the container, beside those that every image has. */
-    env?: Record<string, string>
+    env?: Record<string, string | true>
     /** The ports the host publishes, each as `docker run -p` takes it. */
     ports: string[]
     /** The host name in the container. */

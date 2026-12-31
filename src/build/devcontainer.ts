@@ -2,7 +2,7 @@
 
 import type {WayuseClient} from "wayuse"
 import type {BuildOptions} from "./build-options.ts"
-import {HOST_GATEWAY, homeVolumeOf, portsOf, shmSizeOf} from "./compose.ts"
+import {HOST_GATEWAY, homeVolumeOf, passedOf, portsOf, shmSizeOf} from "./compose.ts"
 import {type Rebase, rebaseOnto, rebasedMountOf, workspaceMountOf} from "./docker-binds.ts"
 import {homeOf} from "./dockerfile-user.ts"
 import {generatedBy} from "./generated.ts"
@@ -23,6 +23,8 @@ const runArgsOf = (config: Resolved, options: BuildOptions): string[] => {
     if (hostname) args.push(`--hostname=${hostname}`)
     if (uts) args.push(`--uts=${uts}`)
     args.push(...volumes.map(volume => `--volume=${rebaseOf(options)(volume)}`))
+    // Not containerEnv, whose values show in the arguments of docker.
+    args.push(...passedOf(options).flatMap(name => ["-e", name]))
     return args
 }
 
