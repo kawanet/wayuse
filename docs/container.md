@@ -107,7 +107,7 @@ EDITOR=nano
 TZ=${TZ:-Asia/Tokyo}
 ```
 
-The services have them, and so does what `wayuse exec`, `wayuse run` and SSH start. `docker compose exec` and the terminal of an editor do not.
+The services have them, and so does what `wayuse exec` and `wayuse run` start. SSH has them with [`inheritContext`](terminal.md#ssh). `docker compose exec` and the terminal of an editor do not.
 
 The file is a shell script, so it wins over the environment of the container, `docker run -e` among it. Write `NAME=${NAME:-value}` to keep a value that the container was given.
 
