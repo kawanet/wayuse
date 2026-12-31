@@ -55,7 +55,7 @@ export const capture = async (tile: Tile): Promise<void> => {
             tile.image.src = url
         })
 
-        // A window opened since may have resized the screen, and the picture is what tells.
+        // The screen may have been resized since, and the picture is what tells.
         const {naturalWidth, naturalHeight} = tile.image
         resize(tile, naturalWidth, naturalHeight)
         tile.meta.textContent = `${naturalWidth}x${naturalHeight}`

@@ -48,6 +48,7 @@ const runChrome = async (client: Client, command: string | undefined, args: stri
     if (command === "open") {
         const [url] = args
         if (!url) throw new UsageError("chrome open takes a URL")
+        if (values.size != null && !values["new-window"] && !values["hold-window"]) throw new UsageError("chrome open takes --size with --new-window or --hold-window")
         const request = {url, slot: values.slot, ...windowSizeOf(values.size), context: values.context as WayuseClient.ChromeOpenRequest["context"], wait}
         if (values["hold-window"]) {
             if (values["new-window"]) throw new UsageError("--hold-window takes no --new-window")

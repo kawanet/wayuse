@@ -18,7 +18,7 @@ export interface Wait {
 const MAX_WAIT = 60000
 
 /** An open request with the slot and the context filled in. Without a size, nothing is resized. */
-export type OpenRequest = Required<Pick<WayuseClient.ChromeOpenRequest, "url" | "slot" | "context">> & Pick<WayuseClient.ChromeOpenRequest, "width" | "height"> & {wait?: Wait}
+export type OpenRequest = Required<Pick<WayuseClient.ChromeOpenRequest, "url" | "slot" | "context">> & Pick<WayuseClient.ChromeWindowRequest, "width" | "height"> & {wait?: Wait}
 
 const PROTOCOLS = ["http:", "https:", "about:"]
 const CONTEXTS = ["default", "temporary"]
@@ -60,6 +60,12 @@ export const checkWait = (wait: unknown): Wait | undefined => {
         events: all.filter(value => typeof value === "string"),
         ...(times.length && {msec: Math.min(...times)}),
     }
+}
+
+/** PUT takes no size. One sent there by mistake for POST would otherwise do nothing and say nothing. */
+export const checkNoSize = (body: unknown): void => {
+    const {width, height} = (body ?? {}) as Record<string, unknown>
+    if (width != null || height != null) throw new HttpError(400, "PUT takes no width or height. Use POST for a window of that size, or /slot/:id/resize for the screen")
 }
 
 /**

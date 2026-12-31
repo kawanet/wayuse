@@ -27,14 +27,13 @@ npx wayuse chrome inspect                   # the requests of the page for 10 se
 
 ## OPEN A TAB
 
-`PUT /app/chrome/tab/` and `POST /app/chrome/tab/` take the same request body.
+`PUT /app/chrome/tab/` shows one page full screen. It closes the other windows on the screen.
+`POST /app/chrome/tab/` keeps them, and opens one more window. They take the same request body, and `POST` takes a size too.
 
 ```json
 {
   "url": "https://example.com/",
   "slot": "HEADLESS-1",
-  "width": 1920,
-  "height": 1080,
   "context": "temporary",
   "wait": "load"
 }
@@ -44,11 +43,16 @@ npx wayuse chrome inspect                   # the requests of the page for 10 se
 |---|---|---|
 | `url` | required | `http:`, `https:` or `about:`. |
 | `slot` | the first screen | The screen the window opens on. |
-| `width`, `height` | none | The screen's size for `PUT`, or the new window's size for `POST`. Give both, within the bounds in the image's configuration. Without them, the screen keeps its size, and Chrome chooses the size of a new window. |
+| `width`, `height` | none | The new window's size, for `POST` alone. Give both, within the bounds in the image's configuration. Without them, Chrome chooses. |
 | `context` | `"default"` | `"temporary"` opens the window in a context of its own, which shares no login and no cookie with any other. |
 | `wait` | none | Wait for a CDP event such as `DOMContentLoaded`, `load`, `networkAlmostIdle` or `networkIdle`, or for a number of milliseconds up to 60000. With [a list](#wait), the first to come ends the wait. |
 
-Use `PUT` to show one page full screen. It closes the other windows on the screen. Use `POST` to keep them, and open one more window.
+The screen keeps its size. To show a page on a screen of another size, resize the screen first:
+
+```sh
+npx wayuse slot resize 1920x1080
+npx wayuse chrome open https://example.com/
+```
 
 The response is the new tab. Its `id` is the targetId of the Chrome DevTools Protocol, and the other requests take it in their path. Its `openedAt` is the time it was opened. A tab opened by hand or by a page has none.
 

@@ -45,14 +45,10 @@ describe(TITLE, () => {
     const unsized: OpenRequest = {url: "about:blank", slot: "HEADLESS-1", context: "default"}
     const sized: OpenRequest = {...unsized, width: 1024, height: 768}
 
-    it("sets the screen to a size that is given, and leaves it without one", async () => {
-        const given = fakeSway()
-        const placement = await prepareSlot(given.deps, sized, "replace")
-        assert.deepEqual(given.sent, ["output HEADLESS-1 mode 1024x768"])
-
-        const omitted = fakeSway()
-        assert.equal(await prepareSlot(omitted.deps, unsized, "replace"), placement)
-        assert.deepEqual(omitted.sent, [])
+    it("leaves the size of the screen as it is", async () => {
+        const {deps, sent} = fakeSway()
+        assert.equal(await prepareSlot(deps, unsized, "replace"), "resize set width 100 ppt height 100 ppt, move position 0 0")
+        assert.deepEqual(sent, [])
     })
 
     it("resizes an added window only to a size that is given", async () => {

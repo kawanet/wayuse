@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {resolveConfig} from "../../build/config.ts"
 import {HttpError} from "../http-error.ts"
-import {checkTabId, checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
+import {checkNoSize, checkTabId, checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
 
 const TITLE = "server/chrome/chrome-request.test.ts"
 
@@ -59,6 +59,14 @@ describe(TITLE, () => {
         assert.throws(() => resolveOpenRequest({url, width: 499, height: 500}, config, slots), status(400, /^Invalid width: 499 \(500 to 1920\)/))
         assert.throws(() => resolveOpenRequest({url, width: 1280, height: 1921}, config, slots), status(400, /^Invalid height: 1921/))
         assert.throws(() => resolveOpenRequest({url, width: "1280", height: 960}, config, slots), status(400, /^Invalid width/))
+    })
+
+    it("refuses either side of a size for PUT", () => {
+        for (const body of [{width: 1280, height: 960}, {width: 1280}, {height: 960}]) {
+            assert.throws(() => checkNoSize({url: "about:blank", ...body}), status(400, /^PUT takes no width or height/), JSON.stringify(body))
+        }
+        checkNoSize({url: "about:blank", width: null})
+        checkNoSize(undefined)
     })
 
     it("takes the bounds of a size from the image's configuration", () => {

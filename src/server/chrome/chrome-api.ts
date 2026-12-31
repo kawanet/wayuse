@@ -10,7 +10,7 @@ import {deleteChromeCookies, getChromeCookie, getChromeCookies} from "./chrome-c
 import {evaluateChromeTab} from "./chrome-evaluate.ts"
 import {clickChromeTab} from "./chrome-input.ts"
 import {type OpenMode, openChromeTab} from "./chrome-open.ts"
-import {checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
+import {checkNoSize, checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
 import {findChromeTab, getChromeTabs} from "./chrome-tab.ts"
 import {waitForLoad, withLoad} from "./chrome-wait.ts"
 import {checkSelector} from "./selector.ts"
@@ -28,7 +28,9 @@ export const createChromeApp = (deps: ServerDeps): Hono => {
 
     const open = (mode: OpenMode) => async (c: Context) => {
         const slotIds = (await getSwayOutputs(exec)).map(output => output.name)
-        const request = resolveOpenRequest(await bodyOf(c), deps.config, slotIds)
+        const body = await bodyOf(c)
+        if (mode === "replace") checkNoSize(body)
+        const request = resolveOpenRequest(body, deps.config, slotIds)
         return c.json(await findChromeTab(deps, await openChromeTab(deps, request, mode)))
     }
 

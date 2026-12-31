@@ -58,7 +58,7 @@ An image built with `apps.chrome` also has these. See [Chrome](chrome.md) for th
 | Request | Response |
 |---|---|
 | `GET /app/chrome/tab/` | The state of every tab, as `{"data": [...]}`. |
-| `PUT /app/chrome/tab/` | Shows the URL full screen, and closes every other window on the slot. With a size, the screen changes to it. Returns the new tab. |
+| `PUT /app/chrome/tab/` | Shows the URL full screen, and closes every other window on the slot. Returns the new tab. |
 | `POST /app/chrome/tab/` | Opens the URL in a new window, and keeps the others on the slot. With a size, the window opens at it. Returns the new tab. |
 | `GET /app/chrome/tab/:id` | The state of one tab: its URL and title, its window, and `document.readyState`. `:id` is the id of a tab, or [the name](chrome.md#hold-a-window) of a held one. |
 | `DELETE /app/chrome/tab/:id` | Closes the tab, and returns it as it was. |
