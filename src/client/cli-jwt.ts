@@ -4,11 +4,9 @@ import {DEFAULT_AUDIENCE} from "../jwt/jwt-format.ts"
 import {generateKeyPair, publicKeyOf, signJwt} from "../jwt/jwt-sign.ts"
 import {DEFAULT_URL} from "./cli-api.ts"
 import {type Format, formatOf} from "./cli-format.ts"
-import {type CommandHandler, ENV_FILE_OPTION, EXIT_FAILURE, type Env, UsageError, jsonOf, unknownCommand, writeOutput} from "./cli-io.ts"
-import {withEnvFiles} from "./cli-profile.ts"
+import {type CommandHandler, EXIT_FAILURE, type Env, UsageError, jsonOf, unknownCommand, writeOutput} from "./cli-io.ts"
 
 const OPTIONS = {
-    ...ENV_FILE_OPTION,
     output: {type: "string", short: "o"},
     sub: {type: "string"},
     aud: {type: "string"},
@@ -68,7 +66,7 @@ const runJwt = (command: string | undefined, {sub, aud, claim, format}: {sub?: s
 export const jwtCommand: CommandHandler = async (args, io) => {
     const {positionals: [command], values} = parseArgs({args, allowPositionals: true, options: OPTIONS})
     if (values.output === "") throw new UsageError("--output requires a file name or -")
-    const {env} = withEnvFiles(io, values["env-file"])
+    const {env} = io
     const format = formatOf(["jwt", command].filter(Boolean).join(" "), values.format)
     const data = runJwt(command, {...values, format}, env)
     try {

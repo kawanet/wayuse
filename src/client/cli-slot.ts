@@ -2,8 +2,7 @@ import {parseArgs} from "node:util"
 import type {WayuseClient} from "wayuse"
 import {clientOf} from "./cli-api.ts"
 import {formatOf} from "./cli-format.ts"
-import {type CLIIO, type CommandHandler, ENV_FILE_OPTION, UsageError, pointOf, printJson, unknownCommand, writeOutput} from "./cli-io.ts"
-import {withEnvFiles} from "./cli-profile.ts"
+import {type CLIIO, type CommandHandler, UsageError, pointOf, printJson, unknownCommand, writeOutput} from "./cli-io.ts"
 
 type Client = WayuseClient.Client
 
@@ -14,7 +13,6 @@ interface SlotValues {
 }
 
 const OPTIONS = {
-    ...ENV_FILE_OPTION,
     format: {type: "string"},
     output: {type: "string", short: "o"},
     slot: {type: "string"},
@@ -57,7 +55,7 @@ const runSlot = async (client: Client, command: string | undefined, args: string
 /** The slot commands, for inspecting and interacting with screens. */
 export const slotCommand: CommandHandler = async (args, io) => {
     const {positionals: [command, ...rest], values} = parseArgs({args, allowPositionals: true, options: OPTIONS})
-    const client = clientOf(withEnvFiles(io, values["env-file"]))
+    const client = clientOf(io)
     formatOf(["slot", command].filter(Boolean).join(" "), values.format)
     await runSlot(client, command, rest, values, io)
     return 0

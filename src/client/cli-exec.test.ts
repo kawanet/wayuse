@@ -248,10 +248,10 @@ describe(TITLE, () => {
     })
 
     it("finds where the command starts after exec and its options", () => {
-        const options = {"env-file": {type: "string"}, tty: {type: "boolean", short: "t"}} as const
+        const options = {workdir: {type: "string"}, tty: {type: "boolean", short: "t"}} as const
         assert.equal(commandAt(["ls", "-l"], options), 0)
         assert.equal(commandAt(["-t", "ls"], options), 1)
-        assert.equal(commandAt(["--env-file", ".env", "ls", "--env-file", "x"], options), 2)
+        assert.equal(commandAt(["--workdir", "/tmp", "ls", "--workdir", "x"], options), 2)
         assert.equal(commandAt(["--", "--help"], options), 1)
 
         // Without a command, every argument is an option of exec.

@@ -2,8 +2,7 @@ import {parseArgs} from "node:util"
 import type {WayuseClient} from "wayuse"
 import {createClient} from "../api/api-client.ts"
 import {formatOf} from "./cli-format.ts"
-import {type CLIIO, type CommandHandler, ENV_FILE_OPTION, UsageError, printJson, unknownCommand} from "./cli-io.ts"
-import {withEnvFiles} from "./cli-profile.ts"
+import {type CLIIO, type CommandHandler, UsageError, printJson, unknownCommand} from "./cli-io.ts"
 
 type Client = WayuseClient.Client
 
@@ -11,7 +10,6 @@ type Client = WayuseClient.Client
 export const DEFAULT_URL = "http://127.0.0.1:9580/"
 
 const OPTIONS = {
-    ...ENV_FILE_OPTION,
     format: {type: "string"},
 } as const
 
@@ -29,7 +27,7 @@ export const webSocketOf = (io: CLIIO, url: string): WebSocket => {
 
 const parseBasic = (group: string, args: string[], io: CLIIO) => {
     const {positionals, values} = parseArgs({args, allowPositionals: true, options: OPTIONS})
-    const client = clientOf(withEnvFiles(io, values["env-file"]))
+    const client = clientOf(io)
     formatOf([group, positionals[0]].filter(Boolean).join(" "), values.format)
     return {client, positionals}
 }

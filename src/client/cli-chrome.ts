@@ -8,7 +8,6 @@ import {type InspectValues, runInspect} from "./cli-chrome-inspect.ts"
 import {CHROME_OPTIONS, checkChromeOptions} from "./cli-chrome-options.ts"
 import {type Format, formatOf} from "./cli-format.ts"
 import {type CLIIO, type CommandHandler, UsageError, pointOf, printJson, soleOf, unknownCommand, writeOutput} from "./cli-io.ts"
-import {withEnvFiles} from "./cli-profile.ts"
 
 type Client = WayuseClient.Client
 
@@ -100,7 +99,6 @@ const runChrome = async (client: Client, command: string | undefined, args: stri
 export const chromeCommand: CommandHandler = async (args, io) => {
     const {positionals: [command, ...rest], values} = parseArgs({args, allowPositionals: true, options: CHROME_OPTIONS})
     checkChromeOptions(command, values)
-    io = withEnvFiles(io, values["env-file"])
     const client = clientOf(io)
     // The formats of chrome cookie differ by what follows it.
     const format = formatOf(["chrome", command, command === "cookie" && rest[0]].filter(Boolean).join(" "), values.format)

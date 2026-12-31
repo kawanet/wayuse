@@ -37,8 +37,10 @@ export interface CLIIO {
     readonly stdout: Output
     readonly stderr: Output
     readonly fetch?: WayuseClient.ClientOptions["fetch"]
-    /** The files of --profile. --env-file of a command wins over them. */
-    readonly profiles?: string[]
+    /** The files of --profile, then those of --env-file. Of them a later one wins. */
+    readonly envFiles?: string[]
+    /** The environment that a package and its configuration read. Default: process.env. */
+    readonly processEnv?: Record<string, string | undefined>
     /** Loads the package of a subcommand. Default: as Node.js finds it from this package. */
     readonly load?: (name: string) => Promise<CommandPackage>
 }
@@ -48,7 +50,6 @@ export interface CLIIO {
  *
  * - `--help`, `-h`: alone, prints its help on STDOUT.
  * - `--version`, `-v`: alone, prints its version on STDOUT.
- * - `--env-file <file>`: reads variables from a file, and may repeat. The files of --profile come this way too.
  */
 export interface CommandPackage {
     CLI(options: {args: string[]}): Promise<number>
@@ -58,10 +59,6 @@ export interface CommandPackage {
 export const extendIO = (io: CLIIO, fields: Partial<CLIIO>): CLIIO => Object.create(io, Object.getOwnPropertyDescriptors(fields))
 
 export type CommandHandler = (args: string[], io: CLIIO) => Promise<number> | number
-
-export const ENV_FILE_OPTION = {
-    "env-file": {type: "string", multiple: true},
-} as const
 
 /** Wrong arguments: they end in the reason, where the help is, and EXIT_FAILURE. */
 export class UsageError extends Error {

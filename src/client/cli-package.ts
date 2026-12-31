@@ -1,5 +1,6 @@
 // A command that another package holds, such as `wayuse build` in @wayuse/build.
 
+import {loadEnvFiles} from "../utils/env-file.ts"
 import {type CLIIO, type CommandPackage, EXIT_FAILURE, UsageError} from "./cli-io.ts"
 
 // What a package name takes after the scope. Anything else, a path among them, names no package.
@@ -13,6 +14,9 @@ export const packageOf = (command: string | undefined): string | undefined =>
  * Hands the arguments to the CLI() of the package, which knows its own options, and resolves to its exit code.
  */
 export const runPackage = async (name: string, args: string[], io: CLIIO): Promise<number> => {
+    // Ahead of the package, as `node --env-file` reads its files ahead of the script.
+    loadEnvFiles(io.envFiles, io.processEnv ?? process.env, io.cwd)
+
     let loaded: Partial<CommandPackage>
     try {
         loaded = await (io.load ?? (name => import(name)))(name)
@@ -28,6 +32,5 @@ export const runPackage = async (name: string, args: string[], io: CLIIO): Promi
         return EXIT_FAILURE
     }
 
-    // A profile reaches the package as one more --env-file, ahead of its own.
-    return loaded.CLI({args: [...(io.profiles ?? []).map(file => `--env-file=${file}`), ...args]})
+    return loaded.CLI({args})
 }

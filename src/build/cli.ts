@@ -2,7 +2,6 @@ import type * as declared from "@wayuse/build"
 import {basename, dirname, join, resolve} from "node:path"
 import {pathToFileURL} from "node:url"
 import {parseArgs} from "node:util"
-import {EnvFileError, loadEnvFiles} from "../utils/env-file.ts"
 import {soleOptionOf} from "../utils/sole-option.ts"
 import {resolveConfig} from "./config.ts"
 import {ConfigError} from "./config/config-check.ts"
@@ -24,7 +23,6 @@ const readArgs = (args: string[]) => parseArgs({
     options: {
         config: {type: "string", short: "c"},
         dir: {type: "string", short: "d"},
-        "env-file": {type: "string", multiple: true},
     },
 }).values
 
@@ -61,15 +59,6 @@ export const CLI: typeof declared.CLI = async ({args}) => {
         options = readArgs(args)
     } catch (error) {
         return usageError((error as Error).message)
-    }
-
-    // Ahead of the configuration, which is a module of its own and may read the environment.
-    try {
-        loadEnvFiles(options["env-file"], process.env)
-    } catch (error) {
-        if (!(error instanceof EnvFileError)) throw error
-        process.stderr.write(`${error.message}\n`)
-        return EXIT_FAILURE
     }
 
     // Said in words: an error of import would not tell that there is no configuration here.

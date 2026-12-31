@@ -9,7 +9,6 @@ import {parsePublicKey} from "../jwt/jwt-verify.ts"
 import {outputsProblemOf} from "../screen/outputs.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
 import {terminalProblemOf} from "../terminal/terminal-problem.ts"
-import {EnvFileError, loadEnvFiles} from "../utils/env-file.ts"
 import {soleOptionOf} from "../utils/sole-option.ts"
 import {createApp, defaultVncPort} from "./app.ts"
 import {createAuthTickets} from "./auth/auth-ticket.ts"
@@ -22,7 +21,6 @@ import {isWebSocket} from "./utils/is-websocket.ts"
 import {VERSION} from "./version.ts"
 
 const EXIT_USAGE = 2
-const EXIT_FAILURE = 1
 
 /**
  * Why a server is out of service: it was given a key and its image checks no token, or the other way round.
@@ -60,7 +58,6 @@ const readArgs = (args: string[]) => {
             port: {type: "string", short: "p", default: String(DEFAULT_PORT)},
             config: {type: "string", short: "c", default: DEFAULT_CONFIG},
             htdocs: {type: "string", default: DEFAULT_HTDOCS},
-            "env-file": {type: "string", multiple: true},
         },
     })
 
@@ -89,15 +86,6 @@ export const CLI: typeof declared.CLI = async ({args}) => {
     } catch (error) {
         process.stderr.write(`${(error as Error).message}\n@wayuse/server ${VERSION}. Run "wayuse-server --help" for the options.\n`)
         return EXIT_USAGE
-    }
-
-    // Ahead of the keys below, which the environment of the container carries.
-    try {
-        loadEnvFiles(options["env-file"], process.env)
-    } catch (error) {
-        if (!(error instanceof EnvFileError)) throw error
-        process.stderr.write(`${error.message}\n`)
-        return EXIT_FAILURE
     }
 
     const config = JSON.parse(readFileSync(options.config, "utf8")) as ImageConfig

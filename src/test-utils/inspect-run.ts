@@ -26,7 +26,7 @@ export const createInspectRun = async (t: TestContext, answers?: Answers) => {
     t.after(() => rm(dir, {recursive: true, force: true}))
     const envFile = join(dir, "test.env")
     await writeFile(envFile, `WAYUSE_URL=http://${chrome.origin}\nWAYUSE_JWT=${chrome.token}\n`)
-    const run = (args: string[], stdout: Output = out) => runCLI(["chrome", "inspect", "--env-file", envFile, ...args], {env: {}, fetch, stdout, stderr: err})
+    const run = (args: string[], stdout: Output = out) => runCLI(["--env-file", envFile, "chrome", "inspect", ...args], {env: {}, fetch, stdout, stderr: err})
     let text = ""
     out.on("data", chunk => {
         text += chunk

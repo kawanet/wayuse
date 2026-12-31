@@ -1,15 +1,14 @@
 import {parseArgs} from "node:util"
 import {clientOf} from "./cli-api.ts"
 import {type ExecInput, pipeInput} from "./cli-exec-input.ts"
-import {type CommandHandler, ENV_FILE_OPTION, EXIT_FAILURE, UsageError} from "./cli-io.ts"
-import {withEnvFiles} from "./cli-profile.ts"
+import {type CommandHandler, EXIT_FAILURE, UsageError} from "./cli-io.ts"
 
 /** OpenSSH owns both ends of the pipe. Nothing else may reach STDOUT, including diagnostics. */
 export const sshProxyCommand: CommandHandler = async (args, io) => {
-    const {values} = parseArgs({args, options: ENV_FILE_OPTION})
+    parseArgs({args, options: {}})
     const {stdin, stdout, stderr} = io
     if (!stdin || stdin.isTTY) throw new UsageError("use ssh-proxy as an SSH ProxyCommand")
-    const url = clientOf(withEnvFiles(io, values["env-file"])).wsUrlOf("ssh")
+    const url = clientOf(io).wsUrlOf("ssh")
 
     return new Promise<number>(resolve => {
         // No Authorization header, ticket or configuration request, even with a JWT in the profile.

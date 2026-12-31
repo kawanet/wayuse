@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import {mkdtemp, rm, writeFile} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {describe, it} from "node:test"
@@ -24,15 +25,21 @@ describe(TITLE, () => {
         assert.deepEqual(err, [])
     })
 
-    // The option is the other package's too, and the file is for it to read, not for this one.
-    it("hands --env-file after the command to the package, and reads no file of its own", async () => {
-        const seen: unknown[] = []
-        const env: Env = {}
-        const missing = join(tmpdir(), "wayuse-nosuch", ".env")
-        const load = async (name: string) => ({CLI: async ({args}: {args: string[]}) => seen.push(name, args)})
-        await runCLI(["build", "--env-file", missing, "-d", "out"], {env, stdout: {write: () => 0}, stderr: {write: () => 0}, load})
-        assert.deepEqual(seen, ["@wayuse/build", ["--env-file", missing, "-d", "out"]])
-        assert.deepEqual(env, {})
+    // The package takes no file: what it needs is in the environment as it starts.
+    it("reads --env-file into the environment of the package, and hands it what follows the command", async () => {
+        const dir = await mkdtemp(join(tmpdir(), "wayuse-package-"))
+        try {
+            const file = join(dir, "test.env")
+            await writeFile(file, "FROM_FILE=read\nKEPT=file\n")
+            const processEnv: Env = {KEPT: "environment"}
+            const seen: unknown[] = []
+            const load = async (name: string) => ({CLI: async ({args}: {args: string[]}) => seen.push(name, args, processEnv.FROM_FILE)})
+            await runCLI(["--env-file", file, "build", "-d", "out"], {env: {}, processEnv, stdout: {write: () => 0}, stderr: {write: () => 0}, load})
+            assert.deepEqual(seen, ["@wayuse/build", ["-d", "out"], "read"])
+            assert.deepEqual(processEnv, {FROM_FILE: "read", KEPT: "environment"})
+        } finally {
+            await rm(dir, {recursive: true, force: true})
+        }
     })
 
     it("takes a command it does not have as the package of that name", async () => {

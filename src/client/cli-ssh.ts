@@ -4,7 +4,6 @@ import {spawnSync} from "node:child_process"
 import {fileURLToPath} from "node:url"
 import {DEFAULT_URL} from "./cli-api.ts"
 import {type CommandHandler, EXIT_FAILURE} from "./cli-io.ts"
-import {withEnvFiles} from "./cli-profile.ts"
 
 const SSH_PORT = 22
 const WAYUSE_PORT = Number(new URL(DEFAULT_URL).port)
@@ -13,7 +12,7 @@ const WAYUSE_PORT = Number(new URL(DEFAULT_URL).port)
 const quote = (path: string) => `'${path.replaceAll("'", `'\\''`).replaceAll("%", "%%")}'`
 
 /** The arguments of ssh with the way to the container, from what ssh -G tells of them. */
-export const sshArgsOf = (config: string, args: string[], command: string[], profiles: string[] = []): string[] => {
+export const sshArgsOf = (config: string, args: string[], command: string[], envFiles: string[] = []): string[] => {
     const valueOf = (key: string) => new RegExp(`^${key} (.+)$`, "m").exec(config)?.[1]
     const given = Number(valueOf("port"))
 
@@ -25,15 +24,15 @@ export const sshArgsOf = (config: string, args: string[], command: string[], pro
     const host = valueOf("hostname")?.includes(":") ? "[%h]" : "%h"
 
     // ssh-proxy would read default.env without a file named, even for wayuse --profile <name> ssh.
-    const files = profiles.map(file => ` --env-file=${quote(file)}`).join("")
-    const proxy = `env WAYUSE_URL="${scheme}://${host}:%p/" ${command.map(quote).join(" ")} ssh-proxy${files}`
+    const files = envFiles.map(file => ` --env-file=${quote(file)}`).join("")
+    const proxy = `env WAYUSE_URL="${scheme}://${host}:%p/" ${command.map(quote).join(" ")}${files} ssh-proxy`
 
     // ssh takes the first of an option, and names the host in known_hosts by this port as well.
     return ["-o", `ProxyCommand=${proxy}`, "-p", String(port), ...args]
 }
 
 export const sshCommand: CommandHandler = async (args, io) => {
-    const {env} = withEnvFiles(io)
+    const {env} = io
     const {error, status, stdout, stderr} = spawnSync("ssh", ["-G", ...args], {env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]})
     if (error || status !== 0) {
         io.stderr.write(error ? `${error.message}\n` : stderr)
@@ -41,7 +40,7 @@ export const sshCommand: CommandHandler = async (args, io) => {
     }
 
     const bin = fileURLToPath(new URL("../bin/wayuse.js", import.meta.resolve("wayuse")))
-    const ssh = sshArgsOf(stdout, args, [process.execPath, bin], io.profiles)
+    const ssh = sshArgsOf(stdout, args, [process.execPath, bin], io.envFiles)
 
     // In the place of this process, ssh takes the signals, the terminal and the exit code by itself.
     return process.execve!("/usr/bin/env", ["env", "ssh", ...ssh], env)

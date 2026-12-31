@@ -171,7 +171,7 @@ const linesOf = (...names: Command[]) => names.map(name => COMMANDS[name].lines.
 
 export const CLIENT_USAGE = `
 Usage: wayuse <command> [options]
-       wayuse --profile <name> <command> [options]
+       wayuse [--profile <name>] [--env-file <file>] <command> [options]
 
 Container:
   build [options]                 generate Docker build files with @wayuse/build
@@ -189,7 +189,7 @@ Options:
   -o, --output <file>             write to a file or use - for stdout (default)
                                   JWT commands require a new file
   --profile <name>                load ~/.config/wayuse/<name>.env before the command
-  --env-file <file>               load variables from a file after the command
+  --env-file <file>               load variables from a file before the command
   --format <format>               the first format listed for each command is the default
   -v, --version                   show the client version
   -h, --help                      show this help, or the help of the command before it

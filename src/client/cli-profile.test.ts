@@ -70,18 +70,18 @@ describe(TITLE, () => {
 
     it("gives way to --env-file and to the environment", async () => {
         const other = join(config, "other.env")
-        const file = await run(["--profile", "keys/first", "--profile", "first", ...SIGN, "--env-file", other])
+        const file = await run(["--env-file", other, "--profile", "keys/first", "--profile", "first", ...SIGN])
         assert.match(file.stdout, /^http:\/\/other\.test\/console\//)
 
         const env = await run(["--profile", "keys/first", "--profile", "first", ...SIGN], {WAYUSE_URL: "http://env.test/"})
         assert.match(env.stdout, /^http:\/\/env\.test\/console\//)
     })
 
-    it("hands the file to a command of another package as --env-file, ahead of its own", async () => {
-        const seen: unknown[] = []
-        const load = async (name: string) => ({CLI: async ({args}: {args: string[]}) => seen.push(name, args)})
-        await run(["--profile", "first", "build", "--env-file", "x.env", "-d", "out"], {}, load)
-        assert.deepEqual(seen, ["@wayuse/build", [`--env-file=${join(config, "wayuse", "first.env")}`, "--env-file", "x.env", "-d", "out"]])
+    it("reads the profile into the environment of another package", async () => {
+        const processEnv: Env = {}
+        const load = async () => ({CLI: async () => 0})
+        await runCLI(["--profile", "first", "build"], {env: {XDG_CONFIG_HOME: config}, processEnv, stdout: {write: () => 0}, stderr: {write: () => 0}, load})
+        assert.deepEqual(processEnv, {WAYUSE_URL: "http://first.test/"})
     })
 
     it("ends in the name of the file when there is none, and in where the help is for a path or after the command", async () => {
@@ -96,13 +96,14 @@ describe(TITLE, () => {
         const late = await run([...SIGN, "--profile", "first"])
         assert.equal(late.code, 95)
         assert.match(late.stderr, /^Unknown option '--profile'/)
+        assert.match((await run([...SIGN, "--env-file", "x.env"])).stderr, /^Unknown option '--env-file'/)
     })
 
     it("reads no stream of the command line", () => {
         const unread = () => assert.fail("unexpected read")
         const io: CLIIO = {
             env: {},
-            profiles: [join(config, "wayuse", "first.env")],
+            envFiles: [join(config, "wayuse", "first.env")],
             get stdin() {
                 return unread()
             },
@@ -135,7 +136,7 @@ describe(TITLE, () => {
         assert.match(profile.stdout, /^http:\/\/127\.0\.0\.1:9580\/console\//)
 
         const key = join(home, ".config", "wayuse", "key.env")
-        const file = await run([...SIGN, "--env-file", key], {HOME: home, XDG_CONFIG_HOME: undefined})
+        const file = await run(["--env-file", key, ...SIGN], {HOME: home, XDG_CONFIG_HOME: undefined})
         assert.match(file.stdout, /^http:\/\/127\.0\.0\.1:9580\/console\//)
     })
 

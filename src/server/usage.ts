@@ -8,7 +8,6 @@ Usage: wayuse-server [options]
   -p, --port <port>    listen on this port (default: ${DEFAULT_PORT})
   -c, --config <file>  read the generated configuration (default: ${DEFAULT_CONFIG})
   --htdocs <dir>       serve public files from this directory (default: ${DEFAULT_HTDOCS})
-  --env-file <file>    load environment variables from a file (repeatable)
   -v, --version        show the package version
   -h, --help           show this help
 Environment:

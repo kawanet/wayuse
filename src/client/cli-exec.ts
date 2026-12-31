@@ -7,11 +7,9 @@ import {optionsLength} from "../utils/options-length.ts"
 import {clientOf, webSocketOf} from "./cli-api.ts"
 import {type ExecInput, sendInput} from "./cli-exec-input.ts"
 import {type ExecTerminal, openTerminal} from "./cli-exec-tty.ts"
-import {type CLIIO, type CommandHandler, ENV_FILE_OPTION, EXIT_FAILURE, EXIT_SIGPIPE, type Output, UsageError} from "./cli-io.ts"
-import {withEnvFiles} from "./cli-profile.ts"
+import {type CLIIO, type CommandHandler, EXIT_FAILURE, EXIT_SIGPIPE, type Output, UsageError} from "./cli-io.ts"
 
 const OPTIONS = {
-    ...ENV_FILE_OPTION,
     tty: {type: "boolean", short: "t"},
     workdir: {type: "string", short: "w"},
 } as const
@@ -151,14 +149,13 @@ export const execCommand: CommandHandler = async (args, io) => {
     const end = commandAt(args, OPTIONS)
     const {values} = parseArgs({args: args.slice(0, end), allowPositionals: true, options: OPTIONS})
     if (end === args.length) throw new UsageError("exec takes a command")
-    return await runExec({name: "exec", command: args.slice(end), tty: values.tty, cwd: values.workdir}, withEnvFiles(io, values["env-file"]))
+    return await runExec({name: "exec", command: args.slice(end), tty: values.tty, cwd: values.workdir}, io)
 }
 
 /** Without a name, listing the choices needs no terminal. */
 export const runNamedCommand: CommandHandler = async (args, io) => {
-    const {values, positionals} = parseArgs({args, allowPositionals: true, options: ENV_FILE_OPTION})
+    const {positionals} = parseArgs({args, allowPositionals: true, options: {}})
     if (positionals.length > 1) throw new UsageError("run takes at most one name")
-    io = withEnvFiles(io, values["env-file"])
     const [name] = positionals
     if (name != null) return await runExec({name: "run", run: name, tty: true}, io)
 

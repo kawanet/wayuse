@@ -27,7 +27,7 @@ export default defineConfig({
 `-c` names another file. Without any of them, it stops with an error.
 Node.js reads a `.ts` as the `type` of the nearest `package.json` says. With no `type`, it reparses the file as an ES module and prints a warning. A project of `"type": "commonjs"` takes `wayuse.config.mjs` instead.
 
-`--env-file <file>` is read before the configuration, whose module may take values from the environment.
+The configuration may take values from the environment. `wayuse --env-file <file> build` sets them from a file first.
 
 Set `output.dir` or pass `--dir` to override it. Relative output paths start in the current directory.
 The command lists the [files it writes](container.md#build-directory).
