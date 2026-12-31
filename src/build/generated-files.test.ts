@@ -64,20 +64,20 @@ describe(TITLE, () => {
     })
 
     it("passes on the names of docker.env with true alone, as each runner takes them", () => {
-        const docker = {ports: [], env: {EDITOR: "vim", WAYUSE_JWT_PUBLIC_KEY: true, TOKEN: true} as const}
+        const docker = {ports: [], env: {EDITOR: "vim", WAYUSE_JWT_PUBLIC_KEY: true, NULL: true} as const}
         const compose = generatedFilesOf(config, {docker})["compose.yml"]!
-        assert.match(compose, /^ {4}environment:\n {6}#.*\n {6}- WAYUSE_JWT_PUBLIC_KEY\n {6}- TOKEN$/m)
+        assert.match(compose, /^ {4}environment:\n {6}#.*\n {6}- "WAYUSE_JWT_PUBLIC_KEY"\n {6}- "NULL"$/m)
         const run = generatedFilesOf(config, {runner: "sh", docker})["docker-run.sh"]!
-        assert.match(run, /^ {4}-e WAYUSE_JWT_PUBLIC_KEY \\\n {4}-e TOKEN \\$/m)
-        assert.doesNotMatch(run, /export (WAYUSE_JWT_PUBLIC_KEY|TOKEN)=/)
+        assert.match(run, /^ {4}-e WAYUSE_JWT_PUBLIC_KEY \\\n {4}-e NULL \\$/m)
+        assert.doesNotMatch(run, /export (WAYUSE_JWT_PUBLIC_KEY|NULL)=/)
         const json = JSON.parse(generatedFilesOf(config, {runner: "devcontainer", docker})["devcontainer.json"]!.replace(/^\/\/.*\n/, ""))
-        assert.deepEqual(json.runArgs.slice(-4), ["-e", "WAYUSE_JWT_PUBLIC_KEY", "-e", "TOKEN"])
+        assert.deepEqual(json.runArgs.slice(-4), ["-e", "WAYUSE_JWT_PUBLIC_KEY", "-e", "NULL"])
         assert.equal(json.containerEnv, undefined)
 
         // The image has the strings, and none of the others.
         const dockerfile = generatedFilesOf(config, {docker})["Dockerfile"]!
         assert.match(dockerfile, /^ENV EDITOR="vim"$/m)
-        assert.doesNotMatch(dockerfile, /^ENV (WAYUSE_JWT_PUBLIC_KEY|TOKEN)=/m)
+        assert.doesNotMatch(dockerfile, /^ENV (WAYUSE_JWT_PUBLIC_KEY|NULL)=/m)
     })
 
     it("passes nothing on without a name with true", () => {

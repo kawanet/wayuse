@@ -59,7 +59,8 @@ export const passedOf = ({docker}: BuildOptions): string[] =>
     Object.entries(docker?.env ?? {}).filter(([, value]) => value === true).map(([name]) => name)
 
 const environmentOf = (options: BuildOptions): string => {
-    const lines = passedOf(options).map(name => `      - ${name}`)
+    // Quoted, as YAML reads a name such as TRUE or NULL as its own value.
+    const lines = passedOf(options).map(name => `      - ${JSON.stringify(name)}`)
     if (!lines.length) return ""
     return ["    environment:", "      # The values come from the shell or from the file of --env-file.", ...lines].join("\n")
 }

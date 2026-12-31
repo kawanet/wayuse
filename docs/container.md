@@ -244,7 +244,7 @@ services:
       - "127.0.0.1:9580:9580"
     environment:
       # The values come from the shell or from the file of --env-file.
-      - WAYUSE_JWT_PUBLIC_KEY
+      - "WAYUSE_JWT_PUBLIC_KEY"
     volumes:
       - "home_wayuse:/home/wayuse"
 ```
