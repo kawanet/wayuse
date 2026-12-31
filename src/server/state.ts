@@ -10,7 +10,7 @@ export interface ServerState {
     contexts: BrowserContexts
     /** When this server opened a tab, by the tab's id. */
     opened: Map<string, number>
-    /** The tabs held with a viewport, by their ids. */
+    /** The tabs held with a device's layout, by their ids. */
     holds: Map<string, ChromeHold>
     names: TabNames
     /** One capture at a time per tab, so none is taken at the height of another. */

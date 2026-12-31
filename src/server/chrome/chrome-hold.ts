@@ -1,3 +1,4 @@
+import type {WayuseClient} from "wayuse"
 import type {WebSocket} from "ws"
 import {HttpError} from "../http-error.ts"
 import {type CDP, connectCDP} from "./cdp.ts"
@@ -5,42 +6,31 @@ import {closeChromeTab} from "./chrome-close.ts"
 import {openChromeTab} from "./chrome-open.ts"
 import type {OpenRequest} from "./chrome-request.ts"
 import {type ChromeDeps, findChromeTab} from "./chrome-tab.ts"
+import {hasMetrics, restorePlatform, setMetrics, setUserAgent} from "./device.ts"
 import type {TakenName} from "./tab-names.ts"
-import {type Viewport, setViewport} from "./viewport.ts"
+import type {Shown} from "./viewport.ts"
 
-/** A viewport, and the connection to Chrome that keeps it. */
+/** A device's layout, and the connection to Chrome that keeps it. */
 export interface ChromeHold {
     cdp: CDP
     sessionId: string
-    viewport: Viewport
+    /** Present for a device that gives its size. */
+    viewport?: Shown
 }
 
 export interface HoldRequest extends OpenRequest {
     /** The name of the tab. */
     tab?: string
-    viewport?: Viewport
-    userAgent?: string
+    device?: WayuseClient.ChromeDeviceConfig
     maxTime?: number
-}
-
-const setUserAgent = async (cdp: CDP, page: string, userAgent: string): Promise<void> => {
-    const set = (sessionId: string) => [
-        cdp.send("Emulation.setUserAgentOverride", {userAgent}, sessionId),
-        cdp.send("Target.setAutoAttach", {autoAttach: true, waitForDebuggerOnStart: true, flatten: true}, sessionId),
-    ]
-    // A frame of another site has a session of its own, and is held until it has the User-Agent too. A session without a parent is a capture's.
-    cdp.on("Target.attachedToTarget", ({sessionId}, parent) => {
-        if (parent) void Promise.allSettled([...set(sessionId), cdp.send("Runtime.runIfWaitingForDebugger", {}, sessionId)])
-    })
-    await Promise.all(set(page))
 }
 
 /**
  * Opens a window and sends its tab, and closes the window as the client leaves, the time is up or the tab closes.
- * The viewport and the User-Agent last as long as the connection to Chrome that has set them.
+ * The device lasts as long as the connection to Chrome that has set it.
  */
 export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequest): Promise<void> => {
-    const {viewport, userAgent, maxTime} = request
+    const {device = {}, maxTime} = request
     // Its close event has gone by, and nothing would end this.
     if (ws.readyState !== ws.OPEN) return
 
@@ -62,6 +52,7 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
 
     const cdp = await connectCDP(deps.cdpOrigin, () => leave(new HttpError(503, "Chrome closed the connection")))
     let id: string | undefined
+    let page: string | undefined
     let name: TakenName | undefined
     let timer: NodeJS.Timeout | undefined
 
@@ -70,21 +61,25 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         if (over) throw new Error("The client has left")
         id = targetId
         const {sessionId} = await cdp.send<{sessionId: string}>("Target.attachToTarget", {targetId, flatten: true})
+        page = sessionId
         cdp.on("Target.detachedFromTarget", params => params.sessionId === sessionId && end())
-        if (userAgent) await setUserAgent(cdp, sessionId, userAgent)
-        if (!viewport) return
-        await setViewport(cdp, sessionId, viewport)
+        await setUserAgent(cdp, sessionId, device)
+        if (!hasMetrics(device)) return
+        await setMetrics(cdp, sessionId, device)
         // What the client has left behind is taken off the list already.
         if (over) throw new Error("The client has left")
-        deps.holds.set(targetId, {cdp, sessionId, viewport})
+        const {width, height} = device
+        deps.holds.set(targetId, {cdp, sessionId, ...(width != null && {viewport: {width, height: height!}})})
     }
 
     const open = async (): Promise<void> => {
         const opened = await openChromeTab(deps, request, "add", prepare)
         if (over) return
         name?.assign(opened)
+        // It takes a session of its own to the tab.
         const tab = await findChromeTab(deps, opened)
         if (over) return
+        await restorePlatform(cdp, page!, device)
         ws.send(JSON.stringify(tab))
         if (maxTime) timer = setTimeout(() => end(), maxTime)
     }

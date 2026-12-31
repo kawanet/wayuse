@@ -12,6 +12,14 @@ import {type Answers, TAB_ID, createCDPServer} from "./cdp-server.ts"
 import {listen} from "./exec-server.ts"
 import {fakeExec} from "./fake-server.ts"
 
+// The devices of the image of the server.
+const DEVICES = {
+    phone: {width: 393, height: 852, deviceScaleFactor: 2, mobile: true, userAgent: "Mozilla/5.0 (iPhone)", platform: "iPhone"},
+    screen: {width: 393, height: 852},
+    agent: {userAgent: "Mozilla/5.0 (iPhone)"},
+    language: {acceptLanguage: "ja,en"},
+}
+
 export const createHoldServer = async (t: TestContext, answers: Answers = {}) => {
     // The window's title and marks, as sway has them.
     let title: string | undefined
@@ -59,7 +67,7 @@ export const createHoldServer = async (t: TestContext, answers: Answers = {}) =>
     const state = createServerState(log)
     const {server, origin} = await listen(await createUpgradeHandler({
         auth: {publicKey: parsePublicKey(pair.publicKey), audience: "wayuse"},
-        config: resolveConfig({apps: {chrome: {}}}, "wayuse.config.ts"),
+        config: resolveConfig({apps: {chrome: {devices: DEVICES}}}, "wayuse.config.ts"),
         tickets: createAuthTickets(),
         vncPort: () => 9,
         cdpOrigin: chrome.cdpOrigin,

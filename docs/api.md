@@ -90,7 +90,7 @@ An image built with `apps.opencode` or `apps.vscode` runs the application on a p
 | `/ssh` | `terminal.ssh` | OpenSSH with public key authentication. |
 | `/app/chrome/devtools/browser` | `apps.chrome` | The Chrome DevTools Protocol, for Puppeteer and Playwright. |
 | `/app/chrome/inspect` | `apps.chrome` | The requests of a tab and their responses. |
-| `/app/chrome/hold` | `apps.chrome` | A new window with [a viewport and a User-Agent](chrome.md#hold-a-window) of its own. It closes with the WebSocket. |
+| `/app/chrome/hold` | `apps.chrome` | A new window, which may be [a device](chrome.md#hold-a-window) such as a phone. It closes with the WebSocket. |
 
 All but `/ssh` take `Authorization: Bearer <JWT>` or a one-time ticket. `/ssh` takes no token, as OpenSSH checks the key of its user.
 With `auth: false`, only `/ssh` is open.

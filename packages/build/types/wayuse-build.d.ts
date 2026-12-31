@@ -85,6 +85,43 @@ export declare namespace WayuseBuild {
         policies?: Record<string, unknown>
         /** Chrome's User-Agent. Default: Chrome's own. It is baked into the image, and no variable of the container changes it. */
         userAgent?: string
+        /** Devices for `chrome open --hold-window --device <name>`, by name. Default: none. */
+        devices?: Record<string, ChromeDeviceConfig>
+    }
+
+    /** A device that chrome open --hold-window can be. The items have CDP's own names, and go to it as they are. */
+    interface ChromeDeviceConfig {
+        /** The page's size in CSS pixels, from 320. Given together. */
+        width?: number
+        height?: number
+        /** The page's devicePixelRatio, from 1 to 4. No side of a capture may exceed 16384 device pixels. */
+        deviceScaleFactor?: number
+        /** The page is laid out as on a phone. */
+        mobile?: boolean
+        userAgent?: string
+        /** Languages for the Accept-Language header and navigator.languages, as "ja,en-US". Chrome adds the q weights. */
+        acceptLanguage?: string
+        /** What navigator.platform returns. */
+        platform?: string
+        /** The User-Agent Client Hints. It needs userAgent. */
+        userAgentMetadata?: UserAgentMetadata
+    }
+
+    interface UserAgentMetadata {
+        brands?: UserAgentBrandVersion[]
+        fullVersionList?: UserAgentBrandVersion[]
+        platform: string
+        platformVersion: string
+        architecture: string
+        model: string
+        mobile: boolean
+        bitness?: string
+        formFactors?: string[]
+    }
+
+    interface UserAgentBrandVersion {
+        brand: string
+        version: string
     }
 
     /** A launcher of desktop applications on every screen. Whoever has a token can run commands through it, as with terminal. It has no items yet: give {}. */

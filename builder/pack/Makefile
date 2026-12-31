@@ -60,6 +60,7 @@ test-build:
 	[ -s tmp/docker/wayuse/rootfs/opt/wayuse/htdocs/console/vendor/html-ele.js ]
 	grep -q '"html-slim"' tmp/docker/wayuse/rootfs/opt/wayuse/package.json
 	cd ../.. && node -e 'import("@wayuse/build/samples/quickstart/wayuse.config.mjs").then(sample => process.exit(sample.default.output ? 0 : 1))'
+	cd ../.. && node -e 'import("@wayuse/build/devices/iphone15pro.json", {with: {type: "json"}}).then(device => process.exit(device.default.width ? 0 : 1))'
 
 # What the image does, without Docker: install the generated package.json with the packed server, start it, and ask it.
 # Run through bash: an artifact passed between jobs keeps no executable bit.

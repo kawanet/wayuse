@@ -66,7 +66,7 @@ describe(TITLE, () => {
     })
 
     it("gives the name back when the open fails, or the client leaves before the page has come", async t => {
-        const failed = await setup(t, {url: URL, tab: "@phone", userAgent: "x"}, {"Emulation.setUserAgentOverride": new Error("refused")})
+        const failed = await setup(t, {url: URL, tab: "@phone", device: "agent"}, {"Emulation.setUserAgentOverride": new Error("refused")})
         await failed.closed
         failed.names.take("@phone")
 
@@ -100,19 +100,36 @@ describe(TITLE, () => {
         await unsized.gone()
     })
 
-    it("sets the viewport and the User-Agent ahead of the URL", async t => {
+    it("sets the layout and the User-Agent of the device ahead of the URL", async t => {
         const set: Record<string, object> = {}
         const keep = (name: string) => (params: object) => {
             set[name] = params
             return {}
         }
-        const answers = {"Emulation.setDeviceMetricsOverride": keep("viewport"), "Emulation.setUserAgentOverride": keep("userAgent")}
-        const {started, sent, ws, gone} = await setup(t, {url: URL, viewport: {width: 393, height: 852, scale: 2}, userAgent: "Mozilla/5.0 (iPhone)"}, answers)
+        const sizes: object[] = []
+        const answers = {
+            "Emulation.setDeviceMetricsOverride": keep("layout"),
+            "Emulation.setUserAgentOverride": keep("userAgent"),
+            "Browser.setContentsSize": (params: object) => {
+                sizes.push(params)
+                return {}
+            },
+        }
+        const {started, sent, holds, ws, gone} = await setup(t, {url: URL, device: "phone"}, answers)
         await started()
         assert.deepEqual(set, {
-            viewport: {width: 393, height: 852, deviceScaleFactor: 2, mobile: true},
-            userAgent: {userAgent: "Mozilla/5.0 (iPhone)"},
+            layout: {width: 393, height: 852, deviceScaleFactor: 2, mobile: true},
+            userAgent: {userAgent: "Mozilla/5.0 (iPhone)", platform: "iPhone"},
         })
+        // Set again once the server has let go of the session that found the tab, for navigator.platform.
+        const overrides = sent.flatMap((line, i) => line === "page Emulation.setUserAgentOverride" ? [i] : [])
+        assert.equal(overrides.length, 2)
+        assert.ok(overrides[1]! > sent.lastIndexOf("- Target.getTargets"))
+        // The session that navigates is there before the one of the device, or the first page would not have its platform.
+        assert.equal(sent.slice(0, overrides[0]).filter(line => line === "- Target.attachToTarget").length, 2)
+        // The window has the device's size too, though no screen may be that narrow.
+        assert.deepEqual(sizes, [{windowId: 1, width: 393, height: 852}])
+        assert.deepEqual(holds.get(TAB_ID)?.viewport, {width: 393, height: 852})
         const order = ["Emulation.setUserAgentOverride", "Emulation.setDeviceMetricsOverride", "Page.navigate"].map(name => sent.indexOf(`page ${name}`))
         assert.deepEqual(order, [...order].sort((a, b) => a - b))
         assert.ok(order[0]! > 0)
@@ -120,8 +137,40 @@ describe(TITLE, () => {
         await gone()
     })
 
+    it("takes a size of the window over the device's", async t => {
+        const sizes: object[] = []
+        const answers = {
+            "Browser.setContentsSize": (params: object) => {
+                sizes.push(params)
+                return {}
+            },
+        }
+        const {started, ws, gone} = await setup(t, {url: URL, device: "screen", width: 800, height: 600}, answers)
+        await started()
+        assert.deepEqual(sizes, [{windowId: 1, width: 800, height: 600}])
+        ws.close()
+        await gone()
+    })
+
+    it("leaves to Chrome what the device does not say", async t => {
+        const set: object[] = []
+        const answers = {
+            "Emulation.setUserAgentOverride": (params: object) => {
+                set.push(params)
+                return {}
+            },
+        }
+        const {started, sent, holds, ws, gone} = await setup(t, {url: URL, device: "language"}, answers)
+        await started()
+        // An empty userAgent is Chrome's own.
+        assert.deepEqual(set, [{userAgent: "", acceptLanguage: "ja,en"}])
+        assert.deepEqual([sent.filter(line => line.includes("setDeviceMetrics")), holds.size], [[], 0])
+        ws.close()
+        await gone()
+    })
+
     it("gives the User-Agent to a frame of another site before the frame goes on", async t => {
-        const {started, sent, event, ws, gone} = await setup(t, {url: URL, userAgent: "Mozilla/5.0 (iPhone)"})
+        const {started, sent, event, ws, gone} = await setup(t, {url: URL, device: "agent"})
         await started()
         event("Target.attachedToTarget", {sessionId: "frame"})
         await waitFor(() => sent.includes("frame Runtime.runIfWaitingForDebugger"))
@@ -159,12 +208,12 @@ describe(TITLE, () => {
         assert.deepEqual(received, [])
     })
 
-    it("forgets the tab of a client that leaves while the viewport is set", async t => {
+    it("forgets the tab of a client that leaves while the layout is set", async t => {
         let answer: () => void = () => assert.fail("not asked yet")
         const answered = new Promise<object>(resolve => {
             answer = () => resolve({})
         })
-        const {ws, sent, gone} = await setup(t, {url: URL, viewport: {width: 393, height: 852}}, {"Emulation.setDeviceMetricsOverride": () => answered})
+        const {ws, sent, gone} = await setup(t, {url: URL, device: "screen"}, {"Emulation.setDeviceMetricsOverride": () => answered})
         await waitFor(() => sent.includes("page Emulation.setDeviceMetricsOverride"))
         const count = sent.length
         ws.close()
@@ -175,7 +224,7 @@ describe(TITLE, () => {
     })
 
     it("leaves no window behind a failure, and tells of it", async t => {
-        const {closed, gone, received} = await setup(t, {url: URL, userAgent: "x"}, {"Emulation.setUserAgentOverride": new Error("refused")})
+        const {closed, gone, received} = await setup(t, {url: URL, device: "agent"}, {"Emulation.setUserAgentOverride": new Error("refused")})
         assert.equal(await closed, "1011 Emulation.setUserAgentOverride: refused")
         assert.deepEqual(received, [])
         await gone()
@@ -201,12 +250,9 @@ describe(TITLE, () => {
             ["{", "Invalid request"],
             [{}, "Invalid url: undefined"],
             [{url: URL, tab: "phone"}, 'Invalid tab: "phone"'],
-            [{url: URL, viewport: "393x852"}, "Invalid width: undefined (320 to 16384)"],
-            [{url: URL, viewport: {width: 319, height: 852}}, "Invalid width: 319 (320 to 16384)"],
-            [{url: URL, viewport: {width: 393, height: 8193, scale: 2}}, "Invalid height: 8193 (320 to 8192)"],
-            [{url: URL, viewport: {width: 393, height: 852, scale: 5}}, "Invalid scale: 5 (1 to 4)"],
-            [{url: URL, userAgent: ""}, 'Invalid userAgent: ""'],
-            [{url: URL, userAgent: "a\nb"}, 'Invalid userAgent: "a\\nb"'],
+            [{url: URL, device: "tablet"}, "Unknown device: tablet"],
+            [{url: URL, device: "toString"}, "Unknown device: toString"],
+            [{url: URL, device: ["phone"]}, "Unknown device: phone"],
             [{url: URL, maxTime: 0}, "Invalid maxTime: 0 (1 to 2147483647)"],
         ]
         await Promise.all(refusals.map(async ([first, reason]) => {

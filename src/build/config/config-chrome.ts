@@ -4,6 +4,7 @@ import type {WayuseBuild} from "@wayuse/build"
 import type {WayuseClient} from "wayuse"
 import {CHROME_START_ENV} from "../app-start-scripts.ts"
 import {ConfigError, isRecord, recordOf} from "./config-check.ts"
+import {devicesOf} from "./config-device.ts"
 import {CONTAINER_ENV, envOf} from "./config-env.ts"
 import {checkScreen} from "./config-screen.ts"
 
@@ -16,7 +17,7 @@ export const DEFAULT_POLICIES: Record<string, unknown> = {BrowserGuestModeEnable
 const TAKEN_ENV = [...CONTAINER_ENV, ...Object.keys(CHROME_START_ENV), "LANG"]
 
 export const chromeOf = (value: unknown, config: Partial<WayuseClient.Config>): WayuseClient.ChromeConfig => {
-    const chrome = recordOf<WayuseBuild.ChromeConfig>(value, "config.apps.chrome", ["channel", "env", "policies", "userAgent"])
+    const chrome = recordOf<WayuseBuild.ChromeConfig>(value, "config.apps.chrome", ["channel", "devices", "env", "policies", "userAgent"])
     checkScreen("config.apps.chrome", config)
 
     const channel = chrome.channel ?? "stable"
@@ -36,5 +37,7 @@ export const chromeOf = (value: unknown, config: Partial<WayuseClient.Config>): 
         throw new ConfigError(`config.apps.chrome.userAgent must be a string without control characters: ${JSON.stringify(userAgent)}`)
     }
 
-    return {channel: channel as typeof CHANNELS[number], env, policies: {...policies}, ...(userAgent !== "" && {userAgent})}
+    const devices = devicesOf(chrome.devices)
+
+    return {channel: channel as typeof CHANNELS[number], env, policies: {...policies}, ...(userAgent !== "" && {userAgent}), ...(devices && {devices})}
 }

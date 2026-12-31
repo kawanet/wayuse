@@ -49,14 +49,15 @@ describe(TITLE, () => {
             return {}
         }
         const {run, opened} = await setup(t, {"Emulation.setDeviceMetricsOverride": keep, "Emulation.setUserAgentOverride": keep})
-        assert.equal(await run("--viewport", "393x852x2.5", "--user-agent", "Mozilla/5.0 (iPhone)", "--max-time", "50"), 0)
-        assert.deepEqual(set, [{userAgent: "Mozilla/5.0 (iPhone)"}, {width: 393, height: 852, deviceScaleFactor: 2.5, mobile: true}])
+        assert.equal(await run("--device", "phone", "--max-time", "50"), 0)
+        const agent = {userAgent: "Mozilla/5.0 (iPhone)", platform: "iPhone"}
+        assert.deepEqual(set, [agent, {width: 393, height: 852, deviceScaleFactor: 2, mobile: true}, agent])
         assert.equal(opened(), false)
     })
 
     it("tells why the server closed it", async t => {
         const {run, out, err, origin} = await setup(t)
-        assert.equal(await run("--viewport", "100x852"), 95)
-        assert.deepEqual([out, err], [[], [`ws://${origin}/app/chrome/hold closed: 1008 Invalid width: 100 (320 to 16384)\n`]])
+        assert.equal(await run("--device", "tablet"), 95)
+        assert.deepEqual([out, err], [[], [`ws://${origin}/app/chrome/hold closed: 1008 Unknown device: tablet\n`]])
     })
 })

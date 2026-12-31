@@ -78,7 +78,8 @@ The table shows the defaults before applying the sample configuration.
 | `apps.chrome` | not installed | Installs [Google Chrome](chrome.md), with its HTTP API and authenticated DevTools WebSocket relay. |
 | `apps.chrome.channel` | `"stable"` | `"stable"`, `"beta"` or `"unstable"`. |
 | `apps.chrome.env` | `{}` | Environment variables for Chrome alone. Baked into the image, so no secrets. |
-| `apps.chrome.userAgent` | Chrome's own | Chrome's User-Agent. |
+| `apps.chrome.userAgent` | Chrome's own | Chrome's User-Agent. The client hints still name Linux, so use a [device](chrome.md#devices) to pass for another system. |
+| `apps.chrome.devices` | none | [Devices](chrome.md#devices) that `chrome open --hold-window` can be, by name. |
 | `apps.chrome.policies` | the two of the [sample](../packages/build/samples/quickstart/wayuse.config.ts) | Chrome's [managed policies](https://chromeenterprise.google/policies/). Given, they replace the defaults. |
 | `apps.desktop` | not installed | Shows a launcher of desktop applications on every screen. Requires authentication, and lets any token holder run arbitrary commands. |
 | `apps.firefox` | not installed | Installs [Firefox](https://www.firefox.com/), which the launcher of `apps.desktop` opens. |
