@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto"
 import {CASCADE_COUNT, CASCADE_STEP} from "../../screen/cascade.ts"
 import type {ServerDeps} from "../deps.ts"
-import {clearSlot, getSlot} from "../slot/slot.ts"
+import {clearSlot, getSlot, resizeSlot} from "../slot/slot.ts"
 import {getSwayWindows, swayCommand} from "../sway/swaymsg.ts"
 import {waitFor} from "../utils/wait-for.ts"
 import {withTimeout} from "../utils/with-timeout.ts"
@@ -29,7 +29,7 @@ export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" |
         await clearSlot(deps, slot)
 
         // Set before opening, so the page is laid out at the size from its first paint.
-        if (width != null) await swayCommand(deps.exec, `output ${slot} mode ${width}x${height}`)
+        if (width != null) await resizeSlot(deps, slot, {width, height: height!})
 
         // sway has no maximize, and fullscreen would hide Chrome's tabs and address bar.
         return "resize set width 100 ppt height 100 ppt, move position 0 0"

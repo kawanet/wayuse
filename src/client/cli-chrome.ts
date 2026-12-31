@@ -7,7 +7,7 @@ import {type HoldValues, checkNotHeld, runHold} from "./cli-chrome-hold.ts"
 import {type InspectValues, runInspect} from "./cli-chrome-inspect.ts"
 import {CHROME_OPTIONS, checkChromeOptions} from "./cli-chrome-options.ts"
 import {type Format, formatOf} from "./cli-format.ts"
-import {type CLIIO, type CommandHandler, UsageError, pointOf, printJson, soleOf, unknownCommand, writeOutput} from "./cli-io.ts"
+import {type CLIIO, type CommandHandler, UsageError, pointOf, printJson, sizeOf, soleOf, unknownCommand, writeOutput} from "./cli-io.ts"
 
 type Client = WayuseClient.Client
 
@@ -37,12 +37,8 @@ const tabIdOf = async (client: Client, id: string | undefined): Promise<string> 
 const textOf = ({value, description}: WayuseClient.ChromeEvaluateResult): string =>
     (typeof value === "string" ? value : JSON.stringify(value) ?? description ?? "")
 
-const sizeOf = (size: string | undefined): {width?: number, height?: number} => {
-    if (size == null) return {}
-    const [, width, height] = /^(\d+)x(\d+)$/.exec(size) ?? []
-    if (!width || !height) throw new UsageError(`--size takes <width>x<height>: ${size}`)
-    return {width: Number(width), height: Number(height)}
-}
+const windowSizeOf = (size: string | undefined): {width?: number, height?: number} =>
+    (size == null ? {} : sizeOf(size, `--size takes <width>x<height>: ${size}`))
 
 const runChrome = async (client: Client, command: string | undefined, args: string[], values: ChromeValues, io: CLIIO): Promise<number | void> => {
     // A server that knows of no list still takes one alone.
@@ -52,7 +48,7 @@ const runChrome = async (client: Client, command: string | undefined, args: stri
     if (command === "open") {
         const [url] = args
         if (!url) throw new UsageError("chrome open takes a URL")
-        const request = {url, slot: values.slot, ...sizeOf(values.size), context: values.context as WayuseClient.ChromeOpenRequest["context"], wait}
+        const request = {url, slot: values.slot, ...windowSizeOf(values.size), context: values.context as WayuseClient.ChromeOpenRequest["context"], wait}
         if (values["hold-window"]) {
             if (values["new-window"]) throw new UsageError("--hold-window takes no --new-window")
             return runHold(client, request, values, io)

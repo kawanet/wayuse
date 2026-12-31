@@ -95,6 +95,13 @@ export const writeOutput = async (io: CLIIO, file: string | undefined, data: str
     await writeFile(pathFrom(io.cwd, file), data, {flag: "wx", mode: createMode})
 }
 
+// <width>x<height>, as a size is written on a command line.
+export const sizeOf = (size: string, usage: string): {width: number, height: number} => {
+    const [, width, height] = /^(\d+)x(\d+)$/.exec(size) ?? []
+    if (!width || !height) throw new UsageError(usage)
+    return {width: Number(width), height: Number(height)}
+}
+
 // Two numbers, as both click commands take a point.
 export const pointOf = (args: string[], usage: string): {x: number, y: number} => {
     const [x, y] = args.map(Number)
