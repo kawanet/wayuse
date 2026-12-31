@@ -70,7 +70,7 @@ RUN ARCH="$(uname -m | sed -e s/x86_64/x64/ -e s/aarch64/arm64/)" && \\
 
 // Where a project drops scripts of its own for the container to run. The image leaves them empty.
 const DROP_IN_DIRS = `
-RUN install -d /etc/wayuse/prestart.d /etc/wayuse/poststart.d /etc/wayuse/service.d
+RUN install -d /etc/xdg/wayuse/prestart.d /etc/xdg/wayuse/poststart.d /etc/xdg/wayuse/service.d
 `.trim()
 
 // The build fails on a name tzdata and tzdata-legacy do not have, rather than leaving a dangling link.
@@ -97,8 +97,8 @@ const ROOTFS_COPY = [
     // A umask of 002 makes directories that a group can write, and sshd refuses a key file below them. Only the paths of wayuse change.
     // find passes chmod only those paths, as overlayfs copies every file that chmod touches.
     `RUN chmod a+rx /opt/wayuse/bin/*.sh && \\
-    chmod go-w /etc /opt && \\
-    find /opt/wayuse /etc/wayuse ! -type l -perm /go+w -exec chmod go-w {} +`,
+    chmod go-w /etc /etc/xdg /opt && \\
+    find /opt/wayuse /etc/xdg/wayuse ! -type l -perm /go+w -exec chmod go-w {} +`,
 ].join("\n")
 
 /** The port the server listens on in the image. */

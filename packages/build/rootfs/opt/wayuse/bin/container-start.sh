@@ -12,20 +12,20 @@ mkdir -p -m 700 "${XDG_RUNTIME_DIR:?}"
 rm -rf "${XDG_RUNTIME_DIR:?}"/*
 
 # The services wait for these, so each one runs to its end in turn.
-for file in /opt/wayuse/prestart.d/*.sh /etc/wayuse/prestart.d/*.sh; do
+for file in /opt/wayuse/prestart.d/*.sh /etc/xdg/wayuse/prestart.d/*.sh; do
     echo "prestart: $file" >&2
     bash "$file"
 done
 
 # These run beside the services, each left to end on its own.
-for file in /opt/wayuse/poststart.d/*.sh /etc/wayuse/poststart.d/*.sh; do
+for file in /opt/wayuse/poststart.d/*.sh /etc/xdg/wayuse/poststart.d/*.sh; do
     # set +e, so that one which fails is named with its status all the same.
     ( set +e; bash "$file"; echo "poststart: $file exited with $?" >&2 ) &
 done
 
 # Each service is a script of its own, so the set of them is what the directories hold.
 services=()
-for file in /opt/wayuse/service.d/*.sh /etc/wayuse/service.d/*.sh; do
+for file in /opt/wayuse/service.d/*.sh /etc/xdg/wayuse/service.d/*.sh; do
     # supervise.sh takes each command as one string and splits it into words, which a name with a space would not survive.
     case $file in *[[:space:]]*) echo "service: $file is left out, as its name has a space in it" >&2; continue ;; esac
     services+=("bash $file")
