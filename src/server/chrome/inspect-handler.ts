@@ -3,24 +3,24 @@ import {checkInteger} from "../utils/check-integer.ts"
 import {checkMaxTime} from "./chrome-request.ts"
 import {checkPatterns} from "./inspect-patterns.ts"
 import {runInspect} from "./inspect-run.ts"
+import type {OpenedTabs} from "./opened-tabs.ts"
 import {type RequestSocketOptions, createRequestSocket, requestBodyOf} from "./request-socket.ts"
 import type {SharedCDP} from "./shared-cdp.ts"
-import type {TabNames} from "./tab-names.ts"
 
 type InspectRequest = WayuseClient.ChromeInspectRequest
 
 export interface InspectHandlerOptions extends RequestSocketOptions {
     chrome: SharedCDP
-    names: TabNames
+    opened: OpenedTabs
 }
 
 // As long as the other commands of Chrome wait, so that one left alone comes to its end too.
 const TIME_DEFAULT_MSEC = 10000
 
-export const requestOf = (text: string, names: TabNames): InspectRequest & {maxTime: number} => {
+export const requestOf = (text: string, opened: OpenedTabs): InspectRequest & {maxTime: number} => {
     const {tab, url, header, query, req, res, maxTime, maxCount} = requestBodyOf(text)
     return {
-        tab: names.idOf(String(tab)),
+        tab: opened.idOf(String(tab)),
         url: checkPatterns("url", url),
         header: checkPatterns("header", header),
         query: checkPatterns("query", query),
@@ -34,5 +34,5 @@ export const requestOf = (text: string, names: TabNames): InspectRequest & {maxT
 /**
  * The handler of the HTTP server's "upgrade" at /app/chrome/inspect. The first message of the client says what to send.
  */
-export const createInspectHandler = ({chrome, names, ...options}: InspectHandlerOptions) =>
-    createRequestSocket("chrome inspect", options, (ws, text) => runInspect(ws, requestOf(text, names), chrome))
+export const createInspectHandler = ({chrome, opened, ...options}: InspectHandlerOptions) =>
+    createRequestSocket("chrome inspect", options, (ws, text) => runInspect(ws, requestOf(text, opened), chrome))

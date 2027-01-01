@@ -6,6 +6,8 @@ import {generateKeyPair, signJwt} from "../jwt/jwt-sign.ts"
 import {parsePublicKey} from "../jwt/jwt-verify.ts"
 import {createAuthTickets} from "../server/auth/auth-ticket.ts"
 import {closeOpenedTabs} from "../server/chrome/chrome-close.ts"
+import {resolveOpenRequest} from "../server/chrome/chrome-request.ts"
+import {showChromeTab} from "../server/chrome/chrome-show.ts"
 import type {Exec} from "../server/exec.ts"
 import {createServerState} from "../server/state.ts"
 import {createUpgradeHandler} from "../server/upgrade.ts"
@@ -34,16 +36,18 @@ export const createHoldServer = async (t: TestContext, answers: Answers = {}) =>
             title = /<title>(.*)<\/title>/.exec(url)![1]
             return {targetId: TAB_ID}
         },
-        "Page.navigate": ({url}) => {
-            title = url
-            return {}
-        },
         "Target.getTargets": () => ({targetInfos: title == null ? [] : [{targetId: TAB_ID, type: "page", url: title, title, browserContextId: "default"}]}),
         "Target.closeTarget": () => {
             closeTab()
             return {}
         },
         ...answers,
+        // The title is the page's from then on, whatever the test has for the answer.
+        "Page.navigate": params => {
+            title = params.url
+            const answer = answers["Page.navigate"] ?? {}
+            return typeof answer === "function" ? answer(params) : answer
+        },
     })
     // Another command, or a person, closes the window.
     const closeTab = () => {
@@ -59,16 +63,17 @@ export const createHoldServer = async (t: TestContext, answers: Answers = {}) =>
             const nodes = title == null ? [] : [{id: 7, type: "con", name: title, marks, pid: 12, focused: true, rect: {}}]
             return Buffer.from(JSON.stringify({type: "root", nodes: [{type: "output", name: "HEADLESS-1", nodes}]}))
         }
-        return mark ? Buffer.from(`[{"success": true}]`) : fakeExec(file, args)
+        return mark || command.startsWith("[con_id=7] ") ? Buffer.from(`[{"success": true}]`) : fakeExec(file, args)
     }
 
+    const config = resolveConfig({apps: {chrome: {devices: DEVICES}}}, "wayuse.config.ts")
     const pair = generateKeyPair()
     const lines: string[] = []
     const log = (line: string) => void lines.push(line)
     const state = createServerState(log, chrome.cdpOrigin)
     const {server, origin} = await listen(await createUpgradeHandler({
         auth: {publicKey: parsePublicKey(pair.publicKey), audience: "wayuse"},
-        config: resolveConfig({apps: {chrome: {devices: DEVICES}}}, "wayuse.config.ts"),
+        config,
         tickets: createAuthTickets(),
         vncPort: () => 9,
         cdpOrigin: chrome.cdpOrigin,
@@ -93,7 +98,9 @@ export const createHoldServer = async (t: TestContext, answers: Answers = {}) =>
         opened: () => title != null,
         /** What the server has of the tab, while it is open. */
         kept: () => state.opened.get(TAB_ID),
-        names: state.names,
+        tabs: state.opened,
+        /** What POST /app/chrome/tab/ does. */
+        show: (body: object) => showChromeTab({...state, exec, runtimeDir: "/run/test", log}, resolveOpenRequest(body, config)),
         /** What the server does as it stops. */
         stop: () => closeOpenedTabs({...state, log}),
     }

@@ -1,19 +1,26 @@
 // The tabs this server has opened, each known until it closes.
 
 import {HttpError} from "../http-error.ts"
+import {checkTabId} from "./chrome-request.ts"
 import type {SharedCDP} from "./shared-cdp.ts"
 import type {TabSession} from "./tab-session.ts"
 import type {Shown} from "./viewport.ts"
 
 export interface OpenedTab {
     targetId: string
+    /** What a client calls the tab by, in place of its id. */
+    name?: string
     openedAt: number
     /** Kept until the tab closes, so what is set for the tab lasts as long. */
     session: TabSession
+    /** The share that keeps the tab a device. */
+    device?: TabSession
     /** The page's size, as its device has it. */
     viewport?: Shown
     /** Resolves as the tab closes, to an error if Chrome has gone. */
     closed: Promise<Error | undefined>
+    /** About to close, so its name is free for another. */
+    closing?: boolean
 }
 
 export interface OpenedTabs {
@@ -22,6 +29,9 @@ export interface OpenedTabs {
     /** Keeps the tab that create() makes and returns the id of. */
     add(create: () => Promise<string>): Promise<OpenedTab>
     get(targetId: string): OpenedTab | undefined
+    named(name: string): OpenedTab | undefined
+    /** The id of a tab, from its id or its name. */
+    idOf(tab: string): string
     /** Closes every tab, all at once, for a server that stops. */
     closeAll(): Promise<void>
 }
@@ -43,10 +53,11 @@ export const createOpenedTabs = (chrome: SharedCDP): OpenedTabs => {
         })
         const session = await chrome.attach(targetId, () => end(new HttpError(503, "Chrome closed the connection")))
         session.on("Target.detachedFromTarget", ({sessionId}) => sessionId === session.sessionId && end())
-        const tab = {targetId, openedAt: Date.now(), session, closed}
+        const tab: OpenedTab = {targetId, openedAt: Date.now(), session, closed}
         tabs.set(targetId, tab)
         void closed.then(() => {
             tabs.delete(targetId)
+            tab.device?.close()
             session.close()
         })
         return tab
@@ -61,6 +72,8 @@ export const createOpenedTabs = (chrome: SharedCDP): OpenedTabs => {
         adding.add(added)
         return added.finally(() => adding.delete(added))
     }
+
+    const named = (name: string) => [...tabs.values()].find(tab => tab.name === name && !tab.closing)
 
     const closeAll = async () => {
         stopping = true
@@ -77,6 +90,13 @@ export const createOpenedTabs = (chrome: SharedCDP): OpenedTabs => {
         },
         add,
         get: targetId => tabs.get(targetId),
+        named,
+        idOf: tab => {
+            if (!tab.startsWith("@")) return checkTabId(tab)
+            const found = named(tab)
+            if (!found) throw new HttpError(404, `Tab not found: ${tab}`)
+            return found.targetId
+        },
         closeAll,
     }
 }

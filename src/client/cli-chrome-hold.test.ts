@@ -33,11 +33,11 @@ describe(TITLE, () => {
     })
 
     it("names the tab", async t => {
-        const {run, started, out, closeTab, names} = await setup(t)
+        const {run, started, out, closeTab, tabs} = await setup(t)
         const code = run("--tab", "@phone")
         await started()
         assert.equal(JSON.parse(out.join("")).name, "@phone")
-        assert.equal(names.idOf("@phone"), TAB_ID)
+        assert.equal(tabs.idOf("@phone"), TAB_ID)
         closeTab()
         assert.equal(await code, 0)
     })

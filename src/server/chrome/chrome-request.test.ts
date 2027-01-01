@@ -10,23 +10,20 @@ const status = (code: number, message: RegExp) => (error: unknown): boolean => e
 
 describe(TITLE, () => {
     const config = resolveConfig({screen: {width: 1920, height: 1080}}, "wayuse.config.ts")
-    const slots = ["HEADLESS-1", "HEADLESS-2"]
 
-    it("fills in the first slot and the default context, and no size", () => {
-        assert.deepEqual(resolveOpenRequest({url: "https://example.test/"}, config, slots), {
-            url: "https://example.test/", slot: "HEADLESS-1", context: "default",
-        })
+    it("fills in nothing, as a tab that is there keeps its own", () => {
+        assert.deepEqual(resolveOpenRequest({url: "https://example.test/"}, config), {url: "https://example.test/"})
     })
 
     it("keeps what is given", () => {
-        const request = {url: "about:blank", slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary", replace: true}
-        assert.deepEqual(resolveOpenRequest(request, config, slots), request)
+        const request = {url: "about:blank", slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary", replace: true, tab: "@phone"}
+        assert.deepEqual(resolveOpenRequest(request, config), request)
     })
 
     it("keeps the event to wait for as it is, and refuses what is no name", () => {
-        assert.deepEqual(resolveOpenRequest({url: "about:blank", wait: "networkAlmostIdle"}, config, slots).wait, {events: ["networkAlmostIdle"]})
-        assert.throws(() => resolveOpenRequest({url: "about:blank", wait: "load now"}, config, slots), status(400, /Invalid wait/))
-        assert.throws(() => resolveOpenRequest({url: "about:blank", wait: true}, config, slots), status(400, /Invalid wait/))
+        assert.deepEqual(resolveOpenRequest({url: "about:blank", wait: "networkAlmostIdle"}, config).wait, {events: ["networkAlmostIdle"]})
+        assert.throws(() => resolveOpenRequest({url: "about:blank", wait: "load now"}, config), status(400, /Invalid wait/))
+        assert.throws(() => resolveOpenRequest({url: "about:blank", wait: true}, config), status(400, /Invalid wait/))
     })
 
     it("takes a wait of digits as milliseconds, up to a minute", () => {
@@ -36,6 +33,21 @@ describe(TITLE, () => {
         assert.deepEqual(checkWait(60000), {events: [], msec: 60000})
         assert.equal(checkWait(undefined), undefined)
         for (const wait of ["60001", 60001, -1, "-1", 1.5, "1.5", ""]) assert.throws(() => checkWait(wait), status(400, /^Invalid wait/), String(wait))
+    })
+
+    it("takes a name of a tab that a shell and a URL need not quote", () => {
+        const nameOf = (tab: unknown) => resolveOpenRequest({url: "about:blank", tab}, config).tab
+        for (const name of ["@my-tab-1", "@a.b_C", "@2027-01-31T09:00:00+09:00"]) assert.equal(nameOf(name), name)
+        for (const name of ["phone", "@", "@a b", "@a/b", "@é", "0123456789ABCDEF0123456789ABCDEF", 1]) assert.throws(() => nameOf(name), status(400, /^Invalid tab: /), String(name))
+    })
+
+    it("gives the window the size of the device, unless it has one of its own", () => {
+        const phone = {width: 393, height: 852, mobile: true}
+        const withPhone = resolveConfig({apps: {chrome: {devices: {phone}}}}, "wayuse.config.ts")
+        const url = "about:blank"
+        assert.deepEqual(resolveOpenRequest({url, device: "phone"}, withPhone), {url, width: 393, height: 852, device: phone})
+        assert.deepEqual(resolveOpenRequest({url, device: "phone", width: 800, height: 600}, withPhone), {url, width: 800, height: 600, device: phone})
+        assert.throws(() => resolveOpenRequest({url, device: "tablet"}, withPhone), status(400, /^Unknown device: tablet$/))
     })
 
     it("takes a list of events and times, and the shortest of the times", () => {
@@ -48,34 +60,33 @@ describe(TITLE, () => {
 
     it("refuses a URL that is not http:, https: or about:", () => {
         for (const url of ["file:///etc/passwd", "javascript:alert(1)", "chrome://settings/", "example.test", "", undefined, 1]) {
-            assert.throws(() => resolveOpenRequest({url}, config, slots), status(400, /^Invalid url/), String(url))
+            assert.throws(() => resolveOpenRequest({url}, config), status(400, /^Invalid url/), String(url))
         }
-        assert.throws(() => resolveOpenRequest(undefined, config, slots), status(400, /^Invalid url/))
+        assert.throws(() => resolveOpenRequest(undefined, config), status(400, /^Invalid url/))
     })
 
     it("refuses a width without a height, and a size out of range", () => {
         const url = "about:blank"
-        assert.throws(() => resolveOpenRequest({url, width: 1280}, config, slots), status(400, /both width and height/))
-        assert.throws(() => resolveOpenRequest({url, width: 499, height: 500}, config, slots), status(400, /^Invalid width: 499 \(500 to 1920\)/))
-        assert.throws(() => resolveOpenRequest({url, width: 1280, height: 1921}, config, slots), status(400, /^Invalid height: 1921/))
-        assert.throws(() => resolveOpenRequest({url, width: "1280", height: 960}, config, slots), status(400, /^Invalid width/))
+        assert.throws(() => resolveOpenRequest({url, width: 1280}, config), status(400, /both width and height/))
+        assert.throws(() => resolveOpenRequest({url, width: 499, height: 500}, config), status(400, /^Invalid width: 499 \(500 to 1920\)/))
+        assert.throws(() => resolveOpenRequest({url, width: 1280, height: 1921}, config), status(400, /^Invalid height: 1921/))
+        assert.throws(() => resolveOpenRequest({url, width: "1280", height: 960}, config), status(400, /^Invalid width/))
     })
 
     it("takes the bounds of a size from the image's configuration", () => {
         const url = "about:blank"
         const bounded = resolveConfig({screen: {width: 1024, height: 768, minWidth: 800, minHeight: 600, maxWidth: 1100, maxHeight: 900}}, "wayuse.config.ts")
-        assert.equal(resolveOpenRequest({url, width: 800, height: 900}, bounded, slots).width, 800)
-        assert.throws(() => resolveOpenRequest({url, width: 799, height: 768}, bounded, slots), status(400, /^Invalid width: 799 \(800 to 1100\)/))
-        assert.throws(() => resolveOpenRequest({url, width: 1024, height: 901}, bounded, slots), status(400, /^Invalid height: 901 \(600 to 900\)/))
+        assert.equal(resolveOpenRequest({url, width: 800, height: 900}, bounded).width, 800)
+        assert.throws(() => resolveOpenRequest({url, width: 799, height: 768}, bounded), status(400, /^Invalid width: 799 \(800 to 1100\)/))
+        assert.throws(() => resolveOpenRequest({url, width: 1024, height: 901}, bounded), status(400, /^Invalid height: 901 \(600 to 900\)/))
     })
 
     it("refuses a replace that is not a boolean", () => {
-        for (const replace of ["true", 1]) assert.throws(() => resolveOpenRequest({url: "about:blank", replace}, config, slots), status(400, /^Invalid replace/))
+        for (const replace of ["true", 1]) assert.throws(() => resolveOpenRequest({url: "about:blank", replace}, config), status(400, /^Invalid replace/))
     })
 
-    it("refuses an unknown context, and answers 503 while sway has no output", () => {
-        assert.throws(() => resolveOpenRequest({url: "about:blank", context: "incognito"}, config, slots), status(400, /^Invalid context/))
-        assert.throws(() => resolveOpenRequest({url: "about:blank"}, config, []), status(503, /no output/))
+    it("refuses an unknown context", () => {
+        assert.throws(() => resolveOpenRequest({url: "about:blank", context: "incognito"}, config), status(400, /^Invalid context/))
     })
 
     it("turns a button in bindsym's notation into CDP's button and modifier bits", () => {

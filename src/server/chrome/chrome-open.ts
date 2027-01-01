@@ -1,31 +1,36 @@
 import {randomUUID} from "node:crypto"
 import {CASCADE_COUNT, CASCADE_STEP} from "../../screen/cascade.ts"
 import type {ServerDeps} from "../deps.ts"
+import {HttpError} from "../http-error.ts"
 import {clearSlot, getSlot} from "../slot/slot.ts"
-import {getSwayWindows, swayCommand} from "../sway/swaymsg.ts"
+import {getSwayOutputs, getSwayWindows, swayCommand} from "../sway/swaymsg.ts"
 import {waitFor} from "../utils/wait-for.ts"
 import {withTimeout} from "../utils/with-timeout.ts"
 import type {OpenRequest} from "./chrome-request.ts"
 import {type ChromeDeps, chromeWindowMark} from "./chrome-tab.ts"
 import {firstOf} from "./chrome-wait.ts"
+import {setDevice} from "./device.ts"
 import type {OpenedTab} from "./opened-tabs.ts"
 import {watchLifecycle} from "./page-lifecycle.ts"
 import type {TabSession} from "./tab-session.ts"
 
 // A server that holds back its answer would otherwise hold the request open. The same as the time an event has.
-const NAVIGATE_TIMEOUT = 10000
+export const NAVIGATE_TIMEOUT = 10000
 
 // A Chrome that does not even close a tab is not waited for: the failure of the open is what the caller is told.
 const CLOSE_TIMEOUT = 2000
+
+/** Has the tab ahead of the navigation. What it throws ends the open. */
+export type UseTab = (tab: OpenedTab) => void
 
 /** Where the next window goes on a slot that already has `count` of them. */
 export const cascadeOffset = (count: number): number => count % CASCADE_COUNT * CASCADE_STEP
 
 // sway has no maximize, and fullscreen would hide Chrome's tabs and address bar.
-const FILL = "resize set width 100 ppt height 100 ppt, move position 0 0"
+export const FILL = "resize set width 100 ppt height 100 ppt, move position 0 0"
 
 // Runs in the slot's queue before the window exists, and returns the sway commands that place it.
-export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, {slot, width, replace}: OpenRequest): Promise<string> => {
+export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, slot: string, {width, replace}: OpenRequest): Promise<string> => {
     if (replace) await clearSlot(deps, slot)
 
     const [windows] = await Promise.all([getSwayWindows(deps.exec), getSlot(deps, slot)])
@@ -37,11 +42,14 @@ export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" |
 }
 
 /**
- * Opens a new Chrome window on the slot and navigates it, and returns the id of its tab. With request.wait it returns after the first of the events, or after the time from when the page has begun to come. prepare() has the tab before the URL does.
+ * Opens a new Chrome window on the slot and navigates it, and returns the id of its tab. With request.wait it returns after the first of the events, or after the time from when the page has begun to come.
  */
-export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, prepare?: (tab: OpenedTab) => Promise<void>): Promise<string> => {
-    const {slot, url, width, height, wait} = request
+export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, use?: UseTab): Promise<string> => {
+    const {url, width, height, device, wait} = request
     const {exec, chrome, opened, contexts, locks, log} = deps
+    // A definite one: the first, not wherever sway's focus happens to be.
+    const slot = request.slot ?? (await getSwayOutputs(exec))[0]?.name
+    if (slot == null) throw new HttpError(503, "sway has no output")
 
     // sway tells this window from any other by a title no other has. A title set later reaches sway too late.
     const title = `wayuse-${randomUUID()}`
@@ -49,7 +57,7 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, prep
 
     // The slot's queue is held only until the navigation starts, so a slow URL does not hold back what comes next.
     const {cdp, tab, targetId, browserContextId, navigated, loaded} = await locks.withSlot(slot, async () => {
-        const placement = await prepareSlot(deps, request)
+        const placement = await prepareSlot(deps, slot, request)
         const cdp = await chrome.connect()
         let browserContextId: string | undefined
         let added: OpenedTab | undefined
@@ -79,7 +87,9 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, prep
             })
 
             tab = await chrome.attach(targetId!)
-            await prepare?.(added!)
+            use?.(added!)
+            // Ahead of the navigation, so the first request has it too.
+            if (device) await setDevice(chrome, added!, device)
             const lifecycle = wait?.events.length ? await watchLifecycle(tab, tab.sessionId) : undefined
             const navigated = tab.send("Page.navigate", {url}, tab.sessionId).catch(error => log(`${slot} ${error}`))
 

@@ -128,33 +128,30 @@ describe(TITLE, () => {
         await gone()
     })
 
-    it("gives the tab its name, until the client leaves", async t => {
-        const {ws, origin, token, started, received, names, gone} = await setup(t, {url: URL, tab: "@phone"})
+    it("gives the tab its name, and closes the tab for everyone as the first of the clients leaves", async t => {
+        const {ws, origin, token, started, received, tabs, sent, gone} = await setup(t, {url: URL, tab: "@phone"})
         await started()
-        assert.deepEqual([received[0]?.name, names.idOf("@phone")], ["@phone", TAB_ID])
+        assert.deepEqual([received[0]?.name, tabs.idOf("@phone")], ["@phone", TAB_ID])
 
         const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
-        const refused = new Promise<string>(resolve => other.once("close", (code, reason) => resolve(`${code} ${reason}`)))
-        other.once("open", () => other.send(JSON.stringify({url: URL, tab: "@phone"})))
-        assert.equal(await refused, "1008 Tab name in use: @phone")
-        assert.equal(names.idOf("@phone"), TAB_ID)
+        other.once("open", () => other.send(JSON.stringify({url: "https://example.net/", tab: "@phone"})))
+        const tab = await new Promise<WayuseClient.ChromeTab>(resolve => other.once("message", data => resolve(JSON.parse(String(data)))))
+        assert.deepEqual([tab.id, tab.name, tab.target.url], [TAB_ID, "@phone", "https://example.net/"])
+        assert.equal(sent.filter(line => line.endsWith("Target.createTarget")).length, 1)
 
+        const ended = new Promise(resolve => other.once("close", resolve))
         ws.close()
+        assert.equal(await ended, 1000)
         await gone()
-        names.take("@phone")
+        assert.throws(() => tabs.idOf("@phone"), /Tab not found: @phone/)
     })
 
-    it("gives the name back when the open fails, or the client leaves before the page has come", async t => {
-        const failed = await setup(t, {url: URL, tab: "@phone", device: "agent"}, {"Emulation.setUserAgentOverride": new Error("refused")})
-        await failed.closed
-        failed.names.take("@phone")
-
-        const left = await setup(t, {url: URL, tab: "@phone"}, {"Page.getNavigationHistory": {entries: [{}]}})
-        await waitFor(() => left.sent.includes("page Page.getNavigationHistory"))
-        assert.throws(() => left.names.idOf("@phone"), /Tab not found: @phone/)
-        left.ws.close()
-        await left.gone()
-        left.names.take("@phone")
+    it("has the name only once the page has come", async t => {
+        const {ws, sent, tabs, gone} = await setup(t, {url: URL, tab: "@phone"}, {"Page.getNavigationHistory": {entries: [{}]}})
+        await waitFor(() => sent.includes("page Page.getNavigationHistory"))
+        assert.throws(() => tabs.idOf("@phone"), /Tab not found: @phone/)
+        ws.close()
+        await gone()
     })
 
     it("gives the page of the new window a size that is asked for, ahead of the URL", async t => {

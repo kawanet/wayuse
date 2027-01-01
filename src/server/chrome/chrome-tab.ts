@@ -8,7 +8,7 @@ import type {TabSession} from "./tab-session.ts"
 
 type Tab = WayuseClient.ChromeTab
 /** What it takes to open, to find and to close a window of Chrome. */
-export type ChromeDeps = Pick<ServerDeps, "exec" | "runtimeDir" | "chrome" | "locks" | "contexts" | "opened" | "names" | "withTab" | "log">
+export type ChromeDeps = Pick<ServerDeps, "exec" | "runtimeDir" | "chrome" | "locks" | "contexts" | "opened" | "withName" | "withTab" | "log">
 
 type TabState = Pick<Tab, "crashed" | "document">
 
@@ -44,7 +44,7 @@ export interface FindOptions {
     readState?: boolean
 }
 
-export const getChromeTabs = async ({exec, chrome, contexts, opened, names, log}: ChromeDeps, only?: string, {readState = true}: FindOptions = {}): Promise<Tab[]> => {
+export const getChromeTabs = async ({exec, chrome, contexts, opened, log}: ChromeDeps, only?: string, {readState = true}: FindOptions = {}): Promise<Tab[]> => {
     const windows = await getSwayWindows(exec)
     const cdp = await chrome.connect()
     const targets = async () => (await cdp.send<{targetInfos: {targetId: string, type: string, url: string, title: string, browserContextId: string}[]}>("Target.getTargets")).targetInfos
@@ -67,10 +67,10 @@ export const getChromeTabs = async ({exec, chrome, contexts, opened, names, log}
             log(`${targetId} ${error}`)
             return {}
         })
-        const openedAt = opened.get(targetId)?.openedAt
+        const {name, openedAt} = opened.get(targetId) ?? {}
         return {
             id: targetId,
-            name: names.nameOf(targetId),
+            name,
             openedAt: openedAt == null ? undefined : isoDateOf(openedAt),
             target: {type, url, title, context: kindOf(browserContextId)},
             window: {windowId, bounds: {width, height, windowState}},

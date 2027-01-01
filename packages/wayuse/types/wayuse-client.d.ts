@@ -311,10 +311,14 @@ export declare namespace WayuseClient {
     interface ChromeOpenRequest {
         /** http:, https: or about: */
         url: string
-        /** Default: the first slot. */
+        /** Default: the first slot. A tab that is open stays where it is, and another slot is an error. */
         slot?: string
-        /** "temporary" shares no login and no cookie with any other window. Default: "default". */
+        /** "temporary" shares no login and no cookie with any other window. Default: "default". A tab that is open keeps its own, and another context is an error. */
         context?: "default" | "temporary"
+        /** A name for the tab, until it closes: "@" and letters, digits or any of ". _ - : +". The requests for a tab take it in place of the id. If a tab has the name already, the URL opens in that tab. */
+        tab?: string
+        /** One of apps.chrome.devices, which the tab is until it closes. Without width and height, the window has the device's. */
+        device?: string
         /** Closes every other window on the slot first. Default: they stay. */
         replace?: boolean
         /** The size of the page in the window, without the tabs and address bar. Give it with height, within the image's screen bounds. Without them, the window fills an empty screen, and Chrome chooses on one with windows. */
@@ -330,14 +334,10 @@ export declare namespace WayuseClient {
     }
 
     /**
-     * The first message to the WebSocket at /app/chrome/hold, as JSON. It opens a new window, as POST /app/chrome/tab/ does.
+     * The first message to the WebSocket at /app/chrome/hold, as JSON. It opens a window, as POST /app/chrome/tab/ does.
      * The server answers with the ChromeTab, and closes the window as the WebSocket closes. As the tab closes, so does the WebSocket.
      */
     interface ChromeHoldRequest extends ChromeOpenRequest {
-        /** A name for the tab while the WebSocket is open: "@" and letters, digits or any of ". _ - : +". The requests for a tab take it in place of the id. */
-        tab?: string
-        /** One of apps.chrome.devices, which the tab is while the WebSocket is open. Without width and height, the window has the device's. */
-        device?: string
         /** Closes the window after these milliseconds. Default: no limit. */
         maxTime?: number
     }

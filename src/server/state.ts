@@ -1,7 +1,6 @@
 import {type BrowserContexts, createBrowserContexts} from "./chrome/browser-context.ts"
 import {type OpenedTabs, createOpenedTabs} from "./chrome/opened-tabs.ts"
 import {type SharedCDP, createSharedCDP} from "./chrome/shared-cdp.ts"
-import {type TabNames, createTabNames} from "./chrome/tab-names.ts"
 import {DEFAULT_CDP_ORIGIN} from "./defaults.ts"
 import {type SwayLocks, createSwayLocks} from "./sway/sway-lock.ts"
 import {createSerializerByKey} from "./utils/serialize-by-key.ts"
@@ -12,7 +11,8 @@ export interface ServerState {
     contexts: BrowserContexts
     chrome: SharedCDP
     opened: OpenedTabs
-    names: TabNames
+    /** One open at a time per name of a tab. */
+    withName<T>(name: string, fn: () => Promise<T>): Promise<T>
     /** One capture at a time per tab: each would change the height or the DOM's node ids of another. */
     withTab<T>(id: string, fn: () => Promise<T>): Promise<T>
 }
@@ -24,7 +24,7 @@ export const createServerState = (log: (message: string) => void, cdpOrigin = DE
         contexts: createBrowserContexts(log),
         chrome,
         opened: createOpenedTabs(chrome),
-        names: createTabNames(),
+        withName: createSerializerByKey(),
         withTab: createSerializerByKey(),
     }
 }

@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {fakeExec} from "../../test-utils/fake-server.ts"
 import type {Exec} from "../exec.ts"
+import {clearSlot} from "../slot/slot.ts"
+import {getSwayWindows} from "../sway/swaymsg.ts"
 import {createBrowserContexts} from "./browser-context.ts"
 import type {CDP} from "./cdp.ts"
 import {exceptionMessageOf} from "./chrome-evaluate.ts"
@@ -42,20 +44,27 @@ const fakeSway = () => {
 
 describe(TITLE, () => {
     // HEADLESS-1 of the recorded sway has no window.
-    const unsized: OpenRequest = {url: "about:blank", slot: "HEADLESS-1", context: "default"}
+    const unsized: OpenRequest = {url: "about:blank"}
 
     it("leaves the size of the screen as it is", async () => {
         const {deps, sent} = fakeSway()
-        assert.equal(await prepareSlot(deps, {...unsized, replace: true}), "resize set width 100 ppt height 100 ppt, move position 0 0")
+        assert.equal(await prepareSlot(deps, "HEADLESS-1", {...unsized, replace: true}), "resize set width 100 ppt height 100 ppt, move position 0 0")
         assert.deepEqual(sent, [])
     })
 
     it("fills an empty screen with an added window that has no size", async () => {
         const {deps} = fakeSway()
-        assert.equal(await prepareSlot(deps, unsized), "resize set width 100 ppt height 100 ppt, move position 0 0")
-        assert.equal(await prepareSlot(deps, {...unsized, width: 1024, height: 768}), "move position 0 0")
+        assert.equal(await prepareSlot(deps, "HEADLESS-1", unsized), "resize set width 100 ppt height 100 ppt, move position 0 0")
+        assert.equal(await prepareSlot(deps, "HEADLESS-1", {...unsized, width: 1024, height: 768}), "move position 0 0")
         // HEADLESS-2 of the recorded sway has one.
-        assert.equal(await prepareSlot(deps, {...unsized, slot: "HEADLESS-2"}), "move position 44 44")
+        assert.equal(await prepareSlot(deps, "HEADLESS-2", unsized), "move position 44 44")
+    })
+
+    it("keeps the one window it is told to as it clears a screen", async () => {
+        const {deps, sent} = fakeSway()
+        const [own] = (await getSwayWindows(deps.exec)).get("HEADLESS-2")!
+        await clearSlot(deps, "HEADLESS-2", own!.id)
+        assert.deepEqual(sent, [])
     })
 
     it("steps an added window down to the right, and back to the corner at the tenth", () => {
