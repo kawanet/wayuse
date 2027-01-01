@@ -50,11 +50,14 @@ const runChrome = async (client: Client, command: string | undefined, args: stri
         const [url] = args
         if (!url) throw new UsageError("chrome open takes a URL")
         const {slot, replace, tab, device} = values
-        const request = {url, slot, ...windowSizeOf(values.size), context: values.context as WayuseClient.ChromeOpenRequest["context"], replace, tab, device, wait}
+        const request = {url, slot, ...windowSizeOf(values.size), context: values.context as WayuseClient.ChromeOpenRequest["context"], replace, tab, device}
         const maxTime = numberOf(values["max-time"], "--max-time takes milliseconds")
-        if (!values.detach) return runHold(client, {...request, maxTime}, io)
-        if (maxTime != null) throw new UsageError("chrome open takes no --max-time with --detach")
-        return printJson(io, await client.openChromeTab(request))
+        if (values.detach) {
+            if (maxTime != null) throw new UsageError("chrome open takes no --max-time with --detach")
+            return printJson(io, await client.openChromeTab({...request, wait}))
+        }
+        if (wait != null) throw new UsageError("chrome open takes no --wait without --detach")
+        return runHold(client, {...request, maxTime}, io)
     }
 
     if (command === "show") return printJson(io, await client.getChromeTab(await tabIdOf(client, values.tab), {wait}))

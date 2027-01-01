@@ -60,6 +60,7 @@ describe(TITLE, () => {
         }
         const open = async (...args: string[]) => (await run(["chrome", "open", "https://example.test", ...args])).stderr.split("\n")[0]
         assert.equal(await open("--detach", "--max-time", "500"), "chrome open takes no --max-time with --detach")
+        assert.equal(await open("--wait", "load"), "chrome open takes no --wait without --detach")
         assert.equal(await open("--max-time", "1.5"), "--max-time takes milliseconds: 1.5")
         assert.match((await run(["chrome", "toString", "--tab", "T"])).stderr, /^unknown command: chrome toString\n/)
     })

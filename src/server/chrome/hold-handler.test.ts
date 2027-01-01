@@ -355,6 +355,7 @@ describe(TITLE, () => {
             [{url: URL, device: "toString"}, "Unknown device: toString"],
             [{url: URL, device: ["phone"]}, "Unknown device: phone"],
             [{url: URL, maxTime: 0}, "Invalid maxTime: 0 (1 to 2147483647)"],
+            [{url: URL, wait: "load"}, "wait is for POST /app/chrome/tab/ alone"],
         ]
         await Promise.all(refusals.map(async ([first, reason]) => {
             const {closed, sent, received} = await setup(t, first)

@@ -53,9 +53,9 @@ const COMMANDS = {
         args: "<command> [options]",
         lines: `
   chrome list                     list tabs
-  chrome open <url> [--detach | --max-time <msec>] [--replace | --size <width>x<height>]
-                    [--tab <@name>] [--device <name>] [--slot <slot>]
-                    [--context temporary] [--wait <event|msec>]...
+  chrome open <url> [--detach [--wait <event|msec>]... | --max-time <msec>]
+                    [--replace | --size <width>x<height>] [--tab <@name>]
+                    [--device <name>] [--slot <slot>] [--context temporary]
                                   open a window, print its tab and keep running
                                   the tab closes as the command ends, at --max-time at the latest
                                   --detach exits after the open and leaves the tab
