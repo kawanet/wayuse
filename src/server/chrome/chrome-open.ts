@@ -20,8 +20,8 @@ export const NAVIGATE_TIMEOUT = 10000
 // A Chrome that does not even close a tab is not waited for: the failure of the open is what the caller is told.
 const CLOSE_TIMEOUT = 2000
 
-/** Has the tab ahead of the navigation. What it throws ends the open. */
-export type UseTab = (tab: OpenedTab) => void
+/** Called before anything changes, without a tab that is still to open, and with the tab ahead of the navigation. What it throws ends the open. */
+export type UseTab = (tab?: OpenedTab) => void
 
 /** Where the next window goes on a slot that already has `count` of them. */
 export const cascadeOffset = (count: number): number => count % CASCADE_COUNT * CASCADE_STEP
@@ -57,6 +57,8 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, use?
 
     // The slot's queue is held only until the navigation starts, so a slow URL does not hold back what comes next.
     const {cdp, tab, targetId, browserContextId, navigated, loaded} = await locks.withSlot(slot, async () => {
+        // The caller may have left while this waited for its turn.
+        use?.()
         const placement = await prepareSlot(deps, slot, request)
         const cdp = await chrome.connect()
         let browserContextId: string | undefined

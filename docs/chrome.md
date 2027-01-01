@@ -51,7 +51,7 @@ A program has the same two ways in the API. Both take the same JSON and answer w
 | Option | Item | Default | Meaning |
 |---|---|---|---|
 | | `url` | required | `http:`, `https:` or `about:`. |
-| `--replace` | `replace` | `false` | `true` closes every other window on the screen first. |
+| `--replace` | `replace` | `false` | `true` closes every other window on the screen first. Without a size, the window then fills the screen. |
 | `--tab` | `tab` | none | [A name](#name-a-tab) for the tab, such as `@phone-1`. |
 | `--device` | `device` | none | [A device](#open-as-a-device) of `apps.chrome.devices`. |
 | `--size` | `width`, `height` | the device's, if it has one | The size of the page. Give both, within the bounds in the image's configuration. Without them, the window fills an empty screen, and Chrome chooses on one with windows. |
@@ -87,7 +87,8 @@ A name is `@` and letters, digits or any of `. _ - : +`. Every command with `--t
 
 `open` uses the tab that has the name already, and opens a window only if there is none.
 
-- `--device`, `--size` and `--replace` change the open tab too. It keeps what you leave out.
+- `--device` and `--size` change the open tab too. It keeps what you leave out.
+- `--replace` closes the other windows. It fills the screen with the window of the tab, unless you give the size again.
 - The tab stays on its screen and in its context. Another `--slot` or `--context` is an error.
 - A page that asks whether to leave it is left.
 - The tab closes as any `open` without `--detach` that uses it ends. Put a time or a UUID in the name for a tab of your own.

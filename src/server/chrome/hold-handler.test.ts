@@ -287,6 +287,28 @@ describe(TITLE, () => {
         assert.deepEqual(received, [])
     })
 
+    it("changes nothing for a client that leaves as it waits for the name", async t => {
+        let entries = [{}]
+        const {ws, origin, token, show, sent, gone} = await setup(t, {url: URL, tab: "@phone"}, {"Page.getNavigationHistory": () => ({entries})})
+        await waitFor(() => sent.includes("page Page.getNavigationHistory"))
+
+        const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
+        await new Promise(resolve => other.once("open", resolve))
+        other.send(JSON.stringify({url: URL, tab: "@phone", replace: true}))
+        // The server answers the ping once it has read the message.
+        other.ping()
+        await new Promise(resolve => other.once("pong", resolve))
+        other.close()
+        await new Promise(resolve => other.once("close", resolve))
+
+        ws.close()
+        await gone()
+        entries = [{}, {}]
+        // The name comes to this one only after the one that left.
+        await show({url: URL, tab: "@phone"})
+        assert.equal(sent.filter(line => line.endsWith("Target.createTarget")).length, 2)
+    })
+
     it("forgets the tab of a client that leaves while the layout is set", async t => {
         let answer: () => void = () => assert.fail("not asked yet")
         const answered = new Promise<object>(resolve => {

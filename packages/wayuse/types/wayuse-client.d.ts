@@ -319,7 +319,7 @@ export declare namespace WayuseClient {
         tab?: string
         /** One of apps.chrome.devices, which the tab is until it closes. Without width and height, the window has the device's. */
         device?: string
-        /** Closes every other window on the slot first. Default: they stay. */
+        /** Closes every other window on the slot first. Without a size, the window then fills the screen, that of an open tab too. Default: they stay. */
         replace?: boolean
         /** The size of the page in the window, without the tabs and address bar. Give it with height, within the image's screen bounds. Without them, the window fills an empty screen, and Chrome chooses on one with windows. */
         width?: number

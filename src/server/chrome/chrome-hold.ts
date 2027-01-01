@@ -36,7 +36,7 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: OpenRequ
         const id = await showChromeTab(deps, request, shown => {
             // Nobody is left here to close it, and the failure of the open does.
             if (over) throw new Error("The hold is over")
-            tab = shown
+            tab = shown ?? tab
         })
         const found = await findChromeTab(deps, id)
         if (over) return
