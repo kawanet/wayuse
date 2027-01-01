@@ -39,11 +39,11 @@ export declare namespace WayuseClient {
         policies: Record<string, unknown>
         /** Chrome's User-Agent, as the image has it. Present only when the configuration gives one. */
         userAgent?: string
-        /** The devices of chrome open --hold-window, by name. Present only when the configuration gives them. */
+        /** The devices for chrome open --device, by name. Present only when the configuration gives them. */
         devices?: Record<string, ChromeDeviceConfig>
     }
 
-    /** A device that chrome open --hold-window can be. The items have CDP's own names, and go to it as they are. */
+    /** A device for chrome open --device. The items have CDP's own names, and go to it as they are. */
     interface ChromeDeviceConfig {
         /** The page's size in CSS pixels, from 320. Given together. */
         width?: number
@@ -264,7 +264,7 @@ export declare namespace WayuseClient {
     /** A tab of Chrome. Its id is the targetId of the Chrome DevTools Protocol. */
     interface ChromeTab {
         id: string
-        /** The name that a client gives to the tab while it holds it, such as "@phone". */
+        /** The name that a client has given to the tab, such as "@phone". */
         name?: string
         /** When the server opened the tab, as "2027-01-31T09:00:00Z". Missing for a tab opened by hand or by a page, and after a restart of the server. */
         openedAt?: string

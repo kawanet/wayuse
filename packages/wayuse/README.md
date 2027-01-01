@@ -15,7 +15,7 @@ WAYUSE_JWT=...                              # see TOKENS below
 ```
 
 ```sh
-npx wayuse chrome open https://example.com/ --wait load
+npx wayuse chrome open https://example.com/ --detach --replace --wait load
 npx wayuse slot capture -o screen.png       # a PNG of the screen
 npx wayuse chrome eval 'document.title'     # run JavaScript in the page
 npx wayuse chrome eval - < script.js        # a longer one, from a file

@@ -460,7 +460,7 @@ On Linux a container does not reach the host's `127.0.0.1`, so two things are ne
 Then the page opens and is captured as any other:
 
 ```sh
-npx wayuse chrome open http://host.docker.internal:8787/
+npx wayuse chrome open http://host.docker.internal:8787/ --detach --replace
 npx wayuse slot capture -o screen.png
 ```
 
@@ -487,7 +487,7 @@ export default defineConfig({
 ```
 
 ```sh
-npx wayuse chrome open http://127.0.0.1:8787/
+npx wayuse chrome open http://127.0.0.1:8787/ --detach --replace
 ```
 
 redir looks the name up when it starts. Without `--add-host`, it ends at once and the supervisor keeps starting it again. The redirs of the other ports stay.
@@ -497,5 +497,5 @@ Its [own ports](#docker-run) are then the host's as well: 9580 on every address 
 
 ```sh
 docker run --rm --shm-size 400m --network host -e WAYUSE_JWT_PUBLIC_KEY my-wayuse
-npx wayuse chrome open http://127.0.0.1:8787/
+npx wayuse chrome open http://127.0.0.1:8787/ --detach --replace
 ```

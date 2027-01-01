@@ -63,6 +63,24 @@
       <input type="text" id="url" value="https://example.com/" spellcheck="false">
     </div>
 
+    <div class="api-field" data-field="replace">
+      <label for="replace">replace <span class="api-hint">(true closes every other window on the slot)</span></label>
+      <select id="replace">
+        <option value="">false</option>
+        <option value="true">true</option>
+      </select>
+    </div>
+
+    <div class="api-field" data-field="tab-name">
+      <label for="tab-name">tab <span class="api-hint">(its name, to reuse the tab)</span></label>
+      <input type="text" id="tab-name" spellcheck="false" placeholder="@phone">
+    </div>
+
+    <div class="api-field" data-field="device">
+      <label for="device">device</label>
+      <select id="device"></select>
+    </div>
+
     <div class="api-field" data-field="width">
       <label for="width">width <span class="api-hint" id="width-hint"></span></label>
       <input type="number" id="width">

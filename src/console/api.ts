@@ -125,6 +125,8 @@ const init = async (): Promise<void> => {
     const config = await menu.config
     withChrome = hasChrome(config)
     endpoints = endpointsFor(config)
+    const devices = Object.keys(config.apps.chrome?.devices ?? {})
+    fill($<HTMLSelectElement>("device"), [["", "none"], ...devices.map((name): [string, string] => [name, name])])
     // The server refuses a size outside the image's bounds.
     const {screen} = config
     if (screen) {

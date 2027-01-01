@@ -16,49 +16,83 @@ Watch and take over the same window from the [console](console.md).
 ## THE COMMANDS
 
 ```sh
-npx wayuse chrome open https://example.com/ --wait load
+npx wayuse chrome open https://example.com/ --detach --replace --wait load
 npx wayuse chrome eval 'document.title'     # run JavaScript in the page
 npx wayuse chrome capture -o page.jpg       # a JPEG of the page alone
 npx wayuse chrome cookie list               # the cookies of the page
 npx wayuse chrome inspect                   # the requests of the page for 10 seconds
 ```
 
-[wayuse](../packages/wayuse/README.md) lists every command. `inspect` and `open --hold-window` use [WebSockets](api.md#websockets). The others use [the HTTP API](api.md#chrome).
+[wayuse](../packages/wayuse/README.md) lists every command. `inspect` and `open` without `--detach` use [WebSockets](api.md#websockets). The others use [the HTTP API](api.md#chrome).
 
 ## OPEN A TAB
 
-`PUT /app/chrome/tab/` shows one page full screen. It closes the other windows on the screen.
-`POST /app/chrome/tab/` keeps them, and opens one more window. They take the same request body, and `POST` takes a size too.
-
-```json
-{
-  "url": "https://example.com/",
-  "slot": "HEADLESS-1",
-  "context": "temporary",
-  "wait": "load"
-}
+```sh
+npx wayuse chrome open https://example.com/                     # until Ctrl-C
+npx wayuse chrome open https://example.com/ --max-time 60000    # for a minute
+npx wayuse chrome open https://example.com/ --detach            # until the tab is closed
+npx wayuse chrome open https://example.com/ --detach --replace  # in place of every other window
 ```
 
-| Item | Default | Meaning |
-|---|---|---|
-| `url` | required | `http:`, `https:` or `about:`. |
-| `slot` | the first screen | The screen the window opens on. |
-| `width`, `height` | none | The size of the page in the new window, for `POST` alone. Give both, within the bounds in the image's configuration. Without them, the window fills an empty screen, and Chrome chooses on one with windows. |
-| `context` | `"default"` | `"temporary"` opens the window in a context of its own, which shares no login and no cookie with any other. |
-| `wait` | none | Wait for a CDP event such as `DOMContentLoaded`, `load`, `networkAlmostIdle` or `networkIdle`, or for a number of milliseconds up to 60000. With [a list](#wait), the first to come ends the wait. |
+`open` opens a window, prints its tab and keeps running. The tab closes as the command ends, so none stays behind. The command also ends as the tab closes.
+With `--detach`, the command ends after the open and the tab stays. Use it ahead of other commands in a script.
+
+A program has the same two ways in the API. Both take the same JSON and answer with the tab.
+
+| Request | The tab stays open |
+|---|---|
+| WebSocket `/app/chrome/hold`, with the JSON as its first message | until the WebSocket closes |
+| `POST /app/chrome/tab/`, with the JSON as its body | until it is closed |
+
+```json
+{"url": "https://example.com/", "tab": "@phone-1", "device": "iphone15pro", "wait": "load"}
+```
+
+| Option | Item | Default | Meaning |
+|---|---|---|---|
+| | `url` | required | `http:`, `https:` or `about:`. |
+| `--replace` | `replace` | `false` | `true` closes every other window on the screen first. |
+| `--tab` | `tab` | none | [A name](#name-a-tab) for the tab, such as `@phone-1`. |
+| `--device` | `device` | none | [A device](#open-as-a-device) of `apps.chrome.devices`. |
+| `--size` | `width`, `height` | the device's, if it has one | The size of the page. Give both, within the bounds in the image's configuration. Without them, the window fills an empty screen, and Chrome chooses on one with windows. |
+| `--slot` | `slot` | the first screen | The screen the window opens on. |
+| `--context` | `context` | `"default"` | `"temporary"` opens the window in a context of its own, which shares no login and no cookie with any other. |
+| `--wait` | `wait` | none | Wait for a CDP event such as `DOMContentLoaded`, `load`, `networkAlmostIdle` or `networkIdle`, or for a number of milliseconds up to 60000. With [a list](#wait), the first to come ends the wait. |
+| `--max-time` | `maxTime` | none | Closes the tab after these milliseconds. It is for the WebSocket, so not with `--detach`. |
+
+- The server closes every tab it has opened as it is asked to stop. A tab opened by hand or by a page stays.
+- With `auth: false`, the WebSocket is unavailable. Use `--detach`.
 
 The screen keeps its size. To show a page on a screen of another size, resize the screen first:
 
 ```sh
 npx wayuse slot resize 1920x1080
-npx wayuse chrome open https://example.com/
+npx wayuse chrome open https://example.com/ --detach --replace
 ```
 
 The tabs and the address bar of a new window come on top of its page. With a page as large as the screen, the window is taller than the screen. Chrome makes no window narrower than 500 pixels.
 
-The response is the new tab. Its `id` is the targetId of the Chrome DevTools Protocol, and the other requests take it in their path. Its `openedAt` is the time it was opened. A tab opened by hand or by a page has none.
+The `id` of the tab is the targetId of the Chrome DevTools Protocol, and the other requests take it in their path. Its `openedAt` is the time it was opened. A tab opened by hand or by a page has none.
 
-## HOLD A WINDOW
+## NAME A TAB
+
+```sh
+npx wayuse chrome open https://example.com/ --detach --tab @docs --wait load
+npx wayuse chrome capture --tab @docs -o first.jpg
+npx wayuse chrome open https://example.com/next --detach --tab @docs --wait load
+npx wayuse chrome capture --tab @docs -o second.jpg
+```
+
+A name is `@` and letters, digits or any of `. _ - : +`. Every command with `--tab` takes it in place of the id, until the tab closes. `chrome list` shows the names in use.
+
+`open` uses the tab that has the name already, and opens a window only if there is none.
+
+- `--device`, `--size` and `--replace` change the open tab too. It keeps what you leave out.
+- The tab stays on its screen and in its context. Another `--slot` or `--context` is an error.
+- A page that asks whether to leave it is left.
+- The tab closes as any `open` without `--detach` that uses it ends. Put a time or a UUID in the name for a tab of your own.
+
+## OPEN AS A DEVICE
 
 A site may send another page to a phone. Give the configuration a [device](#devices):
 
@@ -76,35 +110,15 @@ export default defineConfig({
 Then open a window as that device:
 
 ```sh
-npx wayuse chrome open https://example.com/ --hold-window --tab @phone-1 --device iphone15pro --max-time 60000 > /dev/null &
-
-until npx wayuse chrome show --tab @phone-1 > /dev/null 2>&1; do kill -0 $! || exit 1; sleep 0.1; done
+npx wayuse chrome open https://example.com/ --detach --tab @phone-1 --device iphone15pro --wait load
 npx wayuse chrome capture --tab @phone-1 -o page.jpg
-kill $!
+npx wayuse chrome close --tab @phone-1
 ```
 
-`--hold-window` opens a new window, prints its tab and keeps running. The window closes as the command ends, so none stays behind. The command also ends as the tab closes. A server that is asked to stop tries to close the window first.
-
-| Option | Default | Meaning |
-|---|---|---|
-| `--tab` | none | A name for the tab: `@` and letters, digits or any of `. _ - : +`. Every command with `--tab` takes it in place of the id. |
-| `--device` | none | One of `apps.chrome.devices`. `wayuse config` lists them. |
-| `--size` | the device's, if it has one | The size of the page in the window, as with `--new-window`. The device keeps its own layout. |
-| `--max-time` | none | Closes the window after these milliseconds. |
-
-- The name works from when the tab is printed until the command ends. `chrome list` shows the names in use.
-- A name that another command has is an error. Put a time or a UUID in the name when several commands may run at once.
-- The device is that of this tab alone. A tab that the page opens has Chrome's own.
+- `wayuse config` lists the devices.
+- The tab is the device until it closes, on every page that it goes to. A tab that the page opens has Chrome's own.
+- With `--size`, the window has that size and the device keeps its own layout.
 - No side of a capture may exceed 16384 pixels.
-- To open another page on the same screen meanwhile, use `--new-window`. Without it, `open` closes this window too.
-
-A program can have the same from `ws://<host>/app/chrome/hold`. The first message is the body of `POST /app/chrome/tab/`, and may have these too:
-
-```json
-{"url": "https://example.com/", "tab": "@phone", "device": "iphone15pro", "maxTime": 60000}
-```
-
-The server answers with the new tab. The window closes as the WebSocket closes.
 
 ## DEVICES
 
@@ -156,7 +170,7 @@ npx wayuse chrome capture --height 960-4000 --wait 1000 -o page.jpg
 - The picture starts from where the page is scrolled to.
 - A height that fits the screen does not scroll or resize the page. A taller one may move what a phone shows, so capture again before a `click`.
 - An element fixed to the screen, such as a cookie banner, covers a part of the picture. Close it first.
-- Some pages scroll inside an element of their own, and have nothing below the screen. [Hold a window](#hold-a-window) as a tall device for such a page. The same goes for another width.
+- Some pages scroll inside an element of their own, and have nothing below the screen. [Open it as a tall device](#open-as-a-device). The same goes for another width.
 
 ## CAPTURE AN ELEMENT
 
@@ -186,7 +200,7 @@ npx wayuse chrome click --selector '#button'
 - With a selector, the point is the center of the part of the element that is on the screen.
 - The numbers of `getBoundingClientRect()` are such a point as they are. A selector is another way to give the point: what covers the element gets the click. An element that has no place, as by `display: none`, is an error.
 - For most buttons and links, `chrome eval 'document.querySelector("a").click()'` is enough. `click` moves and presses the mouse, so it also reaches a `mousedown` handler, a `<canvas>` and a frame of another site.
-- To click what you see in `capture.jpg`, divide its pixels by `devicePixelRatio`: by 2 in a window held at `393x852x2`. When a phone shows the page smaller or larger than it is, divide them by `visualViewport.scale` too.
+- To click what you see in `capture.jpg`, divide its pixels by `devicePixelRatio`: by 2 in a device with a `deviceScaleFactor` of 2. When a phone shows the page smaller or larger than it is, divide them by `visualViewport.scale` too.
 - A point outside of `innerWidth` and `innerHeight` is an error, and so is an element with no part on the screen. Scroll to it first: `chrome eval 'document.querySelector("#button").scrollIntoView({block: "center", behavior: "instant"})'`. The two sizes may be larger than what a phone shows. A point beyond that still gets the click, and an element does not.
 - The wheel may move what a phone shows apart from the page, on a page wider or larger than the phone. Subtract `visualViewport.offsetLeft` and `visualViewport.offsetTop` from a point then. A selector needs no such care.
 
@@ -197,7 +211,7 @@ Use `wait` to capture a page after it loads, or to follow the navigation after a
 | Request | Where | The event is of |
 |---|---|---|
 | `GET /app/chrome/tab/:id`, `capture.jpg`, `capture.html` | `?wait=load` | the current page, including events that already fired. |
-| `PUT`, `POST /app/chrome/tab/` | `"wait": "load"` in the body | the page it opens. |
+| `POST /app/chrome/tab/` | `"wait": "load"` in the body | the page it opens. |
 | `POST .../click`, `POST .../evaluate` | `"wait": "load"` in the body | the next navigation triggered by the action. |
 
 Chrome sends each event once per page load. When a click changes the page without a navigation, give milliseconds instead:
@@ -209,7 +223,7 @@ npx wayuse chrome click 100 200 --wait 500
 An event that does not come in 10 seconds is an error. Give a time too, to go on without the event:
 
 ```sh
-npx wayuse chrome open https://example.com/ --wait networkAlmostIdle --wait 3000
+npx wayuse chrome open https://example.com/ --detach --wait networkAlmostIdle --wait 3000
 ```
 
 The first to come ends the wait, and either one is a success. A page that needs more than 10 seconds takes a longer time, such as `--wait load --wait 30000`.
@@ -302,7 +316,7 @@ Press Ctrl-C to end it earlier. No last line comes then.
 To record a page from its first request, open an empty tab, start `inspect`, and then go to the page:
 
 ```sh
-npx wayuse chrome open about:blank
+npx wayuse chrome open about:blank --detach --replace
 npx wayuse chrome inspect > log.txt &
 sleep 1
 npx wayuse chrome eval 'void(location.href = "https://example.com/")' --wait load

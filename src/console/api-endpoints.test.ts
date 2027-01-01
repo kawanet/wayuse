@@ -19,7 +19,7 @@ const shellSplit = (command: string): string[] =>
     [...command.matchAll(/(?:'((?:[^']|'\\'')*)'|(\S+))/g)].map(([, quoted, bare]) => (quoted != null ? quoted.replaceAll(`'\\''`, "'") : bare!))
 
 const VALUES: Values = {
-    slot: "HEADLESS-2", id: "0123456789ABCDEF0123456789ABCDEF", url: "https://example.test/?a=1&b=2", width: "1024", height: "768", context: "temporary",
+    slot: "HEADLESS-2", id: "0123456789ABCDEF0123456789ABCDEF", url: "https://example.test/?a=1&b=2", width: "1024", height: "768", context: "temporary", replace: "true", "tab-name": "@phone", device: "phone",
     cookie: "sid", selector: "main > a#button", x: "100", y: "200", button: "ctrl+button1", keys: "ctrl+l .. Return", text: "it's a text", key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI0example user@example.test", expression: "document.title",
     "url-pattern": " */api/*  */login ", header: "set-cookie", query: "*", req: "", res: "application/json text/*", "max-count": "2", "max-time": "5000",
 }
@@ -32,7 +32,7 @@ describe(TITLE, () => {
         assert.deepEqual(requestOf(find("POST slot/:slot/click"), VALUES), {method: "POST", path: "slot/HEADLESS-2/click", body: {x: 100, y: 200, button: "ctrl+button1"}})
         assert.deepEqual(requestOf(find("POST slot/:slot/resize"), VALUES), {method: "POST", path: "slot/HEADLESS-2/resize", body: {width: 1024, height: 768}})
         assert.deepEqual(requestOf(find("POST ssh/authorized_keys"), VALUES), {method: "POST", path: "ssh/authorized_keys", body: {key: VALUES.key}})
-        assert.deepEqual(requestOf(find("POST app/chrome/tab/"), VALUES).body, {url: VALUES.url, slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary"})
+        assert.deepEqual(requestOf(find("POST app/chrome/tab/"), VALUES).body, {url: VALUES.url, replace: true, tab: "@phone", device: "phone", width: 1024, height: 768, slot: "HEADLESS-2", context: "temporary"})
     })
 
     it("puts a selector into the query, and leaves an empty one out", () => {
@@ -65,7 +65,7 @@ describe(TITLE, () => {
         assert.equal(cliOf(find("POST slot/:slot/resize"), VALUES), "npx wayuse slot resize 1024x768 --slot HEADLESS-2")
         assert.equal(cliOf(find("POST slot/:slot/resize"), {slot: "HEADLESS-2", width: "1024", height: ""}), "npx wayuse slot resize --slot HEADLESS-2")
         assert.equal(cliOf(find("PUT clipboard"), VALUES), `printf %s 'it'\\''s a text' | npx wayuse clipboard set`)
-        assert.equal(cliOf(find("POST app/chrome/tab/"), VALUES), "npx wayuse chrome open 'https://example.test/?a=1&b=2' --detach --slot HEADLESS-2 --size 1024x768 --context temporary")
+        assert.equal(cliOf(find("POST app/chrome/tab/"), VALUES), "npx wayuse chrome open 'https://example.test/?a=1&b=2' --detach --replace --tab @phone --device phone --size 1024x768 --slot HEADLESS-2 --context temporary")
         assert.equal(cliOf(find("POST ssh/authorized_keys"), VALUES), undefined)
         assert.equal(cliOf(find("GET ok"), VALUES), undefined)
     })
