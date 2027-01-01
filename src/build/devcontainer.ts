@@ -58,6 +58,6 @@ export const devcontainerOf = (config: Resolved, options: BuildOptions = {}): st
         ...options.devcontainer,
     }
     const header = headerOf(config)
-    const body = JSON.stringify(json, null, 2).replace(/("-e",)\s+(")/gs, "$1 $2")
+    const body = JSON.stringify(json, null, 2).replace(/(\n +"-e",)\n +(")/gs, "$1 $2")
     return `${header}\n${body}\n`
 }
