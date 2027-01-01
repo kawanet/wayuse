@@ -81,11 +81,11 @@ The table shows the defaults before applying the sample configuration.
 | `apps.chrome.userAgent` | Chrome's own | Chrome's User-Agent. The client hints still name Linux, so use a [device](chrome.md#devices) to pass for another system. |
 | `apps.chrome.devices` | none | [Devices](chrome.md#devices) for `chrome open --device <name>`, by name. |
 | `apps.chrome.policies` | the two of the [sample](../packages/build/samples/quickstart/wayuse.config.ts) | Chrome's [managed policies](https://chromeenterprise.google/policies/). Given, they replace the defaults. |
-| `apps.desktop` | not installed | Shows a launcher of desktop applications on every screen. Requires authentication, and lets any token holder run arbitrary commands. |
+| `apps.desktop` | not installed | Shows a launcher of desktop applications on every screen. It lets any token holder run arbitrary commands. |
 | `apps.firefox` | not installed | Installs [Firefox](https://www.firefox.com/), which the launcher of `apps.desktop` opens. |
 | `apps.firefox.policies` | `{DontCheckDefaultBrowser: true, UserMessaging: {SkipOnboarding: true}}` | Firefox's [policies](https://mozilla.github.io/policy-templates/). Given, they replace the defaults. The [sample](../packages/build/samples/firefox/wayuse.config.ts) also accepts the terms of use. |
-| `apps.opencode` | not installed | Runs the web UI of [opencode](opencode.md). Requires authentication and the console, and lets any token holder run arbitrary commands. |
-| `apps.vscode` | not installed | Runs [VS Code](vscode.md) for the web. Requires authentication and the console, and lets any token holder run arbitrary commands. |
+| `apps.opencode` | not installed | Runs the web UI of [opencode](opencode.md). Requires the console, and lets any token holder run arbitrary commands. |
+| `apps.vscode` | not installed | Runs [VS Code](vscode.md) for the web. Requires the console, and lets any token holder run arbitrary commands. |
 | `apps.redir` | not installed | Installs [redir](https://github.com/troglobit/redir) when at least one port is configured. |
 | `apps.redir.ports` | `{}` | The ports to listen on, each with where it forwards to, such as `{8787: "host.docker.internal:8787"}`. |
 | `timezone` | the time zone of the host that builds | IANA time zone of the container. |

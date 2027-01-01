@@ -1,4 +1,4 @@
-// The console home, with a sign-in form when the server requires a token.
+// The console home, with a sign-in form until the server accepts a token.
 
 import type {WayuseClient} from "wayuse"
 import {createClient} from "../api/api-client.ts"
