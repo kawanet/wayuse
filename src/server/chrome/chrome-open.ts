@@ -30,14 +30,14 @@ export const cascadeOffset = (count: number): number => count % CASCADE_COUNT * 
 export const FILL = "resize set width 100 ppt height 100 ppt, move position 0 0"
 
 // Runs in the slot's queue before the window exists, and returns the sway commands that place it.
-export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, slot: string, {width, replace}: OpenRequest): Promise<string> => {
-    if (replace) await clearSlot(deps, slot)
+export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, slot: string, {replace}: OpenRequest): Promise<string> => {
+    if (replace) {
+        await clearSlot(deps, slot)
+        return FILL
+    }
 
     const [windows] = await Promise.all([getSwayWindows(deps.exec), getSlot(deps, slot)])
-    const count = windows.get(slot)?.length ?? 0
-    // Without a size, Chrome takes that of its last window, which may be larger than an empty screen.
-    if (!count && width == null) return FILL
-    const offset = cascadeOffset(count)
+    const offset = cascadeOffset(windows.get(slot)?.length ?? 0)
     return `move position ${offset} ${offset}`
 }
 

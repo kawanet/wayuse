@@ -79,6 +79,7 @@ export const resolveOpenRequest = (body: unknown, config: Config): OpenRequest =
     if (context != null && !CONTEXTS.includes(context as string)) throw new HttpError(400, `Invalid context: ${JSON.stringify(context)}`)
 
     if (replace != null && typeof replace !== "boolean") throw new HttpError(400, `Invalid replace: ${JSON.stringify(replace)}`)
+    if (replace && (width != null || height != null)) throw new HttpError(400, "replace fills the screen, so it takes no width or height")
 
     // The outputs are spaced so that a window up to the largest would not reach the next. An image with Chrome has a screen.
     const size = width == null && height == null ? undefined : checkSlotSize(config.screen!, width, height)
@@ -87,7 +88,7 @@ export const resolveOpenRequest = (body: unknown, config: Config): OpenRequest =
     const name = checkTabName(tab)
     const device = deviceOf(deviceName, config)
     // A window without a size of its own has the device's, which may be narrower than a screen can be.
-    const {width: deviceWidth, height: deviceHeight} = device ?? {}
+    const {width: deviceWidth, height: deviceHeight} = replace || !device ? {} : device
 
     return {
         url,
