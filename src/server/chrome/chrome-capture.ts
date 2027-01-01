@@ -51,11 +51,11 @@ export interface CaptureArea {
 /**
  * A JPEG of what the tab shows, taken by CDP: the page alone, without Chrome's own tabs and address bar. An area takes more or less of the page than the tab shows.
  */
-export const captureChromeTab = ({chrome, viewports, withTab}: Pick<ChromeDeps, "chrome" | "viewports" | "withTab">, targetId: string, {height, selector}: CaptureArea = {}): Promise<Buffer> => withTab(targetId, () => chrome.withSession(targetId, async tab => {
+export const captureChromeTab = ({chrome, opened, withTab}: Pick<ChromeDeps, "chrome" | "opened" | "withTab">, targetId: string, {height, selector}: CaptureArea = {}): Promise<Buffer> => withTab(targetId, () => chrome.withSession(targetId, async tab => {
     await checkShown(tab)
 
     const {sessionId} = tab
-    const viewport = viewports.get(targetId)
+    const viewport = opened.get(targetId)?.viewport
     const inTime = <T>(promise: Promise<T>) => withTimeout(promise, CAPTURE_TIMEOUT, `Capture timed out: ${targetId}`)
     const shoot = async (area?: PageClip) => {
         const {data} = await inTime(tab.send("Page.captureScreenshot", {format: "jpeg", quality: 85, ...area}, sessionId))

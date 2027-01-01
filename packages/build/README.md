@@ -114,7 +114,7 @@ claude --version >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | ba
 Open a development server running on the host and capture the screen.
 
 ```sh
-npx wayuse chrome open http://host.docker.internal:8787/
+npx wayuse chrome open http://host.docker.internal:8787/ --detach --replace
 npx wayuse slot capture -o screen.png
 ```
 

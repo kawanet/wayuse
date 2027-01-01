@@ -173,7 +173,7 @@ describe(TITLE, () => {
         await assert.rejects(client.evaluateChromeTab("0".repeat(32), " "), refusal(400, /^Invalid expression/))
         await assert.rejects(client.clickChromeTab("0".repeat(32), {x: NaN, y: 0}), refusal(400, /^Invalid x/))
         await assert.rejects(client.openChromeTab({url: "file:///etc/passwd"}), refusal(400, /^Invalid url/))
-        await assert.rejects(client.addChromeTab({url: "about:blank", width: 100, height: 100}), refusal(400, /^Invalid width/))
+        await assert.rejects(client.openChromeTab({url: "about:blank", width: 100, height: 100}), refusal(400, /^Invalid width/))
     })
 
     // A name goes into the path, where "/", "?" and "%" must not change which route is reached.

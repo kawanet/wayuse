@@ -12,6 +12,7 @@ import {terminalProblemOf} from "../terminal/terminal-problem.ts"
 import {soleOptionOf} from "../utils/sole-option.ts"
 import {createApp, defaultVncPort} from "./app.ts"
 import {createAuthTickets} from "./auth/auth-ticket.ts"
+import {closeOpenedTabs} from "./chrome/chrome-close.ts"
 import {DEFAULT_CONFIG, DEFAULT_HTDOCS, DEFAULT_PORT} from "./defaults.ts"
 import {createServerState} from "./state.ts"
 import {createUnavailableApp} from "./unavailable.ts"
@@ -125,8 +126,8 @@ export const CLI: typeof declared.CLI = async ({args}) => {
 
     server.on("upgrade", upgrade)
 
-    // A held window is closed by this process alone, so it would stay in Chrome once the server has gone.
-    stopOnSignal(state.holdStops.stopAll, STOP_TIMEOUT)
+    // No client can name the tabs of a server that has gone, so they are not left in Chrome.
+    stopOnSignal(() => closeOpenedTabs({...state, log}), STOP_TIMEOUT)
 
     return closed(server)
 }

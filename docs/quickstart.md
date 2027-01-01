@@ -52,7 +52,7 @@ Pass `--env-file ~/.config/wayuse/server.env` on every `docker compose up` so th
 ```sh
 docker compose exec wayuse whoami                   # through Docker
 npx wayuse exec whoami                              # through the API with your token
-npx wayuse chrome open https://example.com/ --wait load
+npx wayuse chrome open https://example.com/ --detach --replace --wait load
 npx wayuse chrome eval 'document.title'             # evaluate JavaScript
 npx wayuse slot capture -o screen.png               # capture the screen
 npx wayuse status                                   # host load and memory

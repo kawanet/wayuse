@@ -8,8 +8,8 @@ export const CHROME_OPTIONS = {
     height: {type: "string"},
     selector: {type: "string"},
     context: {type: "string"},
-    "new-window": {type: "boolean"},
-    "hold-window": {type: "boolean"},
+    replace: {type: "boolean"},
+    detach: {type: "boolean"},
     device: {type: "string"},
     wait: {type: "string", multiple: true},
     tab: {type: "string"},
@@ -28,7 +28,7 @@ type Option = keyof typeof CHROME_OPTIONS
 // The options of each command, besides those of every command.
 const TAKES = new Map<string | undefined, Option[]>(Object.entries({
     list: [],
-    open: ["slot", "size", "context", "new-window", "hold-window", "tab", "device", "max-time", "wait"],
+    open: ["slot", "size", "context", "replace", "detach", "tab", "device", "max-time", "wait"],
     show: ["tab", "wait"],
     close: ["tab"],
     capture: ["tab", "output", "height", "selector", "wait"],

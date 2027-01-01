@@ -17,7 +17,7 @@ An image has a page only if it has what the page needs.
 
 Open Menu in the header to switch pages or return to Console Home. The menu lists screens, commands from `terminal.run`, API Tools and the installed apps. Empty groups are omitted.
 
-The address of API Tools names the endpoint on show, such as `/console/api/#!?method=PUT&endpoint=/app/chrome/tab/`. Share it to open the page with that endpoint chosen. No request is sent until you press Run.
+The address of API Tools names the endpoint on show, such as `/console/api/#!?method=POST&endpoint=/app/chrome/tab/`. Share it to open the page with that endpoint chosen. No request is sent until you press Run.
 Without `method`, the first endpoint of the path is chosen: `#!?endpoint=/app/chrome/tab/` is `GET`. Leave out the path that a reverse proxy adds.
 
 Choose `WS /app/chrome/inspect` in API Tools to [inspect the network](chrome.md#inspect-the-network) of a tab. After you press Run, use the page in another window. Each message is shown below the one before. Press Stop to end it earlier.

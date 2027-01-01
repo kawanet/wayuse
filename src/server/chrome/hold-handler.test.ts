@@ -21,8 +21,8 @@ describe(TITLE, () => {
         ws.once("open", () => ws.send(typeof first === "string" ? first : JSON.stringify(first)))
         // Chrome has let its window go, and so has the server all that it had of it.
         const gone = async () => {
-            await waitFor(() => !chrome.opened() && !chrome.sessions() && !chrome.stops.size)
-            assert.deepEqual([chrome.opened(), chrome.sessions(), chrome.viewports.size, chrome.stops.size], [false, 0, 0, 0])
+            await waitFor(() => !chrome.opened() && !chrome.sessions() && !chrome.kept())
+            assert.deepEqual([chrome.opened(), chrome.sessions(), chrome.kept()], [false, 0, undefined])
             assert.ok(chrome.connections() <= 1)
         }
         return {...chrome, ws, received, closed, gone, started: () => waitFor(() => received.length > 0)}
@@ -40,31 +40,38 @@ describe(TITLE, () => {
     })
 
     it("closes the window as the server stops, and tells the client why", async t => {
-        const {started, stops, opened, closed, gone} = await setup(t, {url: URL})
+        const {started, stop, opened, closed, gone} = await setup(t, {url: URL})
         await started()
-        await stops.stopAll()
+        await stop()
         assert.equal(opened(), false)
         assert.equal(await closed, "1011 The server is stopping")
         await gone()
     })
 
+    it("tells the client without a wait for the tab, as the server ends once the tab is closed", async t => {
+        const {started, stop, closed} = await setup(t, {url: URL}, {"Target.closeTarget": () => new Promise(() => {})})
+        await started()
+        void stop()
+        assert.equal(await closed, "1011 The server is stopping")
+    })
+
     it("reads nothing of the page to close it, so a busy one is closed in time", async t => {
         let busy = false
-        const {started, stops, sent, gone} = await setup(t, {url: URL}, {
+        const {started, stop, sent, gone} = await setup(t, {url: URL}, {
             "Runtime.evaluate": () => busy ? new Promise(() => {}) : {result: {value: {visibilityState: "visible", readyState: "complete"}}},
         })
         await started()
         busy = true
         const before = sent.length
-        await stops.stopAll()
+        await stop()
         assert.deepEqual(sent.slice(before).filter(line => line.endsWith("Runtime.evaluate")), [])
         await gone()
     })
 
-    it("takes no new hold once the server is stopping", async t => {
-        const {ws, origin, token, started, stops, closed, sent, gone} = await setup(t, {url: URL})
+    it("opens no more tabs once the server is stopping", async t => {
+        const {ws, origin, token, started, stop, closed, sent, gone} = await setup(t, {url: URL})
         await started()
-        const stopped = stops.stopAll()
+        const stopped = stop()
         const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
         const refused = new Promise<string>(resolve => other.once("close", (code, reason) => resolve(`${code} ${reason}`)))
         other.once("open", () => other.send(JSON.stringify({url: URL})))
@@ -76,23 +83,23 @@ describe(TITLE, () => {
         await gone()
     })
 
-    // A hold whose tab exists, while Chrome has yet to tell its window.
+    // A hold whose tab exists, while the server has yet to attach to it.
     const setupOpening = async (t: TestContext) => {
         let answer!: () => void
         const asked = new Promise<void>(resolve => {
             answer = resolve
         })
         const chrome = await setup(t, {url: URL}, {
-            "Browser.getWindowForTarget": async () => {
+            "Target.attachToTarget": async () => {
                 await asked
-                return {windowId: 1, bounds: {}}
+                return {sessionId: "page"}
             },
         })
-        await waitFor(() => chrome.sent.includes("- Browser.getWindowForTarget"))
+        await waitFor(() => chrome.sent.includes("- Target.attachToTarget"))
         // What the server does as it stops.
         const stop = async () => {
             let stopped = false
-            const all = chrome.stops.stopAll().then(() => {
+            const all = chrome.stop().then(() => {
                 stopped = true
             })
             await new Promise(resolve => setTimeout(resolve, 20))
@@ -119,44 +126,39 @@ describe(TITLE, () => {
         await gone()
     })
 
-    it("tells when the tab was opened, and forgets the tabs that have gone", async t => {
-        const {ws, started, received, times, gone} = await setup(t, {url: URL})
-        times.set("GONE", 1)
+    it("tells when the tab was opened", async t => {
+        const {ws, started, received, gone} = await setup(t, {url: URL})
         await started()
         assert.match(received[0]!.openedAt!, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/)
         assert.ok(Math.abs(Date.now() - Date.parse(received[0]!.openedAt!)) < 5000)
-        assert.deepEqual([...times.keys()], [TAB_ID])
         ws.close()
         await gone()
     })
 
-    it("gives the tab its name, until the client leaves", async t => {
-        const {ws, origin, token, started, received, names, gone} = await setup(t, {url: URL, tab: "@phone"})
+    it("gives the tab its name, and closes the tab for everyone as the first of the clients leaves", async t => {
+        const {ws, origin, token, started, received, tabs, sent, gone} = await setup(t, {url: URL, tab: "@phone"})
         await started()
-        assert.deepEqual([received[0]?.name, names.idOf("@phone")], ["@phone", TAB_ID])
+        assert.deepEqual([received[0]?.name, tabs.idOf("@phone")], ["@phone", TAB_ID])
 
         const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
-        const refused = new Promise<string>(resolve => other.once("close", (code, reason) => resolve(`${code} ${reason}`)))
-        other.once("open", () => other.send(JSON.stringify({url: URL, tab: "@phone"})))
-        assert.equal(await refused, "1008 Tab name in use: @phone")
-        assert.equal(names.idOf("@phone"), TAB_ID)
+        other.once("open", () => other.send(JSON.stringify({url: "https://example.net/", tab: "@phone"})))
+        const tab = await new Promise<WayuseClient.ChromeTab>(resolve => other.once("message", data => resolve(JSON.parse(String(data)))))
+        assert.deepEqual([tab.id, tab.name, tab.target.url], [TAB_ID, "@phone", "https://example.net/"])
+        assert.equal(sent.filter(line => line.endsWith("Target.createTarget")).length, 1)
 
+        const ended = new Promise(resolve => other.once("close", resolve))
         ws.close()
+        assert.equal(await ended, 1000)
         await gone()
-        names.take("@phone")
+        assert.throws(() => tabs.idOf("@phone"), /Tab not found: @phone/)
     })
 
-    it("gives the name back when the open fails, or the client leaves before the page has come", async t => {
-        const failed = await setup(t, {url: URL, tab: "@phone", device: "agent"}, {"Emulation.setUserAgentOverride": new Error("refused")})
-        await failed.closed
-        failed.names.take("@phone")
-
-        const left = await setup(t, {url: URL, tab: "@phone"}, {"Page.getNavigationHistory": {entries: [{}]}})
-        await waitFor(() => left.sent.includes("page Page.getNavigationHistory"))
-        assert.throws(() => left.names.idOf("@phone"), /Tab not found: @phone/)
-        left.ws.close()
-        await left.gone()
-        left.names.take("@phone")
+    it("has the name only once the page has come", async t => {
+        const {ws, sent, tabs, gone} = await setup(t, {url: URL, tab: "@phone"}, {"Page.getNavigationHistory": {entries: [{}]}})
+        await waitFor(() => sent.includes("page Page.getNavigationHistory"))
+        assert.throws(() => tabs.idOf("@phone"), /Tab not found: @phone/)
+        ws.close()
+        await gone()
     })
 
     it("gives the page of the new window a size that is asked for, ahead of the URL", async t => {
@@ -196,7 +198,7 @@ describe(TITLE, () => {
                 return {}
             },
         }
-        const {started, sent, viewports, sessions, ws, gone} = await setup(t, {url: URL, device: "phone"}, answers)
+        const {started, sent, kept, sessions, ws, gone} = await setup(t, {url: URL, device: "phone"}, answers)
         await started()
         assert.deepEqual(set, {
             layout: {width: 393, height: 852, deviceScaleFactor: 2, mobile: true},
@@ -206,7 +208,7 @@ describe(TITLE, () => {
         assert.deepEqual([sessions(), sent.filter(line => /(attachTo|detachFrom)Target/.test(line))], [1, ["- Target.attachToTarget"]])
         // The window has the device's size too, though no screen may be that narrow.
         assert.deepEqual(sizes, [{windowId: 1, width: 393, height: 852}])
-        assert.deepEqual(viewports.get(TAB_ID), {width: 393, height: 852})
+        assert.deepEqual(kept()?.viewport, {width: 393, height: 852})
         const order = ["Emulation.setUserAgentOverride", "Emulation.setDeviceMetricsOverride", "Page.navigate"].map(name => sent.indexOf(`page ${name}`))
         assert.deepEqual(order, [...order].sort((a, b) => a - b))
         assert.ok(order[0]! > 0)
@@ -237,11 +239,11 @@ describe(TITLE, () => {
                 return {}
             },
         }
-        const {started, sent, viewports, ws, gone} = await setup(t, {url: URL, device: "language"}, answers)
+        const {started, sent, kept, ws, gone} = await setup(t, {url: URL, device: "language"}, answers)
         await started()
         // An empty userAgent is Chrome's own.
         assert.deepEqual(set, [{userAgent: "", acceptLanguage: "ja,en"}])
-        assert.deepEqual([sent.filter(line => line.includes("setDeviceMetrics")), viewports.size], [[], 0])
+        assert.deepEqual([sent.filter(line => line.includes("setDeviceMetrics")), kept()?.viewport], [[], undefined])
         ws.close()
         await gone()
     })
@@ -283,6 +285,28 @@ describe(TITLE, () => {
         ws.close()
         await gone()
         assert.deepEqual(received, [])
+    })
+
+    it("changes nothing for a client that leaves as it waits for the name", async t => {
+        let entries = [{}]
+        const {ws, origin, token, show, sent, gone} = await setup(t, {url: URL, tab: "@phone"}, {"Page.getNavigationHistory": () => ({entries})})
+        await waitFor(() => sent.includes("page Page.getNavigationHistory"))
+
+        const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
+        await new Promise(resolve => other.once("open", resolve))
+        other.send(JSON.stringify({url: URL, tab: "@phone", replace: true}))
+        // The server answers the ping once it has read the message.
+        other.ping()
+        await new Promise(resolve => other.once("pong", resolve))
+        other.close()
+        await new Promise(resolve => other.once("close", resolve))
+
+        ws.close()
+        await gone()
+        entries = [{}, {}]
+        // The name comes to this one only after the one that left.
+        await show({url: URL, tab: "@phone"})
+        assert.equal(sent.filter(line => line.endsWith("Target.createTarget")).length, 2)
     })
 
     it("forgets the tab of a client that leaves while the layout is set", async t => {

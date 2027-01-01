@@ -8,13 +8,13 @@ import {type Clickable, CHROME_CLICKABLE, CHROME_ENDPOINTS} from "./api-endpoint
 import {hashParams} from "./console-util.ts"
 
 /** The form's fields. A path takes them as `:name`, a body as its items, a command as its arguments. */
-export type Field = "slot" | "id" | "cookie" | "url" | "width" | "height" | "context" | "selector" | "x" | "y" | "button" | "keys" | "text" | "key" | "expression"
+export type Field = "slot" | "id" | "cookie" | "url" | "replace" | "tab-name" | "device" | "width" | "height" | "context" | "selector" | "x" | "y" | "button" | "keys" | "text" | "key" | "expression"
     | "url-pattern" | "header" | "query" | "req" | "res" | "max-count" | "max-time"
 
 export type Values = Partial<Record<Field, string>>
 
-export const SELECTS: Field[] = ["slot", "id", "context"]
-export const INPUTS: Field[] = ["cookie", "url", "width", "height", "selector", "x", "y", "button", "keys", "text", "key", "expression", "url-pattern", "header", "query", "req", "res", "max-count", "max-time"]
+export const SELECTS: Field[] = ["slot", "id", "replace", "device", "context"]
+export const INPUTS: Field[] = ["cookie", "url", "tab-name", "width", "height", "selector", "x", "y", "button", "keys", "text", "key", "expression", "url-pattern", "header", "query", "req", "res", "max-count", "max-time"]
 
 export interface Endpoint {
     /** "WS" is a WebSocket, and its body is the first message. */
@@ -38,13 +38,16 @@ export interface Endpoint {
 
 const NUMBERS: Field[] = ["width", "height", "x", "y", "max-count", "max-time"]
 
+// Each is true or left out, and its option takes no value.
+const FLAGS: Field[] = ["replace"]
+
 // Each takes any number of patterns, separated by spaces.
 const LISTS: Field[] = ["url-pattern", "header", "query", "req", "res"]
 
 const patternsOf = (value = ""): string[] => value.split(/\s+/).filter(Boolean)
 
 // The items of a body that are not called as their fields are.
-const ITEM_NAMES: Partial<Record<Field, string>> = {id: "tab", "url-pattern": "url", "max-count": "maxCount", "max-time": "maxTime"}
+const ITEM_NAMES: Partial<Record<Field, string>> = {id: "tab", "tab-name": "tab", "url-pattern": "url", "max-count": "maxCount", "max-time": "maxTime"}
 
 export const ENDPOINTS: Endpoint[] = [
     {method: "GET", path: "slot/", cli: ["slot", "list"], note: "Every screen."},
@@ -70,7 +73,7 @@ export const ENDPOINTS: Endpoint[] = [
 /** What tells one endpoint from another, for the form to remember the choice by. */
 export const keyOf = (endpoint: Endpoint): string => `${endpoint.method} ${endpoint.path}`
 
-/** The hash that names an endpoint: "#!?method=PUT&endpoint=/app/chrome/tab/". The path has no reverse proxy's prefix, so it is the same on every server. */
+/** The hash that names an endpoint: "#!?method=POST&endpoint=/app/chrome/tab/". The path has no reverse proxy's prefix, so it is the same on every server. */
 export const hashOf = ({method, path}: Endpoint): string => `#!?method=${method}&endpoint=/${path}`
 
 /** The endpoint a hash names. Without a method, it is the first one of the path. */
@@ -121,7 +124,7 @@ export interface ApiRequest {
     method: Endpoint["method"]
     /** Relative to the server's root, with the query. */
     path: string
-    body?: Record<string, string | number | string[]>
+    body?: Record<string, string | number | boolean | string[]>
     /** Why the request is shown and not to be sent. */
     refusal?: string
 }
@@ -150,7 +153,7 @@ export const requestOf = (endpoint: Endpoint, values: Values): ApiRequest => {
             const patterns = patternsOf(value)
             if (patterns.length) body[name] = patterns
         } else if (value !== "") {
-            body[name] = NUMBERS.includes(field) ? Number(value) : value
+            body[name] = FLAGS.includes(field) || (NUMBERS.includes(field) ? Number(value) : value)
         }
     }
     return {method: endpoint.method, path, body}
@@ -185,7 +188,7 @@ export const cliOf = (endpoint: Endpoint, values: Values): string | undefined =>
             return
         }
         // The option comes with each of its values. Without one it is left out, and the command's own default applies.
-        for (const value of valuesOf(token)) words.push(option, shellWord(value))
+        for (const value of valuesOf(token)) words.push(option, ...(FLAGS.includes(token.slice(1) as Field) ? [] : [shellWord(value)]))
     })
 
     const command = ["npx", "wayuse", ...words].join(" ")

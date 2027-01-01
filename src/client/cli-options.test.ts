@@ -59,11 +59,8 @@ describe(TITLE, () => {
             assert.match(stderr, new RegExp(`^chrome ${args[0]} takes no --${option}\\n`), args.join(" "))
         }
         const open = async (...args: string[]) => (await run(["chrome", "open", "https://example.test", ...args])).stderr.split("\n")[0]
-        assert.equal(await open("--device", "phone"), "chrome open takes --device with --hold-window alone")
-        assert.equal(await open("--new-window", "--device", "phone"), "chrome open takes --device with --hold-window alone")
-        assert.equal(await open("--max-time", "500"), "chrome open takes --max-time with --hold-window alone")
-        assert.equal(await open("--hold-window", "--new-window"), "--hold-window takes no --new-window")
-        assert.equal(await open("--hold-window", "--max-time", "1.5"), "--max-time takes milliseconds: 1.5")
+        assert.equal(await open("--detach", "--max-time", "500"), "chrome open takes no --max-time with --detach")
+        assert.equal(await open("--max-time", "1.5"), "--max-time takes milliseconds: 1.5")
         assert.match((await run(["chrome", "toString", "--tab", "T"])).stderr, /^unknown command: chrome toString\n/)
     })
 

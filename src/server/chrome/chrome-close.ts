@@ -1,6 +1,15 @@
 import type {WayuseClient} from "wayuse"
 import {waitFor} from "../utils/wait-for.ts"
+import type {CDP} from "./cdp.ts"
 import {type ChromeDeps, type FindOptions, findChromeTab} from "./chrome-tab.ts"
+
+/** Closes every tab this server has opened, and takes no more, for a server that stops. */
+export const closeOpenedTabs = async ({opened, chrome, contexts, log}: Pick<ChromeDeps, "opened" | "chrome" | "contexts" | "log">): Promise<void> => {
+    await opened.closeAll()
+    // Connects only if a context is left to dispose: an image may have no Chrome.
+    const send: CDP["send"] = async (...args) => (await chrome.connect()).send(...args)
+    await contexts.sweep({send}).catch(error => log(String(error)))
+}
 
 /**
  * Closes the tab, and returns it as it was.

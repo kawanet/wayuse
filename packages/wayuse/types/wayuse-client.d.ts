@@ -39,11 +39,11 @@ export declare namespace WayuseClient {
         policies: Record<string, unknown>
         /** Chrome's User-Agent, as the image has it. Present only when the configuration gives one. */
         userAgent?: string
-        /** The devices of chrome open --hold-window, by name. Present only when the configuration gives them. */
+        /** The devices for chrome open --device, by name. Present only when the configuration gives them. */
         devices?: Record<string, ChromeDeviceConfig>
     }
 
-    /** A device that chrome open --hold-window can be. The items have CDP's own names, and go to it as they are. */
+    /** A device for chrome open --device. The items have CDP's own names, and go to it as they are. */
     interface ChromeDeviceConfig {
         /** The page's size in CSS pixels, from 320. Given together. */
         width?: number
@@ -264,7 +264,7 @@ export declare namespace WayuseClient {
     /** A tab of Chrome. Its id is the targetId of the Chrome DevTools Protocol. */
     interface ChromeTab {
         id: string
-        /** The name that a client gives to the tab while it holds it, such as "@phone". */
+        /** The name that a client has given to the tab, such as "@phone". */
         name?: string
         /** When the server opened the tab, as "2027-01-31T09:00:00Z". Missing for a tab opened by hand or by a page, and after a restart of the server. */
         openedAt?: string
@@ -307,23 +307,25 @@ export declare namespace WayuseClient {
     /** "temporary" is a context the server made for one window. "other" is any it did not make, such as an incognito window. */
     type ChromeContext = "default" | "temporary" | "other"
 
-    /** The body of PUT /app/chrome/tab/, which shows the URL on the whole screen. */
+    /** The body of POST /app/chrome/tab/, which opens a window and leaves it open. */
     interface ChromeOpenRequest {
         /** http:, https: or about: */
         url: string
-        /** Default: the first slot. */
+        /** Default: the first slot. A tab that is open stays where it is, and another slot is an error. */
         slot?: string
-        /** "temporary" shares no login and no cookie with any other window. Default: "default". */
+        /** "temporary" shares no login and no cookie with any other window. Default: "default". A tab that is open keeps its own, and another context is an error. */
         context?: "default" | "temporary"
-        /** As ChromeWaitOptions has it, for the page that opens. */
-        wait?: ChromeWaitOptions["wait"]
-    }
-
-    /** The body of POST /app/chrome/tab/, which opens one more window. */
-    interface ChromeWindowRequest extends ChromeOpenRequest {
-        /** The size of the page in the new window, without the tabs and address bar. Give it with height, within the image's screen bounds. Without them, the window fills an empty screen, and Chrome chooses on one with windows. */
+        /** A name for the tab, until it closes: "@" and letters, digits or any of ". _ - : +". The requests for a tab take it in place of the id. If a tab has the name already, the URL opens in that tab. */
+        tab?: string
+        /** One of apps.chrome.devices, which the tab is until it closes. Without width and height, the window has the device's. */
+        device?: string
+        /** Closes every other window on the slot first. Without a size, the window then fills the screen, that of an open tab too. Default: they stay. */
+        replace?: boolean
+        /** The size of the page in the window, without the tabs and address bar. Give it with height, within the image's screen bounds. Without them, the window fills an empty screen, and Chrome chooses on one with windows. */
         width?: number
         height?: number
+        /** As ChromeWaitOptions has it, for the page that opens. */
+        wait?: ChromeWaitOptions["wait"]
     }
 
     interface ChromeWaitOptions {
@@ -332,14 +334,10 @@ export declare namespace WayuseClient {
     }
 
     /**
-     * The first message to the WebSocket at /app/chrome/hold, as JSON. It opens a new window, as POST /app/chrome/tab/ does.
+     * The first message to the WebSocket at /app/chrome/hold, as JSON. It opens a window, as POST /app/chrome/tab/ does.
      * The server answers with the ChromeTab, and closes the window as the WebSocket closes. As the tab closes, so does the WebSocket.
      */
-    interface ChromeHoldRequest extends ChromeWindowRequest {
-        /** A name for the tab while the WebSocket is open: "@" and letters, digits or any of ". _ - : +". The requests for a tab take it in place of the id. */
-        tab?: string
-        /** One of apps.chrome.devices, which the tab is while the WebSocket is open. Without width and height, the window has the device's. */
-        device?: string
+    interface ChromeHoldRequest extends ChromeOpenRequest {
         /** Closes the window after these milliseconds. Default: no limit. */
         maxTime?: number
     }
@@ -534,10 +532,8 @@ export declare namespace WayuseClient {
 
         getChromeTabs(): Promise<ChromeTab[]>
         getChromeTab(id: string, options?: ChromeWaitOptions): Promise<ChromeTab>
-        /** Shows the URL full screen, and closes every other window on the slot. */
+        /** Opens the URL in a window that stays open. */
         openChromeTab(request: ChromeOpenRequest): Promise<ChromeTab>
-        /** Opens the URL in a new window, and keeps the others on the slot. With a size, the page of the window has it. */
-        addChromeTab(request: ChromeWindowRequest): Promise<ChromeTab>
         /** Resolves to the tab as it was before it closed. */
         closeChromeTab(id: string): Promise<ChromeTab>
         /** A JPEG of what the tab shows. */

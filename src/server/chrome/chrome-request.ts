@@ -17,8 +17,8 @@ export interface Wait {
 // A heavy page takes longer than an event has, but seldom more than a minute.
 const MAX_WAIT = 60000
 
-/** An open request with the slot and the context filled in. Without a size, nothing is resized. */
-export type OpenRequest = Required<Pick<WayuseClient.ChromeOpenRequest, "url" | "slot" | "context">> & Pick<WayuseClient.ChromeWindowRequest, "width" | "height"> & {wait?: Wait}
+/** An open request as it is given, with the device that it names. */
+export type OpenRequest = Omit<WayuseClient.ChromeOpenRequest, "wait" | "device"> & {wait?: Wait, device?: WayuseClient.ChromeDeviceConfig}
 
 const PROTOCOLS = ["http:", "https:", "about:"]
 const CONTEXTS = ["default", "temporary"]
@@ -31,7 +31,7 @@ export const checkTabId = (id: string): string => {
     return id
 }
 
-/** The name for a tab to open. The "@" tells it from an id. */
+/** The name for a tab to show. The "@" tells it from an id. */
 export const checkTabName = (tab: unknown): string | undefined => {
     if (tab == null) return
     if (typeof tab !== "string" || !/^@[\w.:+-]+$/.test(tab)) throw new HttpError(400, `Invalid tab: ${JSON.stringify(tab)}`)
@@ -62,34 +62,41 @@ export const checkWait = (wait: unknown): Wait | undefined => {
     }
 }
 
-/** PUT takes no size. One sent there by mistake for POST would otherwise do nothing and say nothing. */
-export const checkNoSize = (body: unknown): void => {
-    const {width, height} = (body ?? {}) as Record<string, unknown>
-    if (width != null || height != null) throw new HttpError(400, "PUT takes no width or height. Use POST for a window of that size, or /slot/:id/resize for the screen")
+const deviceOf = (name: unknown, config: Config): WayuseClient.ChromeDeviceConfig | undefined => {
+    if (name == null) return
+    const devices = config.apps.chrome?.devices
+    if (typeof name !== "string" || !devices || !Object.hasOwn(devices, name)) throw new HttpError(400, `Unknown device: ${name}`)
+    return devices[name]
 }
 
 /**
- * Checks the body of PUT and POST /app/chrome/tab/, and fills in what it leaves out.
+ * Checks the body of POST /app/chrome/tab/. An item left out stays out: a new window has a default for it, and a tab that is there keeps its own.
  */
-export const resolveOpenRequest = (body: unknown, config: Config, slotIds: string[]): OpenRequest => {
-    const {url, slot, width, height, context = "default", wait} = (body ?? {}) as Partial<Record<keyof OpenRequest, unknown>>
+export const resolveOpenRequest = (body: unknown, config: Config): OpenRequest => {
+    const {url, slot, width, height, context, replace, tab, device: deviceName, wait} = (body ?? {}) as Partial<Record<keyof OpenRequest, unknown>>
 
     if (typeof url !== "string" || !PROTOCOLS.includes(URL.parse(url)?.protocol ?? "")) throw new HttpError(400, `Invalid url: ${JSON.stringify(url)}`)
-    if (!CONTEXTS.includes(context as string)) throw new HttpError(400, `Invalid context: ${JSON.stringify(context)}`)
+    if (context != null && !CONTEXTS.includes(context as string)) throw new HttpError(400, `Invalid context: ${JSON.stringify(context)}`)
+
+    if (replace != null && typeof replace !== "boolean") throw new HttpError(400, `Invalid replace: ${JSON.stringify(replace)}`)
 
     // The outputs are spaced so that a window up to the largest would not reach the next. An image with Chrome has a screen.
     const size = width == null && height == null ? undefined : checkSlotSize(config.screen!, width, height)
-
-    // Without a slot the window still goes to a definite one: the first, not wherever sway's focus happens to be.
-    const first = slotIds[0]
-    if (first == null) throw new HttpError(503, "sway has no output")
     if (slot != null && typeof slot !== "string") throw new HttpError(400, `Invalid slot: ${JSON.stringify(slot)}`)
+
+    const name = checkTabName(tab)
+    const device = deviceOf(deviceName, config)
+    // A window without a size of its own has the device's, which may be narrower than a screen can be.
+    const {width: deviceWidth, height: deviceHeight} = device ?? {}
 
     return {
         url,
-        slot: slot ?? first,
-        ...size,
-        context: context as OpenRequest["context"],
+        ...(slot != null && {slot}),
+        ...(size ?? (deviceWidth != null && {width: deviceWidth, height: deviceHeight})),
+        ...(context != null && {context: context as OpenRequest["context"]}),
+        ...(replace != null && {replace}),
+        ...(name != null && {tab: name}),
+        ...(device && {device}),
         ...(wait != null && {wait: checkWait(wait)}),
     }
 }

@@ -58,9 +58,8 @@ An image built with `apps.chrome` also has these. See [Chrome](chrome.md) for th
 | Request | Response |
 |---|---|
 | `GET /app/chrome/tab/` | The state of every tab, as `{"data": [...]}`. |
-| `PUT /app/chrome/tab/` | Shows the URL full screen, and closes every other window on the slot. Returns the new tab. |
-| `POST /app/chrome/tab/` | Opens the URL in a new window, and keeps the others on the slot. With a size, the page of the window has it. Returns the new tab. |
-| `GET /app/chrome/tab/:id` | The state of one tab: its URL and title, its window, and `document.readyState`. `:id` is the id of a tab, or [the name](chrome.md#hold-a-window) of a held one. |
+| `POST /app/chrome/tab/` | [Opens the URL](chrome.md#open-a-tab) in a window that stays open, or in the tab that has the name given. Returns the tab. |
+| `GET /app/chrome/tab/:id` | The state of one tab: its URL and title, its window, and `document.readyState`. `:id` is the id of a tab, or [its name](chrome.md#name-a-tab). |
 | `DELETE /app/chrome/tab/:id` | Closes the tab, and returns it as it was. |
 | `GET /app/chrome/tab/:id/capture.jpg` | A JPEG of what the tab shows, of [a long page](chrome.md#capture-a-long-page) as a whole, or of [an element](chrome.md#capture-an-element). |
 | `GET /app/chrome/tab/:id/capture.html` | The tab's DOM as it is now, as indented HTML lightened by [html-slim](https://github.com/kawanet/html-slim): no scripts or styles. Structured data (`application/ld+json`) stays. `?selector=main` takes [an element](chrome.md#capture-an-element) of it. |
@@ -90,7 +89,7 @@ An image built with `apps.opencode` or `apps.vscode` runs the application on a p
 | `/ssh` | `terminal.ssh` | OpenSSH with public key authentication. |
 | `/app/chrome/devtools/browser` | `apps.chrome` | The Chrome DevTools Protocol, for Puppeteer and Playwright. |
 | `/app/chrome/inspect` | `apps.chrome` | The requests of a tab and their responses. |
-| `/app/chrome/hold` | `apps.chrome` | A new window, which may be [a device](chrome.md#hold-a-window) such as a phone. It closes with the WebSocket. |
+| `/app/chrome/hold` | `apps.chrome` | Opens the URL as `POST /app/chrome/tab/` does, in [a tab that closes](chrome.md#open-a-tab) with the WebSocket. |
 
 All but `/ssh` take `Authorization: Bearer <JWT>` or a one-time ticket. `/ssh` takes no token, as OpenSSH checks the key of its user.
 With `auth: false`, only `/ssh` is open.

@@ -1,8 +1,6 @@
 import {type BrowserContexts, createBrowserContexts} from "./chrome/browser-context.ts"
-import {type HoldStops, createHoldStops} from "./chrome/hold-stops.ts"
+import {type OpenedTabs, createOpenedTabs} from "./chrome/opened-tabs.ts"
 import {type SharedCDP, createSharedCDP} from "./chrome/shared-cdp.ts"
-import {type TabNames, createTabNames} from "./chrome/tab-names.ts"
-import type {Shown} from "./chrome/viewport.ts"
 import {DEFAULT_CDP_ORIGIN} from "./defaults.ts"
 import {type SwayLocks, createSwayLocks} from "./sway/sway-lock.ts"
 import {createSerializerByKey} from "./utils/serialize-by-key.ts"
@@ -11,24 +9,22 @@ import {createSerializerByKey} from "./utils/serialize-by-key.ts"
 export interface ServerState {
     locks: SwayLocks
     contexts: BrowserContexts
-    /** When this server opened a tab, by the tab's id. */
-    opened: Map<string, number>
     chrome: SharedCDP
-    /** The size of each tab held with a device's, by the tab's id. */
-    viewports: Map<string, Shown>
-    names: TabNames
-    holdStops: HoldStops
+    opened: OpenedTabs
+    /** One open at a time per name of a tab. */
+    withName<T>(name: string, fn: () => Promise<T>): Promise<T>
     /** One capture at a time per tab: each would change the height or the DOM's node ids of another. */
     withTab<T>(id: string, fn: () => Promise<T>): Promise<T>
 }
 
-export const createServerState = (log: (message: string) => void, cdpOrigin = DEFAULT_CDP_ORIGIN): ServerState => ({
-    locks: createSwayLocks(),
-    contexts: createBrowserContexts(log),
-    opened: new Map(),
-    chrome: createSharedCDP(cdpOrigin),
-    viewports: new Map(),
-    names: createTabNames(),
-    holdStops: createHoldStops(),
-    withTab: createSerializerByKey(),
-})
+export const createServerState = (log: (message: string) => void, cdpOrigin = DEFAULT_CDP_ORIGIN): ServerState => {
+    const chrome = createSharedCDP(cdpOrigin)
+    return {
+        locks: createSwayLocks(),
+        contexts: createBrowserContexts(log),
+        chrome,
+        opened: createOpenedTabs(chrome),
+        withName: createSerializerByKey(),
+        withTab: createSerializerByKey(),
+    }
+}

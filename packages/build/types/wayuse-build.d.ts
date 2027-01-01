@@ -85,11 +85,11 @@ export declare namespace WayuseBuild {
         policies?: Record<string, unknown>
         /** Chrome's User-Agent. Default: Chrome's own. It is baked into the image, and no variable of the container changes it. */
         userAgent?: string
-        /** Devices for `chrome open --hold-window --device <name>`, by name. Default: none. */
+        /** Devices for `chrome open --device <name>`, by name. Default: none. */
         devices?: Record<string, ChromeDeviceConfig>
     }
 
-    /** A device that chrome open --hold-window can be. The items have CDP's own names, and go to it as they are. */
+    /** A device for chrome open --device. The items have CDP's own names, and go to it as they are. */
     interface ChromeDeviceConfig {
         /** The page's size in CSS pixels, from 320. Given together. */
         width?: number

@@ -3,15 +3,15 @@ import {parseArgs} from "node:util"
 import type {WayuseClient} from "wayuse"
 import {clientOf} from "./cli-api.ts"
 import {runCookie} from "./cli-chrome-cookie.ts"
-import {type HoldValues, checkNotHeld, runHold} from "./cli-chrome-hold.ts"
+import {runHold} from "./cli-chrome-hold.ts"
 import {type InspectValues, runInspect} from "./cli-chrome-inspect.ts"
-import {CHROME_OPTIONS, checkChromeOptions} from "./cli-chrome-options.ts"
+import {CHROME_OPTIONS, checkChromeOptions, numberOf} from "./cli-chrome-options.ts"
 import {type Format, formatOf} from "./cli-format.ts"
 import {type CLIIO, type CommandHandler, UsageError, pointOf, printJson, sizeOf, soleOf, unknownCommand, writeOutput} from "./cli-io.ts"
 
 type Client = WayuseClient.Client
 
-interface ChromeValues extends InspectValues, HoldValues {
+interface ChromeValues extends InspectValues {
     format?: Format
     output?: string
     slot?: string
@@ -19,8 +19,9 @@ interface ChromeValues extends InspectValues, HoldValues {
     height?: string
     selector?: string
     context?: string
-    "new-window"?: boolean
-    "hold-window"?: boolean
+    replace?: boolean
+    detach?: boolean
+    device?: string
     wait?: string[]
     tab?: string
     button?: string
@@ -48,14 +49,12 @@ const runChrome = async (client: Client, command: string | undefined, args: stri
     if (command === "open") {
         const [url] = args
         if (!url) throw new UsageError("chrome open takes a URL")
-        if (values.size != null && !values["new-window"] && !values["hold-window"]) throw new UsageError("chrome open takes --size with --new-window or --hold-window")
-        const request = {url, slot: values.slot, ...windowSizeOf(values.size), context: values.context as WayuseClient.ChromeOpenRequest["context"], wait}
-        if (values["hold-window"]) {
-            if (values["new-window"]) throw new UsageError("--hold-window takes no --new-window")
-            return runHold(client, request, values, io)
-        }
-        checkNotHeld(values)
-        return printJson(io, await (values["new-window"] ? client.addChromeTab(request) : client.openChromeTab(request)))
+        const {slot, replace, tab, device} = values
+        const request = {url, slot, ...windowSizeOf(values.size), context: values.context as WayuseClient.ChromeOpenRequest["context"], replace, tab, device, wait}
+        const maxTime = numberOf(values["max-time"], "--max-time takes milliseconds")
+        if (!values.detach) return runHold(client, {...request, maxTime}, io)
+        if (maxTime != null) throw new UsageError("chrome open takes no --max-time with --detach")
+        return printJson(io, await client.openChromeTab(request))
     }
 
     if (command === "show") return printJson(io, await client.getChromeTab(await tabIdOf(client, values.tab), {wait}))

@@ -48,11 +48,12 @@ export const getSlot = async (deps: SlotDeps, id: string): Promise<Slot> => {
 }
 
 /**
- * Closes every window on the slot, whatever application each belongs to.
+ * Closes every window on the slot, whatever application each belongs to, except the one to keep.
  */
-export const clearSlot = async (deps: SlotDeps, id: string): Promise<void> => {
+export const clearSlot = async (deps: SlotDeps, id: string, keep?: number): Promise<void> => {
     await getSlot(deps, id)
-    const windows = (await getSwayWindows(deps.exec)).get(id) ?? []
+    const windowsOf = async () => ((await getSwayWindows(deps.exec)).get(id) ?? []).filter(w => w.id !== keep)
+    const windows = await windowsOf()
     if (!windows.length) return
 
     for (const w of windows) {
@@ -61,7 +62,7 @@ export const clearSlot = async (deps: SlotDeps, id: string): Promise<void> => {
     }
 
     // kill only asks the window to close, and the caller goes on to use the empty slot.
-    await waitFor(async () => !(await getSwayWindows(deps.exec)).get(id)?.length, `Windows not closed: ${id}`)
+    await waitFor(async () => !(await windowsOf()).length, `Windows not closed: ${id}`)
 }
 
 /**

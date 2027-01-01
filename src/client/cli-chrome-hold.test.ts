@@ -18,7 +18,7 @@ describe(TITLE, () => {
             stdout: {write: (data: string | Uint8Array) => out.push(String(data))},
             stderr: {write: (data: string | Uint8Array) => err.push(String(data))},
         }
-        const run = (...args: string[]) => runCLI(["chrome", "open", "https://example.com/", "--hold-window", ...args], io)
+        const run = (...args: string[]) => runCLI(["chrome", "open", "https://example.com/", ...args], io)
         return {...chrome, out, err, run, started: () => waitFor(() => out.length > 0)}
     }
 
@@ -33,11 +33,11 @@ describe(TITLE, () => {
     })
 
     it("names the tab", async t => {
-        const {run, started, out, closeTab, names} = await setup(t)
+        const {run, started, out, closeTab, tabs} = await setup(t)
         const code = run("--tab", "@phone")
         await started()
         assert.equal(JSON.parse(out.join("")).name, "@phone")
-        assert.equal(names.idOf("@phone"), TAB_ID)
+        assert.equal(tabs.idOf("@phone"), TAB_ID)
         closeTab()
         assert.equal(await code, 0)
     })
