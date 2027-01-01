@@ -79,9 +79,9 @@ Screens and clipboard:
 
 Chrome:
   chrome list                     list tabs
-  chrome open <url> [--detach | --max-time <msec>] [--replace | --size <width>x<height>]
-                    [--tab <@name>] [--device <name>] [--slot <slot>]
-                    [--context temporary] [--wait <event|msec>]...
+  chrome open <url> [--detach [--wait <event|msec>]... | --max-time <msec>]
+                    [--replace | --size <width>x<height>] [--tab <@name>]
+                    [--device <name>] [--slot <slot>] [--context temporary]
                                   open a window, print its tab and keep running
                                   the tab closes as the command ends, at --max-time at the latest
                                   --detach exits after the open and leaves the tab
@@ -118,14 +118,14 @@ Chrome:
                                   delete every cookie of the page
   chrome inspect [--tab <id>] [--max-time <msec>] [--max-count <n>] [--url <pattern>]...
                  [--query <name>]... [--header <name>]... [--req <type>]... [--res <type>]...
-                 [-o <dir>]
+                 [-d <dir>]
                                   print the requests of the page and their responses as they come
                                   ends after --max-time, by default 10000, or after --max-count responses
                                   --url chooses the requests, --query and --header what to show of them
                                   --url leaves out the query, unless it has a ?, e.g. --url '*/search?*q=*'
                                   --req and --res show the bodies of a Content-Type
                                   each takes * as a wildcard, e.g. --url '*/api/*' --res '*'
-                                  -o saves the bodies in a directory, and prints their names instead
+                                  -d saves the bodies in a directory, and prints their names instead
   --slot defaults to the first screen. Omit --tab when only one tab is open.
   --tab takes the id of a tab, or the name that chrome open gives it, e.g. @phone.
   --wait accepts a CDP event such as load or networkAlmostIdle, or milliseconds.

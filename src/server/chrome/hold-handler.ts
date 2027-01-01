@@ -1,4 +1,5 @@
 import type {WayuseClient} from "wayuse"
+import {HttpError} from "../http-error.ts"
 import {runHold} from "./chrome-hold.ts"
 import {checkMaxTime, resolveOpenRequest} from "./chrome-request.ts"
 import type {ChromeDeps} from "./chrome-tab.ts"
@@ -15,5 +16,6 @@ export interface HoldHandlerOptions extends RequestSocketOptions {
  */
 export const createHoldHandler = ({config, deps, ...options}: HoldHandlerOptions) => createRequestSocket("chrome hold", options, async (ws, text) => {
     const body = requestBodyOf(text)
+    if (body.wait != null) throw new HttpError(400, "wait is for POST /app/chrome/tab/ alone")
     await runHold(ws, deps, resolveOpenRequest(body, config), checkMaxTime(body.maxTime))
 })

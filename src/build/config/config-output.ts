@@ -32,12 +32,18 @@ export const outputDirOf = (input: Input, given?: string): string => {
     return dir
 }
 
+const optionalRunner = (value: unknown, name: string): Runner | undefined => {
+    if (value == null) return undefined
+    if (!RUNNERS.includes(value as Runner)) throw new ConfigError(`${name} takes "compose", "sh" or "devcontainer": ${JSON.stringify(value)}`)
+    return value as Runner
+}
+
 /**
- * What runs the image. It is the host's, and the resolved configuration does not have it.
+ * What runs the image: the one the command line gives, or else config.output.runner. It is the host's, and the resolved configuration does not have it.
  */
-export const runnerOf = (input: Input): Runner => {
+export const runnerOf = (input: Input, given?: string): Runner => {
     const output = recordOf<WayuseBuild.OutputConfig>(isRecord(input) ? input.output : undefined, "config.output", OUTPUT_KEYS)
-    const runner = output.runner ?? "compose"
-    if (!RUNNERS.includes(runner as Runner)) throw new ConfigError(`config.output.runner takes "compose", "sh" or "devcontainer": ${JSON.stringify(runner)}`)
-    return runner as Runner
+    // Checked even where the command line gives the runner, as the directory is.
+    const set = optionalRunner(output.runner, "config.output.runner")
+    return optionalRunner(given, "--runner") ?? set ?? "compose"
 }

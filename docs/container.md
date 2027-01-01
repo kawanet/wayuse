@@ -19,6 +19,8 @@ The examples are of a project in the directory `myproject`, with the [sample](co
 | `rootfs/opt/wayuse/service.d/` | One script per process the container keeps running: see [STARTUP](#startup). |
 | `rootfs/opt/wayuse/htdocs/console/` | The [console](console.md#files). The server serves `htdocs/` without a token. |
 
+`--runner` builds for another runner than `output.runner` names, such as `npx wayuse build --runner sh`.
+
 A build writes `rootfs/opt/wayuse/` anew, and its other files over those of the build before.
 `rootfs/opt/wayuse/` has a `.gitignore`, so git keeps none of it.
 Outside `rootfs/opt/wayuse/`, a file stays when the option that wrote it is removed. Remove it by hand.

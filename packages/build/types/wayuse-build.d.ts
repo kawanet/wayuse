@@ -35,7 +35,7 @@ export declare namespace WayuseBuild {
     interface OutputConfig {
         /** The build directory to write, from the current directory. `--dir` of the command comes ahead of it, and one of the two is required. */
         dir?: string
-        /** What runs the image: "compose" for Docker Compose, "sh" for the shell scripts, or "devcontainer" for a dev container. A build writes the files of that one alone. Default: "compose". */
+        /** What runs the image: "compose" for Docker Compose, "sh" for the shell scripts, or "devcontainer" for a dev container. `--runner` of the command comes ahead of it. A build writes the files of that one alone. Default: "compose". */
         runner?: "compose" | "sh" | "devcontainer"
     }
 

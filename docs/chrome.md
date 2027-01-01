@@ -37,7 +37,7 @@ npx wayuse chrome open https://example.com/ --detach --replace  # in place of ev
 `open` opens a window, prints its tab and keeps running. The tab closes as the command ends, so none stays behind. The command also ends as the tab closes.
 With `--detach`, the command ends after the open and the tab stays. Use it ahead of other commands in a script.
 
-A program has the same two ways in the API. Both take the same JSON and answer with the tab.
+A program has the same two ways in the API. Both answer with the tab, and take the same JSON apart from `wait` and `maxTime`.
 
 | Request | The tab stays open |
 |---|---|
@@ -45,7 +45,7 @@ A program has the same two ways in the API. Both take the same JSON and answer w
 | `POST /app/chrome/tab/`, with the JSON as its body | until it is closed |
 
 ```json
-{"url": "https://example.com/", "tab": "@phone-1", "device": "iphone15pro", "wait": "load"}
+{"url": "https://example.com/", "tab": "@phone-1", "device": "iphone15pro"}
 ```
 
 | Option | Item | Default | Meaning |
@@ -57,7 +57,7 @@ A program has the same two ways in the API. Both take the same JSON and answer w
 | `--size` | `width`, `height` | the device's, if it has one | The size of the page. Give both, within the bounds in the image's configuration. It is an error with `--replace`. Without any size, Chrome chooses that of a new window, usually that of the last one. |
 | `--slot` | `slot` | the first screen | The screen the window opens on. |
 | `--context` | `context` | `"default"` | `"temporary"` opens the window in a context of its own, which shares no login and no cookie with any other. |
-| `--wait` | `wait` | none | Wait for a CDP event such as `DOMContentLoaded`, `load`, `networkAlmostIdle` or `networkIdle`, or for a number of milliseconds up to 60000. With [a list](#wait), the first to come ends the wait. |
+| `--wait` | `wait` | none | Wait for a CDP event such as `DOMContentLoaded`, `load`, `networkAlmostIdle` or `networkIdle`, or for a number of milliseconds up to 60000. With [a list](#wait), the first to come ends the wait. It is for `POST`, so only with `--detach`. |
 | `--max-time` | `maxTime` | none | Closes the tab after these milliseconds. It is for the WebSocket, so not with `--detach`. |
 
 - The server closes every tab it has opened as it is asked to stop. A tab opened by hand or by a page stays.
@@ -283,14 +283,14 @@ A line has the time, the number of the request, and what it is about. The lines 
 | `--header <name>` | These headers, as `> name: value` of the request and `< name: value` of the response. |
 | `--req <type>` | The body of a request of this `Content-Type`, such as `application/json`. |
 | `--res <type>` | The body of a response of this `Content-Type`. |
-| `-o <dir>` | The names of the files that it [saves the bodies](#save-the-bodies) as. |
+| `-d <dir>` | The names of the files that it [saves the bodies](#save-the-bodies) as. |
 | `--max-time <msec>` | Ends after these milliseconds. The default is `10000`. |
 | `--max-count <n>` | Ends once this many of the requests have a response or have failed. |
 
 - `*` stands for any characters, and case does not matter. Quote it, as in `--url '*/api/*'`. Repeat an option to give another pattern.
 - `--url` is compared from the `https://` to the end of the path, so `*.js` finds `/app.js?v=1` too. Write a `?` in the pattern to compare the query as well, as in `--url '*/api?*id=7*'`. `--query` does not choose requests, only what to show of them.
 - A pattern that can match nothing is an error. A URL, a header and a type begin with a letter or `*`, so write `*/login`, not `/login`. A header may begin with a digit too, and has no `:`. A type is like `image/*` or `*json`, without its `; charset=utf-8`.
-- A body is printed as UTF-8. Binary data is shown as its size alone, and `-o` saves it.
+- A body is printed as UTF-8. Binary data is shown as its size alone, and `-d` saves it.
 
 To wait for the response of one request:
 
@@ -329,11 +329,11 @@ Chrome does not report everything:
 
 ### Save the bodies
 
-`-o` saves the bodies that `--req` and `--res` choose, pictures and fonts too. Make the directory first:
+`-d` saves the bodies that `--req` and `--res` choose, pictures and fonts too. Make the directory first:
 
 ```sh
 mkdir bodies
-npx wayuse chrome inspect --req '*' --res '*' -o bodies
+npx wayuse chrome inspect --req '*' --res '*' -d bodies
 ```
 
 ```

@@ -23,6 +23,7 @@ const readArgs = (args: string[]) => parseArgs({
     options: {
         config: {type: "string", short: "c"},
         dir: {type: "string", short: "d"},
+        runner: {type: "string"},
     },
 }).values
 
@@ -75,7 +76,7 @@ export const CLI: typeof declared.CLI = async ({args}) => {
         const project = basename(root)
         const projectDir = projectPathOf(resolve(dir), root)
         const workspaceDir = workspacePathOf(resolve(dir), root)
-        const files = await writeBuildDir(config, dir, {vars: consoleVarsOf(input), terser: consoleTerserOf(input), project, projectDir, workspaceDir, runner: runnerOf(input), docker: dockerOf(input), devcontainer: devcontainerOptionsOf(input)})
+        const files = await writeBuildDir(config, dir, {vars: consoleVarsOf(input), terser: consoleTerserOf(input), project, projectDir, workspaceDir, runner: runnerOf(input, options.runner), docker: dockerOf(input), devcontainer: devcontainerOptionsOf(input)})
         for (const file of files) process.stdout.write(`${join(dir, file)}\n`)
         return 0
     } catch (error) {

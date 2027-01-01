@@ -3,6 +3,7 @@ import {UsageError} from "./cli-io.ts"
 export const CHROME_OPTIONS = {
     format: {type: "string"},
     output: {type: "string", short: "o"},
+    dir: {type: "string", short: "d"},
     slot: {type: "string"},
     size: {type: "string"},
     height: {type: "string"},
@@ -36,7 +37,7 @@ const TAKES = new Map<string | undefined, Option[]>(Object.entries({
     click: ["tab", "selector", "button", "wait"],
     eval: ["tab", "wait"],
     cookie: ["tab"],
-    inspect: ["tab", "max-time", "max-count", "url", "header", "query", "req", "res", "output"],
+    inspect: ["tab", "max-time", "max-count", "url", "header", "query", "req", "res", "dir"],
 } satisfies Record<string, Option[]>))
 
 /** Refuses an option of another command, which would otherwise do nothing and say nothing. */

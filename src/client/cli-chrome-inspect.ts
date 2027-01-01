@@ -19,17 +19,17 @@ export interface InspectValues {
     req?: string[]
     res?: string[]
     /** The directory to save the bodies in. */
-    output?: string
+    dir?: string
 }
 
 /**
  * Prints the requests of a tab and their responses as they come. The page goes on as it would without it.
  */
 export const runInspect = async (client: WayuseClient.Client, tabIdOf: () => Promise<string>, values: InspectValues, io: CLIIO): Promise<number> => {
-    const {url, header, query, req, res, output} = values
-    if (output != null) {
-        if (!req && !res) throw new UsageError("-o saves the bodies that --req and --res choose")
-        if (!output || !isDirectory(pathFrom(io.cwd, output))) throw new UsageError(`${output}: no such directory`)
+    const {url, header, query, req, res, dir} = values
+    if (dir != null) {
+        if (!req && !res) throw new UsageError("-d saves the bodies that --req and --res choose")
+        if (!dir || !isDirectory(pathFrom(io.cwd, dir))) throw new UsageError(`${dir}: no such directory`)
     }
     const maxTime = numberOf(values["max-time"], "--max-time takes milliseconds")
     const maxCount = numberOf(values["max-count"], "--max-count takes a number")
@@ -59,12 +59,12 @@ export const runInspect = async (client: WayuseClient.Client, tabIdOf: () => Pro
             if (!head.body) write(messageBlockOf(head))
         } else if (head) {
             const bytes = new Uint8Array(data as ArrayBuffer)
-            if (output == null) return write(messageBlockOf(head, bytes))
+            if (dir == null) return write(messageBlockOf(head, bytes))
 
             const name = bodyNameOf(head, bytes, urls.get(head.no))
             try {
                 // Not in the background, so the file is there once its line is out, and the lines keep their order.
-                writeFileSync(join(pathFrom(io.cwd, output), name), bytes)
+                writeFileSync(join(pathFrom(io.cwd, dir), name), bytes)
             } catch (error) {
                 return fail(error as Error)
             }
