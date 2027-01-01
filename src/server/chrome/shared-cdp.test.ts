@@ -76,6 +76,28 @@ describe(TITLE, () => {
         assert.deepEqual([heard, count("page Page.navigate")], [["b"], 0])
     })
 
+    it("takes no listener and no setup once its share is closed", async t => {
+        const {shared, event, count} = await setup(t)
+        const [a, b] = await Promise.all([shared.attach(TAB_ID), shared.attach(TAB_ID)])
+        a.close()
+        let heard = 0
+        a.on("Page.loadEventFired", () => heard++)
+        await assert.rejects(a.setUp({enable: (cdp, sessionId) => [cdp.send("Network.enable", {}, sessionId)]}), /CDP closed/)
+        const fired = new Promise<void>(resolve => b.on("Page.loadEventFired", () => resolve()))
+        event("Page.loadEventFired", {})
+        await fired
+        assert.deepEqual([heard, count("page Network.enable")], [0, 0])
+    })
+
+    it("tells that the tab has closed while it is set up", async t => {
+        const {shared, sent, closeTab} = await setup(t, {"Network.enable": () => new Promise(() => {})})
+        const tab = await shared.attach(TAB_ID)
+        const pending = assert.rejects(tab.setUp({enable: (cdp, sessionId) => [cdp.send("Network.enable", {}, sessionId)]}), {status: 404, message: `Tab closed: ${TAB_ID}`})
+        await waitFor(() => sent.includes("page Network.enable"))
+        closeTab()
+        await pending
+    })
+
     it("turns a shared setup on once, and off after the last of its users", async t => {
         const {shared, sessions, count} = await setup(t)
         const network: SessionSetup = {

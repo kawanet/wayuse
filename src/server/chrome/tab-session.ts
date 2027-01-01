@@ -101,26 +101,32 @@ export const createSessionSource = (cdp: CDP, targetId: string, onEnd: () => voi
             attached.then(sessionId => cdp.send("Target.detachFromTarget", {sessionId})).catch(() => undefined)
         }
 
+        if (onClose) {
+            onCloses.add(onClose)
+            leaves.push(() => onCloses.delete(onClose))
+        }
         const sessionId = await attached.catch(error => {
             close()
             throw error
         })
-        if (onClose) {
-            onCloses.add(onClose)
-            leaves.push(() => onCloses.delete(onClose))
+
+        // What has timed out must not go on in a session that others keep.
+        const check = (what: string) => {
+            if (left) throw new Error(`${what}: CDP closed`)
+        }
+        const failed = (error: Error): never => {
+            throw closed ? new HttpError(404, `Tab closed: ${targetId}`) : error
         }
 
         return {
             targetId,
             sessionId,
             send: async (method, params, to) => {
-                // What has timed out must not go on in a session that others keep.
-                if (left) throw new Error(`${method}: CDP closed`)
-                return cdp.send<any>(method, params, to).catch(error => {
-                    throw closed ? new HttpError(404, `Tab closed: ${targetId}`) : error
-                })
+                check(method)
+                return cdp.send<any>(method, params, to).catch(failed)
             },
             on: (method, listener) => {
+                if (left) return () => undefined
                 const off = cdp.on(method, (params, from) => {
                     if (from ? family.has(from) : params.sessionId === sessionId) listener(params, from)
                 })
@@ -128,8 +134,9 @@ export const createSessionSource = (cdp: CDP, targetId: string, onEnd: () => voi
                 return off
             },
             setUp: async setup => {
+                check("setUp")
                 leaves.push(() => tearDown(setup))
-                await setUp(setup)
+                await setUp(setup).catch(failed)
             },
             close,
         }
