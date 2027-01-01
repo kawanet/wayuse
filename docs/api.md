@@ -91,7 +91,7 @@ An image built with `apps.opencode` or `apps.vscode` runs the application on a p
 | `/app/chrome/inspect` | `apps.chrome` | The requests of a tab and their responses. |
 | `/app/chrome/hold` | `apps.chrome` | Opens the URL as `POST /app/chrome/tab/` does, in [a tab that closes](chrome.md#open-a-tab) with the WebSocket. It takes no `wait`. |
 
-The JSON in a first message is checked as a request body is, and the WebSocket closes with `1008`.
+The JSON in a first message is checked as a request body is. An unknown or missing name closes the WebSocket with `1008`.
 
 All but `/ssh` take `Authorization: Bearer <JWT>` or a one-time ticket. `/ssh` takes no token, as OpenSSH checks the key of its user.
 
