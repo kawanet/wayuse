@@ -18,12 +18,26 @@ export const reuseChromeTab = async (deps: ChromeDeps, request: OpenRequest, tab
     const {exec, chrome, locks, log} = deps
     const {targetId, name} = tab
 
-    const {sway, target, window: {windowId}} = await findChromeTab(deps, targetId, {readState: false})
+    const {sway, target, document, window: {windowId}} = await findChromeTab(deps, targetId)
     if (!sway) throw new HttpError(409, `${name} has left its window`)
     if (slot != null && slot !== sway.output) throw new HttpError(400, `${name} is on ${sway.output}, not on ${slot}`)
     if (context != null && context !== target.context) throw new HttpError(400, `${name} has the ${target.context} context, not ${context}`)
 
     const page = await chrome.attach(targetId)
+
+    const prepare = async () => {
+        // A page that has crashed, runs on or shows an alert answers nothing below. An empty one in its place does.
+        if (!document) await page.send("Page.navigate", {url: "about:blank"}, page.sessionId)
+        if (device) await setDevice(chrome, tab, device)
+
+        // Chrome tells of a dialog only once the domain is enabled, and the navigation waits for its answer.
+        await page.send("Page.enable", {}, page.sessionId)
+        page.on("Page.javascriptDialogOpening", ({type}) => {
+            if (type === "beforeunload") page.send("Page.handleJavaScriptDialog", {accept: true}, page.sessionId).catch(error => log(`${targetId} ${error}`))
+        })
+        return wait?.events.length ? watchLifecycle(page, page.sessionId) : undefined
+    }
+
     try {
         const {navigated, loaded} = await locks.withSlot(sway.output, async () => {
             use?.(tab)
@@ -33,14 +47,8 @@ export const reuseChromeTab = async (deps: ChromeDeps, request: OpenRequest, tab
             await locks.withSeat(() => swayCommand(exec, `[con_id=${sway.id}] ${replace ? `${FILL}, ` : ""}focus`))
             await cdp.send("Target.activateTarget", {targetId})
             if (width != null) await cdp.send("Browser.setContentsSize", {windowId, width, height})
-            if (device) await setDevice(chrome, tab, device)
-
-            // Chrome tells of a dialog only once the domain is enabled, and the navigation waits for its answer.
-            await page.send("Page.enable", {}, page.sessionId)
-            page.on("Page.javascriptDialogOpening", ({type}) => {
-                if (type === "beforeunload") page.send("Page.handleJavaScriptDialog", {accept: true}, page.sessionId).catch(error => log(`${targetId} ${error}`))
-            })
-            const lifecycle = wait?.events.length ? await watchLifecycle(page, page.sessionId) : undefined
+            // The others of this screen wait for it, so it must end.
+            const lifecycle = await withTimeout(prepare(), NAVIGATE_TIMEOUT, `${name} does not answer`)
             log(`${sway.output} reuse ${sway.id} ${name} ${url}`)
             const navigated = page.send("Page.navigate", {url}, page.sessionId)
             navigated.catch(() => undefined)

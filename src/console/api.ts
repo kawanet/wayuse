@@ -78,7 +78,7 @@ const loadOptions = async (withChrome: boolean, screens = client.getSlots()): Pr
     fill($<HTMLSelectElement>("slot"), slots.map(slot => [slot.id, slot.id]))
     // A tab outside the default context looks the same on the screen, so the list says which it is.
     const context = (kind: string): string => (kind === "default" ? "" : `[${kind}] `)
-    fill($<HTMLSelectElement>("id"), tabs.map(tab => [tab.id, `${tab.sway?.output ?? "-"}  ${context(tab.target.context)}${tab.target.title || tab.target.url}`]))
+    fill($<HTMLSelectElement>("id"), tabs.map(tab => [tab.id, `${tab.sway?.output ?? "-"}  ${tab.name ? `${tab.name} ` : ""}${context(tab.target.context)}${tab.target.title || tab.target.url}`]))
 }
 
 let withChrome = false

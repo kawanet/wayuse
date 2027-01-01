@@ -90,7 +90,7 @@ A name is `@` and letters, digits or any of `. _ - : +`. Every command with `--t
 - `--device` and `--size` change the open tab too. It keeps what you leave out.
 - `--replace` closes the other windows. It fills the screen with the window of the tab, unless you give the size again.
 - The tab stays on its screen and in its context. Another `--slot` or `--context` is an error.
-- A page that asks whether to leave it is left.
+- A page that asks whether to leave it is left. So is one that has crashed or does not answer.
 - The tab closes as any `open` without `--detach` that uses it ends. Put a time or a UUID in the name for a tab of your own.
 
 ## OPEN AS A DEVICE

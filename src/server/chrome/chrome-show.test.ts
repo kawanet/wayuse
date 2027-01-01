@@ -84,6 +84,28 @@ describe(TITLE, () => {
         await show({url: `${url}#top`, tab: "@a", wait: "load"})
     })
 
+    it("empties a page that does not answer, ahead of all that waits for the page", async t => {
+        let crashed = false
+        const urls: string[] = []
+        const {show, sent, event} = await createHoldServer(t, {
+            "Inspector.enable": () => {
+                if (crashed) event("Inspector.targetCrashed", {})
+                return {}
+            },
+            "Page.navigate": ({url}) => {
+                crashed = false
+                urls.push(url)
+                return {loaderId: "2"}
+            },
+            "Page.enable": () => (crashed ? new Promise<object>(() => {}) : {}),
+        })
+        await show({url, tab: "@a"})
+        crashed = true
+        await show({url: next, tab: "@a"})
+        assert.deepEqual(urls, [url, "about:blank", next])
+        assert.equal(count(sent, "Target.createTarget"), 1)
+    })
+
     it("leaves a page that asks whether to leave it", async t => {
         let asks = false
         let accept: (() => void) | undefined
