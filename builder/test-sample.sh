@@ -5,8 +5,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-# The samples pass these on. The test checks no token, and builds with the sample's own screens.
-unset WAYUSE_JWT_PUBLIC_KEY
+# The samples pass this on. The test builds with the sample's own screens.
 unset WAYUSE_SCREEN_OUTPUTS
 sample=${1:?Give the name of a directory in packages/build/samples}
 [[ $sample =~ ^[a-z0-9-]+$ && -f packages/build/samples/$sample/wayuse.config.mjs ]] || {
@@ -15,6 +14,12 @@ sample=${1:?Give the name of a directory in packages/build/samples}
 }
 
 make -C builder/pack pack
+
+# A key pair of this run alone: the container takes the public half, and the checks send a token.
+keys=$(node_modules/.bin/wayuse jwt keygen)
+WAYUSE_JWT_PUBLIC_KEY=$(sed -n 's/^WAYUSE_JWT_PUBLIC_KEY=//p' <<<"$keys")
+export WAYUSE_JWT_PUBLIC_KEY
+token=$(WAYUSE_JWT_PRIVATE_KEY=$(sed -n 's/^WAYUSE_JWT_PRIVATE_KEY=//p' <<<"$keys") node_modules/.bin/wayuse jwt sign --sub test-sample)
 
 mkdir -p tmp
 work=$(mktemp -d "$PWD/tmp/smoke-XXXXXXXX")
@@ -49,11 +54,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-cat >wayuse.config.mjs <<CONFIG
-import sample from "@wayuse/build/samples/$sample/wayuse.config.mjs"
-// A build refuses an unauthenticated terminal. Only quickstart sets one.
-export default {...sample, auth: false, terminal: undefined}
-CONFIG
+echo "export {default} from '@wayuse/build/samples/$sample/wayuse.config.mjs'" >wayuse.config.mjs
 ../../node_modules/.bin/wayuse-build
 
 # Install the checkout's packages even when their minor version is not on npm yet.
@@ -88,7 +89,7 @@ fi
 # The server can answer before sway has a screen.
 check_api() {
     echo "GET /$1"
-    curl -fsS --max-time 3 "http://127.0.0.1:9580/$1" | jq -e "$2"
+    curl -fsS --max-time 3 -H "Authorization: Bearer $token" "http://127.0.0.1:9580/$1" | jq -e "$2"
 }
 
 for attempt in {1..30}; do

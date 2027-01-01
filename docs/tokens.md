@@ -64,11 +64,6 @@ docker compose --env-file ~/.config/wayuse/server.env up -d
 
 The generated files forward `WAYUSE_JWT_PUBLIC_KEY` by default. A [`docker.env`](container.md#environment-variables) of your own has to name it with `true`. Keep the private key on the signing host.
 
-## WITHOUT TOKENS
-
-With `auth: false`, anyone can use the HTTP APIs. `GET /auth/me` returns `{"me": {}}`.
-JWT-protected WebSockets, `POST /auth/ticket` and `POST /ssh/authorized_keys` return 404. [SSH](terminal.md#ssh) still checks public keys.
-
 ## OUT OF SERVICE
 
-The server returns `503` even for `/ok` and the console if authentication is enabled without a public key, or if `auth: false` is combined with a JWT public key or a feature that lets a token holder run commands.
+Without a public key, the server returns `503` even for `/ok` and the console.

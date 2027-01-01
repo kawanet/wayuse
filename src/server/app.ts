@@ -69,8 +69,8 @@ export const createApp = async ({config, stderr, auth, runtimeDir, homeDir = hom
     app.route("/", createStaticApp(htdocsDir))
     if (config.console) app.get("/", c => c.redirect("console/"))
 
-    // Every route below needs a token, one that does not exist included. Only an image built without the check leaves it out.
-    if (config.auth !== false) app.use(jwtCheck(auth, c => c.json({error: {message: "invalid token"}}, 401)))
+    // Every route below needs a token, one that does not exist included.
+    app.use(jwtCheck(auth, c => c.json({error: {message: "invalid token"}}, 401)))
 
     app.route("/", createAuthApp(deps))
     app.route("/", createWayuseApp(deps))

@@ -3,7 +3,6 @@ import type {WayuseBuild} from "@wayuse/build"
 import {menuItems} from "../console/menu-items.ts"
 import {DEFAULT_AUDIENCE} from "../jwt/jwt-format.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
-import {terminalProblemOf} from "../terminal/terminal-problem.ts"
 import {ConfigError, recordOf, stringOf} from "./config/config-check.ts"
 import {chromeOf} from "./config/config-chrome.ts"
 import {consoleOf} from "./config/config-console.ts"
@@ -39,8 +38,7 @@ export const resolveConfig = (input: Input, file: string): Resolved => {
     const pages = consoleOf(config.console)
     const screen = screenOf(config.screen)
 
-    // false alone opens the APIs. true checks tokens as a missing item does, and an object says how.
-    const auth = config.auth === false ? undefined : recordOf<WayuseBuild.AuthConfig>(config.auth === true ? {} : config.auth, "config.auth", ["audience"])
+    const auth = recordOf<WayuseBuild.AuthConfig>(config.auth, "config.auth", ["audience"])
 
     const given = config.packages ?? []
     if (!Array.isArray(given)) throw new ConfigError("config.packages must be an array")
@@ -59,8 +57,7 @@ export const resolveConfig = (input: Input, file: string): Resolved => {
         user: userOf(config.user, process.getuid?.()),
         ...(screen && {screen}),
         packages,
-        // Written out either way, so the server opens its APIs for false alone and never for a missing item.
-        auth: auth ? {audience: stringOf(auth.audience, "config.auth.audience", AUDIENCE, DEFAULT_AUDIENCE)} : false,
+        auth: {audience: stringOf(auth.audience, "config.auth.audience", AUDIENCE, DEFAULT_AUDIENCE)},
         ...(pages && {console: pages}),
         ...(terminal && {terminal}),
     }
@@ -77,9 +74,6 @@ export const resolveConfig = (input: Input, file: string): Resolved => {
     if (redir && Object.keys(redir.ports).length) installed.redir = redir
 
     const resolved: Resolved = {...base, apps: installed}
-
-    const problem = terminalProblemOf(resolved)
-    if (problem) throw new ConfigError(problem)
 
     // The menu is all that leads a visitor to a page.
     if (pages && !menuItems(resolved, [], "").length) throw new ConfigError("config.console has no page to show. Set it to false to leave the console out.")

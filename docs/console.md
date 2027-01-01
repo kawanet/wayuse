@@ -9,7 +9,7 @@ An image has a page only if it has what the page needs.
 | `/console/` | | Prompts for a token if needed, then shows the console home. |
 | `/console/monitor/` | [A screen](container.md#without-a-screen) | View the host load and click a screenshot to interact with that screen. |
 | `/console/clipboard/` | A screen | Read from or send to the container's clipboard beside VNC, and copy to the local clipboard. |
-| `/console/desktop/#!?slot=HEADLESS-1` | A screen | View and control one screen over VNC. Unavailable with `auth: false`. |
+| `/console/desktop/#!?slot=HEADLESS-1` | A screen | View and control one screen over VNC. |
 | `/console/terminal/` | `terminal.run` | Redirects to the console home. Choose a [named command](terminal.md#wayuse-run) there. |
 | `/console/opencode/` | `apps.opencode` | Opens [opencode](opencode.md) at its own URL, signed in. |
 | `/console/vscode/` | `apps.vscode` | Opens [VS Code](vscode.md) at its own URL, signed in. |
@@ -37,7 +37,7 @@ Set `console: false` to serve only the API and leave `htdocs/` empty.
 The console stores the token in `localStorage` under `wayuse:jwt`.
 Sign in with `/console/#!?jwt=<JWT>`. The browser omits the fragment from HTTP requests.
 With the [signing profile](profiles.md#keys), run `npx wayuse --profile sign jwt sign --sub alice --format url` to create a link.
-Console pages are public. API calls require a token unless `auth: false`.
+Console pages are public. API calls require a token.
 
 ## SIGN IN
 

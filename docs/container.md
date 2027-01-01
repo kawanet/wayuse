@@ -117,7 +117,7 @@ The file is a shell script, so it wins over the environment of the container, `d
 |---|---|
 | `--shm-size <size>` | sway uses `/dev/shm` for screens. The build calculates its size from the maximum screen dimensions unless you set `docker.shmSize`. |
 | `-e WAYUSE_SCREEN_OUTPUTS=<n>` | The number of screens, `HEADLESS-1` and up, from 1 to 8. Default: `screen.outputs`. Given another number, @wayuse/server answers every request with `503`. An image [without a screen](#without-a-screen) takes `0` alone. |
-| `-e WAYUSE_JWT_PUBLIC_KEY=<key>` | The key @wayuse/server verifies tokens with. Without it, the server answers every request with `503`, unless the image is built with `auth: false`. |
+| `-e WAYUSE_JWT_PUBLIC_KEY=<key>` | The key @wayuse/server verifies tokens with. Without it, the server answers every request with `503`. |
 | `-v <volume>:/home/wayuse` | Keeps the home of `wayuse` when the image is rebuilt. Chrome's profile is in it. |
 | `--hostname <name>` or `--uts=host` | Optional. `GET /wayuse/status` then reports that name, or the host's, in place of the container's id. `docker.hostname` or `docker.uts` of the configuration gives it. |
 
@@ -141,12 +141,8 @@ tini is PID 1 in the image, so `--init` is not needed.
 
 `docker.env` of the configuration sets variables for the whole container: the server, the terminal and the applications.
 
-Without `docker.env`, the container takes these two from the host as it starts:
-
-| Name | Left out with |
-|---|---|
-| `WAYUSE_JWT_PUBLIC_KEY` | `auth: false` |
-| `WAYUSE_SCREEN_OUTPUTS` | `screen.outputs: 0` |
+Without `docker.env`, the container takes `WAYUSE_JWT_PUBLIC_KEY` and `WAYUSE_SCREEN_OUTPUTS` from the host as it starts.
+`screen.outputs: 0` leaves the second one out.
 
 A `docker.env` of your own replaces both. Name them there to keep them. `{}` passes nothing.
 

@@ -79,7 +79,6 @@ client.getStatus().then(status => {
 const start = async (): Promise<void> => {
     if (SLOT) {
         const config = await client.getConfig()
-        if (config.auth === false) return setState("disconnected", "VNC is disabled")
         if (!hasDesktop(config) && hasChrome(config)) {
             await openIfEmpty().catch(error => console.warn(error))
         }

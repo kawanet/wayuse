@@ -24,7 +24,7 @@ Usage: wayuse-server [options]
   -v, --version        show the package version
   -h, --help           show this help
 Environment:
-  WAYUSE_JWT_PUBLIC_KEY  public key for verifying JWTs (required unless auth is false)
+  WAYUSE_JWT_PUBLIC_KEY  public key for verifying JWTs (required)
   WAYUSE_SCREEN_OUTPUTS  number of screens, 1 to 8 (default: screen.outputs)
 ```
 

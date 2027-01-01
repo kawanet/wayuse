@@ -8,7 +8,6 @@ The [console](console.md) has a page at `/console/api/` that sends each request 
 ## REQUESTS
 
 Send `Authorization: Bearer <JWT>` with each request. `GET /ok` and the files of the console need no token. See [Tokens](tokens.md).
-An image built with `auth: false` takes no token. [Without tokens](tokens.md#without-tokens) says which requests it refuses.
 
 A request body and a response are JSON, except for the captures.
 An error is answered as `{"error": {"message": "..."}}` with its status.
@@ -92,7 +91,6 @@ An image built with `apps.opencode` or `apps.vscode` runs the application on a p
 | `/app/chrome/hold` | `apps.chrome` | Opens the URL as `POST /app/chrome/tab/` does, in [a tab that closes](chrome.md#open-a-tab) with the WebSocket. |
 
 All but `/ssh` take `Authorization: Bearer <JWT>` or a one-time ticket. `/ssh` takes no token, as OpenSSH checks the key of its user.
-With `auth: false`, only `/ssh` is open.
 
 A browser cannot set a header on a WebSocket. It asks for a ticket with `POST /auth/ticket` and passes the returned `protocols` to the constructor.
 

@@ -84,7 +84,7 @@ Chrome:
                     [--context temporary] [--wait <event|msec>]...
                                   open a window, print its tab and keep running
                                   the tab closes as the command ends, at --max-time at the latest
-                                  --detach exits after the open and leaves the tab, as it has to with auth: false
+                                  --detach exits after the open and leaves the tab
                                   --replace closes every other window on the slot, and fills the screen
                                   --tab names the tab, and reuses the tab that has the name
                                   --device is one of apps.chrome.devices, and gives its size too

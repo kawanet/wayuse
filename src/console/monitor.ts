@@ -32,9 +32,8 @@ const captureAll = async (): Promise<void> => {
 const loadSlots = async (): Promise<void> => {
     setStatus($("status"), "...")
     try {
-        const menu = loadMenu(client)
-        const [slots, config] = await Promise.all([menu.slots, menu.config])
-        tiles = slots.map(slot => createTile(slot, config.auth !== false))
+        const slots = await loadMenu(client).slots
+        tiles = slots.map(slot => createTile(slot))
         $("grid").replaceChildren(...tiles.map(tile => tile.el))
         setStatus($("status"), "")
     } catch (error) {

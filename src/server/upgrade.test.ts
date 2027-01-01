@@ -91,6 +91,7 @@ describe(TITLE, () => {
                 assert.equal(await statusOf(`${url}/exec`, undefined, bearer), exec ? 101 : 404)
                 assert.equal(await statusOf(`${url}/run`, undefined, bearer), run ? 101 : 404)
                 assert.equal(await statusOf(`${url}/ssh`), ssh ? 101 : 404)
+                for (const path of ["/ssh/", "/ssh?command=id"]) assert.equal(await statusOf(`${url}${path}`), 404)
             } finally {
                 other.close()
             }
@@ -142,7 +143,7 @@ describe(TITLE, () => {
             started.push(args)
             return spawn(process.execPath, ["-e", "process.stdin.resume()"], {stdio: ["pipe", "pipe", "inherit"]})
         }
-        const config = resolveConfig({auth: false, terminal: {ssh: {inheritContext: true}}}, "wayuse.config.ts")
+        const config = resolveConfig({terminal: {ssh: {inheritContext: true}}}, "wayuse.config.ts")
         const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, sshd, log: () => 0})
         const other = http.createServer().on("upgrade", handler)
         await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
@@ -153,26 +154,6 @@ describe(TITLE, () => {
             assert.ok(args)
             assert.ok(args.includes(`ForceCommand=/opt/wayuse/bin/ssh-session.sh ${process.pid}`))
             assert.ok(args.includes("Subsystem=sftp /usr/lib/openssh/sftp-server"))
-        } finally {
-            other.close()
-        }
-    })
-
-    it("allows only SSH when auth is false and SSH is enabled", async () => {
-        const sshd = () => spawn(process.execPath, ["-e", "process.stdin.resume()"], {stdio: ["pipe", "pipe", "inherit"]})
-        const config = resolveConfig({apps: {chrome: {}}, auth: false, terminal: {ssh: {}}}, "wayuse.config.ts")
-        const handler = await createUpgradeHandler({config, auth, tickets, vncPort: () => 9, sshd, log: () => 0})
-        const other = http.createServer().on("upgrade", handler)
-        await new Promise<void>(resolve => other.listen(0, "127.0.0.1", resolve))
-        try {
-            const {port} = other.address() as net.AddressInfo
-            assert.equal(await statusOf(`http://127.0.0.1:${port}/ssh`), 101)
-            for (const path of ["/ssh/", "/ssh?command=id", "/exec", "/run", "/wayvnc/HEADLESS-1", "/app/chrome/devtools/browser", "/app/chrome/inspect"]) {
-                const url = `http://127.0.0.1:${port}${path}`
-                assert.equal(await statusOf(url), 404)
-                assert.equal(await statusOf(url, undefined, bearer), 404)
-                assert.equal(await statusOf(url, `v1.wayuse, ticket.${tickets.issue()}`), 404)
-            }
         } finally {
             other.close()
         }

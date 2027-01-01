@@ -42,13 +42,6 @@ export interface UpgradeOptions {
 export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpOrigin = DEFAULT_CDP_ORIGIN, runtimeDir = "", exec: swayExec = realExec, state, sshd, log, keepAliveMsec, env}: UpgradeOptions) => {
     const ssh = hasSsh(config) && createSshHandler({user: config.user.name, inheritContext: config.terminal.ssh.inheritContext, sshd, log, keepAliveMsec})
     // SSH checks its own keys. Every other WebSocket needs a token.
-    if (config.auth === false) {
-        return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
-            if (ssh && req.url === "/ssh") return ssh(req, socket, head)
-            refuse(socket, "404 Not Found")
-        }
-    }
-
     const vnc = hasScreen(config) && createWayvncProxy({auth, tickets, vncPort, log, keepAliveMsec})
     const options = {auth, tickets, log, keepAliveMsec, env}
     const exec = hasExec(config) && await createExecHandler(options)

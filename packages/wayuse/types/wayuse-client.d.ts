@@ -24,8 +24,8 @@ export declare namespace WayuseClient {
         /** The screens of the container. Present only in an image that has one. */
         screen?: {outputs: number, width: number, height: number, minWidth: number, minHeight: number, maxWidth: number, maxHeight: number, bgColor: string}
         packages: string[]
-        /** `false` allows anonymous HTTP access and disables JWT-protected WebSockets. */
-        auth: AuthConfig | false
+        /** What a token must carry to be accepted. */
+        auth: AuthConfig
         /** Present only in an image that has the console. */
         console?: ConsoleConfig
         /** Present only in an image whose server runs commands. */
@@ -502,8 +502,7 @@ export declare namespace WayuseClient {
         fetch(path: string, init?: RequestInit): Promise<Response>
 
         /** The claims of the token, as the server reads them. */
-        /** The claims of the token, or none of them from a server that asks for no token. */
-        getMe(): Promise<Partial<JwtClaims>>
+        getMe(): Promise<JwtClaims>
         getConfig(): Promise<Config>
         getSlots(): Promise<Slot[]>
         getSlot(id: string): Promise<Slot>
