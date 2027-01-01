@@ -91,8 +91,7 @@ export const createClient: typeof declared.createClient = ({url, token, fetch: f
 
         getChromeTabs: async () => (await json<WayuseClient.ChromeTabList>("app/chrome/tab/")).data,
         getChromeTab: (id, options) => json(tabPath(id) + queryOf(options)),
-        openChromeTab: request => json("app/chrome/tab/", "PUT", request),
-        addChromeTab: request => json("app/chrome/tab/", "POST", request),
+        openChromeTab: request => json("app/chrome/tab/", "POST", request),
         closeChromeTab: id => json(tabPath(id), "DELETE"),
         captureChromeTab: async (id, options) => new Uint8Array(await (await request(`${tabPath(id)}/capture.jpg${queryOf(options)}`)).arrayBuffer()),
         captureChromeHtml: async (id, options) => (await request(`${tabPath(id)}/capture.html${queryOf(options)}`)).text(),

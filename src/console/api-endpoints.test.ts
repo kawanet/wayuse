@@ -32,7 +32,6 @@ describe(TITLE, () => {
         assert.deepEqual(requestOf(find("POST slot/:slot/click"), VALUES), {method: "POST", path: "slot/HEADLESS-2/click", body: {x: 100, y: 200, button: "ctrl+button1"}})
         assert.deepEqual(requestOf(find("POST slot/:slot/resize"), VALUES), {method: "POST", path: "slot/HEADLESS-2/resize", body: {width: 1024, height: 768}})
         assert.deepEqual(requestOf(find("POST ssh/authorized_keys"), VALUES), {method: "POST", path: "ssh/authorized_keys", body: {key: VALUES.key}})
-        assert.deepEqual(requestOf(find("PUT app/chrome/tab/"), VALUES).body, {url: VALUES.url, slot: "HEADLESS-2", context: "temporary"})
         assert.deepEqual(requestOf(find("POST app/chrome/tab/"), VALUES).body, {url: VALUES.url, slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary"})
     })
 
@@ -57,7 +56,7 @@ describe(TITLE, () => {
     })
 
     it("leaves an empty value out of the body, for the server to fill in", () => {
-        assert.deepEqual(requestOf(find("PUT app/chrome/tab/"), {url: "about:blank", slot: "", width: "", height: "", context: ""}).body, {url: "about:blank"})
+        assert.deepEqual(requestOf(find("POST app/chrome/tab/"), {url: "about:blank", slot: "", width: "", height: "", context: ""}).body, {url: "about:blank"})
     })
 
     it("writes the wayuse command, with quotes where a shell needs them", () => {
@@ -80,13 +79,12 @@ describe(TITLE, () => {
     })
 
     it("drops an option whose value is empty, and keeps an empty argument", () => {
-        assert.equal(cliOf(find("PUT app/chrome/tab/"), {url: "about:blank", width: "1024", height: "768"}), "npx wayuse chrome open about:blank")
         assert.equal(cliOf(find("POST app/chrome/tab/"), {url: "about:blank", width: "1024"}), "npx wayuse chrome open about:blank --new-window")
         assert.equal(cliOf(find("PUT clipboard"), {text: ""}), "printf %s '' | npx wayuse clipboard set")
     })
 
     it("names each endpoint in a hash that a browser leaves as it is", () => {
-        assert.equal(hashOf(find("PUT app/chrome/tab/")), "#!?method=PUT&endpoint=/app/chrome/tab/")
+        assert.equal(hashOf(find("POST app/chrome/tab/")), "#!?method=POST&endpoint=/app/chrome/tab/")
         for (const endpoint of ENDPOINTS) {
             const {hash} = new URL(hashOf(endpoint), "http://127.0.0.1:9580/console/api/")
             assert.equal(hash, hashOf(endpoint))

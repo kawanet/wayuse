@@ -18,9 +18,6 @@ const NAVIGATE_TIMEOUT = 10000
 // A Chrome that does not even close a tab is not waited for: the failure of the open is what the caller is told.
 const CLOSE_TIMEOUT = 2000
 
-/** "replace" closes what is on the slot and fills it. "add" puts one more window over what is there. */
-export type OpenMode = "replace" | "add"
-
 /** Where the next window goes on a slot that already has `count` of them. */
 export const cascadeOffset = (count: number): number => count % CASCADE_COUNT * CASCADE_STEP
 
@@ -28,11 +25,8 @@ export const cascadeOffset = (count: number): number => count % CASCADE_COUNT * 
 const FILL = "resize set width 100 ppt height 100 ppt, move position 0 0"
 
 // Runs in the slot's queue before the window exists, and returns the sway commands that place it.
-export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, {slot, width}: OpenRequest, mode: OpenMode): Promise<string> => {
-    if (mode === "replace") {
-        await clearSlot(deps, slot)
-        return FILL
-    }
+export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" | "log">, {slot, width, replace}: OpenRequest): Promise<string> => {
+    if (replace) await clearSlot(deps, slot)
 
     const [windows] = await Promise.all([getSwayWindows(deps.exec), getSlot(deps, slot)])
     const count = windows.get(slot)?.length ?? 0
@@ -45,7 +39,7 @@ export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" |
 /**
  * Opens a new Chrome window on the slot and navigates it, and returns the id of its tab. With request.wait it returns after the first of the events, or after the time from when the page has begun to come. prepare() has the tab before the URL does.
  */
-export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode: OpenMode, prepare?: (tab: OpenedTab) => Promise<void>): Promise<string> => {
+export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, prepare?: (tab: OpenedTab) => Promise<void>): Promise<string> => {
     const {slot, url, width, height, wait} = request
     const {exec, chrome, opened, contexts, locks, log} = deps
 
@@ -55,7 +49,7 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
 
     // The slot's queue is held only until the navigation starts, so a slow URL does not hold back what comes next.
     const {cdp, tab, targetId, browserContextId, navigated, loaded} = await locks.withSlot(slot, async () => {
-        const placement = await prepareSlot(deps, request, mode)
+        const placement = await prepareSlot(deps, request)
         const cdp = await chrome.connect()
         let browserContextId: string | undefined
         let added: OpenedTab | undefined

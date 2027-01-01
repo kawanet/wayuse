@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {resolveConfig} from "../../build/config.ts"
 import {HttpError} from "../http-error.ts"
-import {checkNoSize, checkTabId, checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
+import {checkTabId, checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
 
 const TITLE = "server/chrome/chrome-request.test.ts"
 
@@ -19,7 +19,7 @@ describe(TITLE, () => {
     })
 
     it("keeps what is given", () => {
-        const request = {url: "about:blank", slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary"}
+        const request = {url: "about:blank", slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary", replace: true}
         assert.deepEqual(resolveOpenRequest(request, config, slots), request)
     })
 
@@ -61,20 +61,16 @@ describe(TITLE, () => {
         assert.throws(() => resolveOpenRequest({url, width: "1280", height: 960}, config, slots), status(400, /^Invalid width/))
     })
 
-    it("refuses either side of a size for PUT", () => {
-        for (const body of [{width: 1280, height: 960}, {width: 1280}, {height: 960}]) {
-            assert.throws(() => checkNoSize({url: "about:blank", ...body}), status(400, /^PUT takes no width or height/), JSON.stringify(body))
-        }
-        checkNoSize({url: "about:blank", width: null})
-        checkNoSize(undefined)
-    })
-
     it("takes the bounds of a size from the image's configuration", () => {
         const url = "about:blank"
         const bounded = resolveConfig({screen: {width: 1024, height: 768, minWidth: 800, minHeight: 600, maxWidth: 1100, maxHeight: 900}}, "wayuse.config.ts")
         assert.equal(resolveOpenRequest({url, width: 800, height: 900}, bounded, slots).width, 800)
         assert.throws(() => resolveOpenRequest({url, width: 799, height: 768}, bounded, slots), status(400, /^Invalid width: 799 \(800 to 1100\)/))
         assert.throws(() => resolveOpenRequest({url, width: 1024, height: 901}, bounded, slots), status(400, /^Invalid height: 901 \(600 to 900\)/))
+    })
+
+    it("refuses a replace that is not a boolean", () => {
+        for (const replace of ["true", 1]) assert.throws(() => resolveOpenRequest({url: "about:blank", replace}, config, slots), status(400, /^Invalid replace/))
     })
 
     it("refuses an unknown context, and answers 503 while sway has no output", () => {

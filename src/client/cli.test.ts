@@ -99,13 +99,13 @@ describe(TITLE, () => {
         assert.deepEqual(sent, [{text: "two\nlines\n"}])
     })
 
-    it("opens over the slot with PUT, and one more window with POST for --new-window", async () => {
+    it("replaces the windows of the slot, unless --new-window is given", async () => {
         const sent: unknown[] = []
-        const fetch: CLIIO["fetch"] = async (_url, init) => Response.json({sent: sent.push(init?.method)})
+        const fetch: CLIIO["fetch"] = async (_url, init) => Response.json({sent: sent.push([init?.method, JSON.parse(String(init?.body)).replace])})
         const io = {env: {}, stdout: {write: () => 0}, stderr: {write: () => 0}, fetch}
         assert.equal(await runCLI(["chrome", "open", "about:blank"], io), 0)
         assert.equal(await runCLI(["chrome", "open", "about:blank", "--new-window"], io), 0)
-        assert.deepEqual(sent, ["PUT", "POST"])
+        assert.deepEqual(sent, [["POST", true], ["POST", undefined]])
     })
 
     it("sends the size of slot resize as the two items of the body", async () => {
@@ -121,7 +121,7 @@ describe(TITLE, () => {
         const fetch: CLIIO["fetch"] = async (_url, init) => Response.json({sent: sent.push(JSON.parse(String(init?.body)))})
         const io = {env: {}, stdout: {write: () => 0}, stderr: {write: () => 0}, fetch}
         assert.equal(await runCLI(["chrome", "open", "about:blank", "--wait", "networkAlmostIdle"], io), 0)
-        assert.deepEqual(sent, [{url: "about:blank", wait: "networkAlmostIdle"}])
+        assert.deepEqual(sent, [{url: "about:blank", replace: true, wait: "networkAlmostIdle"}])
     })
 
     it("sends --wait in the query of what reads a tab, and in the body of a click and an eval", async () => {

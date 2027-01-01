@@ -55,7 +55,7 @@ const runChrome = async (client: Client, command: string | undefined, args: stri
             return runHold(client, request, values, io)
         }
         checkNotHeld(values)
-        return printJson(io, await (values["new-window"] ? client.addChromeTab(request) : client.openChromeTab(request)))
+        return printJson(io, await client.openChromeTab({...request, replace: !values["new-window"] || undefined}))
     }
 
     if (command === "show") return printJson(io, await client.getChromeTab(await tabIdOf(client, values.tab), {wait}))

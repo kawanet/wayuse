@@ -46,16 +46,16 @@ describe(TITLE, () => {
 
     it("leaves the size of the screen as it is", async () => {
         const {deps, sent} = fakeSway()
-        assert.equal(await prepareSlot(deps, unsized, "replace"), "resize set width 100 ppt height 100 ppt, move position 0 0")
+        assert.equal(await prepareSlot(deps, {...unsized, replace: true}), "resize set width 100 ppt height 100 ppt, move position 0 0")
         assert.deepEqual(sent, [])
     })
 
     it("fills an empty screen with an added window that has no size", async () => {
         const {deps} = fakeSway()
-        assert.equal(await prepareSlot(deps, unsized, "add"), "resize set width 100 ppt height 100 ppt, move position 0 0")
-        assert.equal(await prepareSlot(deps, {...unsized, width: 1024, height: 768}, "add"), "move position 0 0")
+        assert.equal(await prepareSlot(deps, unsized), "resize set width 100 ppt height 100 ppt, move position 0 0")
+        assert.equal(await prepareSlot(deps, {...unsized, width: 1024, height: 768}), "move position 0 0")
         // HEADLESS-2 of the recorded sway has one.
-        assert.equal(await prepareSlot(deps, {...unsized, slot: "HEADLESS-2"}, "add"), "move position 44 44")
+        assert.equal(await prepareSlot(deps, {...unsized, slot: "HEADLESS-2"}), "move position 44 44")
     })
 
     it("steps an added window down to the right, and back to the corner at the tenth", () => {

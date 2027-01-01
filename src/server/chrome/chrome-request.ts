@@ -18,7 +18,7 @@ export interface Wait {
 const MAX_WAIT = 60000
 
 /** An open request with the slot and the context filled in. Without a size, nothing is resized. */
-export type OpenRequest = Required<Pick<WayuseClient.ChromeOpenRequest, "url" | "slot" | "context">> & Pick<WayuseClient.ChromeWindowRequest, "width" | "height"> & {wait?: Wait}
+export type OpenRequest = Required<Pick<WayuseClient.ChromeOpenRequest, "url" | "slot" | "context">> & Pick<WayuseClient.ChromeOpenRequest, "width" | "height" | "replace"> & {wait?: Wait}
 
 const PROTOCOLS = ["http:", "https:", "about:"]
 const CONTEXTS = ["default", "temporary"]
@@ -62,20 +62,16 @@ export const checkWait = (wait: unknown): Wait | undefined => {
     }
 }
 
-/** PUT takes no size. One sent there by mistake for POST would otherwise do nothing and say nothing. */
-export const checkNoSize = (body: unknown): void => {
-    const {width, height} = (body ?? {}) as Record<string, unknown>
-    if (width != null || height != null) throw new HttpError(400, "PUT takes no width or height. Use POST for a window of that size, or /slot/:id/resize for the screen")
-}
-
 /**
- * Checks the body of PUT and POST /app/chrome/tab/, and fills in what it leaves out.
+ * Checks the body of POST /app/chrome/tab/, and fills in what it leaves out.
  */
 export const resolveOpenRequest = (body: unknown, config: Config, slotIds: string[]): OpenRequest => {
-    const {url, slot, width, height, context = "default", wait} = (body ?? {}) as Partial<Record<keyof OpenRequest, unknown>>
+    const {url, slot, width, height, context = "default", replace, wait} = (body ?? {}) as Partial<Record<keyof OpenRequest, unknown>>
 
     if (typeof url !== "string" || !PROTOCOLS.includes(URL.parse(url)?.protocol ?? "")) throw new HttpError(400, `Invalid url: ${JSON.stringify(url)}`)
     if (!CONTEXTS.includes(context as string)) throw new HttpError(400, `Invalid context: ${JSON.stringify(context)}`)
+
+    if (replace != null && typeof replace !== "boolean") throw new HttpError(400, `Invalid replace: ${JSON.stringify(replace)}`)
 
     // The outputs are spaced so that a window up to the largest would not reach the next. An image with Chrome has a screen.
     const size = width == null && height == null ? undefined : checkSlotSize(config.screen!, width, height)
@@ -90,6 +86,7 @@ export const resolveOpenRequest = (body: unknown, config: Config, slotIds: strin
         slot: slot ?? first,
         ...size,
         context: context as OpenRequest["context"],
+        ...(replace != null && {replace}),
         ...(wait != null && {wait: checkWait(wait)}),
     }
 }

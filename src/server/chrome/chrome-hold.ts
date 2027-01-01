@@ -50,7 +50,7 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
     }
 
     const hold = async (): Promise<void> => {
-        const id = await openChromeTab(deps, request, "add", prepare)
+        const id = await openChromeTab(deps, request, prepare)
         if (over) return
         name?.assign(id)
         const found = await findChromeTab(deps, id)

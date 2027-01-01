@@ -8,8 +8,8 @@ import {closeChromeTab} from "./chrome-close.ts"
 import {deleteChromeCookies, getChromeCookie, getChromeCookies} from "./chrome-cookie.ts"
 import {evaluateChromeTab} from "./chrome-evaluate.ts"
 import {clickChromeTab} from "./chrome-input.ts"
-import {type OpenMode, openChromeTab} from "./chrome-open.ts"
-import {checkNoSize, checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
+import {openChromeTab} from "./chrome-open.ts"
+import {checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
 import {findChromeTab, getChromeTabs} from "./chrome-tab.ts"
 import {waitForLoad, withLoad} from "./chrome-wait.ts"
 import {checkSelector} from "./selector.ts"
@@ -26,19 +26,13 @@ export const createChromeApp = (deps: ServerDeps): Hono => {
     const app = new Hono()
     const {chrome, exec, names, log} = deps
 
-    const open = (mode: OpenMode) => async (c: Context) => {
-        const slotIds = (await getSwayOutputs(exec)).map(output => output.name)
-        const body = await bodyOf(c)
-        if (mode === "replace") checkNoSize(body)
-        const request = resolveOpenRequest(body, deps.config, slotIds)
-        return c.json(await findChromeTab(deps, await openChromeTab(deps, request, mode)))
-    }
-
     app.get("/app/chrome/tab/", async c => c.json({data: await getChromeTabs(deps)} satisfies WayuseClient.ChromeTabList))
 
-    app.put("/app/chrome/tab/", open("replace"))
-
-    app.post("/app/chrome/tab/", open("add"))
+    app.post("/app/chrome/tab/", async c => {
+        const slotIds = (await getSwayOutputs(exec)).map(output => output.name)
+        const request = resolveOpenRequest(await bodyOf(c), deps.config, slotIds)
+        return c.json(await findChromeTab(deps, await openChromeTab(deps, request)))
+    })
 
     // What only reads the tab waits for the load it has, and then reads.
     const settled = async (param: string, wait: string[] | undefined): Promise<string> => {

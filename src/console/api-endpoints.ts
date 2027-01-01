@@ -70,7 +70,7 @@ export const ENDPOINTS: Endpoint[] = [
 /** What tells one endpoint from another, for the form to remember the choice by. */
 export const keyOf = (endpoint: Endpoint): string => `${endpoint.method} ${endpoint.path}`
 
-/** The hash that names an endpoint: "#!?method=PUT&endpoint=/app/chrome/tab/". The path has no reverse proxy's prefix, so it is the same on every server. */
+/** The hash that names an endpoint: "#!?method=POST&endpoint=/app/chrome/tab/". The path has no reverse proxy's prefix, so it is the same on every server. */
 export const hashOf = ({method, path}: Endpoint): string => `#!?method=${method}&endpoint=/${path}`
 
 /** The endpoint a hash names. Without a method, it is the first one of the path. */

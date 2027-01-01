@@ -20,7 +20,7 @@ export const checkNotHeld = (values: HoldValues): void => {
 /**
  * Opens a window, prints its tab, and goes on until the window closes. The window closes as the command ends, however it ends.
  */
-export const runHold = async (client: WayuseClient.Client, open: WayuseClient.ChromeWindowRequest, values: HoldValues, io: CLIIO): Promise<number> => {
+export const runHold = async (client: WayuseClient.Client, open: WayuseClient.ChromeOpenRequest, values: HoldValues, io: CLIIO): Promise<number> => {
     const request: WayuseClient.ChromeHoldRequest = {
         ...open,
         tab: values.tab,

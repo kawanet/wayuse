@@ -38,12 +38,12 @@ const setState = (name: State, message: string = STATES[name].message ?? ""): vo
     $("reload").hidden = !reload
 }
 
-// A person who opens an empty screen wants something on it. POST adds a window, where PUT would close one opened meanwhile.
+// A person who opens an empty screen wants something on it. A window opened meanwhile stays.
 // Without a size, the window fills the empty screen.
 const openIfEmpty = async (): Promise<void> => {
     const slot = await client.getSlot(SLOT)
     if (slot.sway.windows.length) return
-    await client.addChromeTab({url: "about:blank", slot: SLOT})
+    await client.openChromeTab({url: "about:blank", slot: SLOT})
 }
 
 const connect = async (): Promise<void> => {
