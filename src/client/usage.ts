@@ -61,9 +61,8 @@ const COMMANDS = {
                                   --detach exits after the open and leaves the tab
                                   --replace closes every other window on the slot, and fills the screen
                                   --tab names the tab, and reuses the tab that has the name
-                                  --device is one of apps.chrome.devices, and gives its size too, unless with --replace
+                                  --device is one of apps.chrome.devices
                                   --size is that of the page, without the tabs and address bar
-                                  without a size, Chrome chooses that of the window
   chrome show [--tab <id>] [--wait <event|msec>]...
                                   show tab details
   chrome close [--tab <id>]       close a tab
