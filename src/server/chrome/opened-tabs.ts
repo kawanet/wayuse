@@ -24,8 +24,8 @@ export interface OpenedTab {
 }
 
 export interface OpenedTabs {
-    /** No more tabs are opened from then on, as nothing would close them. */
-    readonly stopping: boolean
+    /** Aborted as closeAll() begins. No more tabs are opened from then on, as nothing would close them. */
+    stopping: AbortSignal
     /** Keeps the tab that create() makes and returns the id of. */
     add(create: () => Promise<string>): Promise<OpenedTab>
     get(targetId: string): OpenedTab | undefined
@@ -42,7 +42,7 @@ export const createOpenedTabs = (chrome: SharedCDP): OpenedTabs => {
     const tabs = new Map<string, OpenedTab>()
     // Chrome may have made the tab of one of these already, so closeAll() waits for them.
     const adding = new Set<Promise<OpenedTab>>()
-    let stopping = false
+    const stop = new AbortController()
 
     const close = async (targetId: string) => (await chrome.connect()).send("Target.closeTarget", {targetId})
 
@@ -64,7 +64,7 @@ export const createOpenedTabs = (chrome: SharedCDP): OpenedTabs => {
     }
 
     const add = async (create: () => Promise<string>): Promise<OpenedTab> => {
-        if (stopping) throw stoppingError()
+        if (stop.signal.aborted) throw stoppingError()
         const added = create().then(targetId => keep(targetId).catch(async error => {
             await close(targetId).catch(() => undefined)
             throw error
@@ -76,7 +76,7 @@ export const createOpenedTabs = (chrome: SharedCDP): OpenedTabs => {
     const named = (name: string) => [...tabs.values()].find(tab => tab.name === name && !tab.closing)
 
     const closeAll = async () => {
-        stopping = true
+        stop.abort()
         await Promise.allSettled([...adding, ...tabs.values()].map(async added => {
             const {targetId, closed} = await added
             await close(targetId)
@@ -85,9 +85,7 @@ export const createOpenedTabs = (chrome: SharedCDP): OpenedTabs => {
     }
 
     return {
-        get stopping() {
-            return stopping
-        },
+        stopping: stop.signal,
         add,
         get: targetId => tabs.get(targetId),
         named,

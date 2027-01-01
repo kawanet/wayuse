@@ -14,20 +14,28 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: OpenRequ
     if (ws.readyState !== ws.OPEN) return
 
     let over = false
-    const left = new Promise<void>(resolve => {
-        ws.once("close", () => {
+    let leave!: (error?: Error) => void
+    const left = new Promise<void>((resolve, reject) => {
+        leave = error => {
             over = true
+            if (error) reject(error)
             resolve()
-        })
+        }
     })
+    ws.once("close", () => leave())
+
+    // The client is told at once: the server ends as soon as it has closed the tabs.
+    const {stopping} = deps.opened
+    const stop = () => leave(stoppingError())
+    stopping.addEventListener("abort", stop)
 
     let tab: OpenedTab | undefined
     let timer: NodeJS.Timeout | undefined
 
     const hold = async (): Promise<void> => {
         const id = await showChromeTab(deps, request, shown => {
-            // Nobody is left to close it, and the failure of the open does.
-            if (over) throw new Error("The client has left")
+            // Nobody is left here to close it, and the failure of the open does.
+            if (over) throw new Error("The hold is over")
             tab = shown
         })
         const found = await findChromeTab(deps, id)
@@ -42,13 +50,12 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: OpenRequ
 
     try {
         // The client may leave first. What is still to open then fails, as the tab is closed below.
-        await Promise.race([hold(), left]).catch(error => {
-            throw deps.opened.stopping ? stoppingError() : error
-        })
-        if (deps.opened.stopping) throw stoppingError()
+        await Promise.race([hold(), left])
     } finally {
         clearTimeout(timer)
-        if (tab) {
+        stopping.removeEventListener("abort", stop)
+        // A server that stops closes the tab itself, with all the others.
+        if (tab && !stopping.aborted) {
             // Ahead of the close, so the next command can have the name at once.
             tab.closing = true
             // The tab is not read: a busy page would keep it open for as long as it is asked.

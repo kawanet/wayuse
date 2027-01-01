@@ -48,6 +48,13 @@ describe(TITLE, () => {
         await gone()
     })
 
+    it("tells the client without a wait for the tab, as the server ends once the tab is closed", async t => {
+        const {started, stop, closed} = await setup(t, {url: URL}, {"Target.closeTarget": () => new Promise(() => {})})
+        await started()
+        void stop()
+        assert.equal(await closed, "1011 The server is stopping")
+    })
+
     it("reads nothing of the page to close it, so a busy one is closed in time", async t => {
         let busy = false
         const {started, stop, sent, gone} = await setup(t, {url: URL}, {
