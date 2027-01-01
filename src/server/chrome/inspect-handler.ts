@@ -4,12 +4,13 @@ import {checkMaxTime} from "./chrome-request.ts"
 import {checkPatterns} from "./inspect-patterns.ts"
 import {runInspect} from "./inspect-run.ts"
 import {type RequestSocketOptions, createRequestSocket, requestBodyOf} from "./request-socket.ts"
+import type {SharedCDP} from "./shared-cdp.ts"
 import type {TabNames} from "./tab-names.ts"
 
 type InspectRequest = WayuseClient.ChromeInspectRequest
 
 export interface InspectHandlerOptions extends RequestSocketOptions {
-    cdpOrigin: string
+    chrome: SharedCDP
     names: TabNames
 }
 
@@ -33,5 +34,5 @@ export const requestOf = (text: string, names: TabNames): InspectRequest & {maxT
 /**
  * The handler of the HTTP server's "upgrade" at /app/chrome/inspect. The first message of the client says what to send.
  */
-export const createInspectHandler = ({cdpOrigin, names, ...options}: InspectHandlerOptions) =>
-    createRequestSocket("chrome inspect", options, (ws, text) => runInspect(ws, requestOf(text, names), cdpOrigin))
+export const createInspectHandler = ({chrome, names, ...options}: InspectHandlerOptions) =>
+    createRequestSocket("chrome inspect", options, (ws, text) => runInspect(ws, requestOf(text, names), chrome))

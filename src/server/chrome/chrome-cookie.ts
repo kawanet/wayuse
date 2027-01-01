@@ -1,7 +1,7 @@
 import type {WayuseClient} from "wayuse"
 import {HttpError} from "../http-error.ts"
 import {isoDateOf} from "../utils/iso-date.ts"
-import {type CDP, checkTarget} from "./cdp.ts"
+import type {TabSession} from "./tab-session.ts"
 
 type Cookie = WayuseClient.ChromeCookie
 
@@ -24,12 +24,10 @@ export const cookieOf = ({name, domain, path, expires, session, httpOnly, secure
     ({name, domain, path, expires: session ? undefined : isoDateOf(expires * 1000), httpOnly, secure, sameSite})
 
 // The cookies Chrome sends to the tab's own URL. Those of a frame of another site stay out, so a clear leaves its sign-in.
-const cookiesOf = async (cdp: CDP, targetId: string): Promise<{sessionId: string, cookies: CdpCookie[]}> => {
-    await checkTarget(cdp, targetId)
-    const {targetInfo} = await cdp.send("Target.getTargetInfo", {targetId})
-    const {sessionId} = await cdp.send("Target.attachToTarget", {targetId, flatten: true})
-    const {cookies} = await cdp.send("Network.getCookies", {urls: [targetInfo.url]}, sessionId)
-    return {sessionId, cookies}
+const cookiesOf = async (tab: TabSession): Promise<CdpCookie[]> => {
+    const {targetInfo} = await tab.send("Target.getTargetInfo", {targetId: tab.targetId})
+    const {cookies} = await tab.send("Network.getCookies", {urls: [targetInfo.url]}, tab.sessionId)
+    return cookies
 }
 
 // A name is not one cookie: a domain and each of its hosts may have their own.
@@ -39,18 +37,18 @@ const named = (cookies: CdpCookie[], name: string): CdpCookie[] => {
     return found
 }
 
-export const getChromeCookies = async (cdp: CDP, targetId: string): Promise<Cookie[]> => (await cookiesOf(cdp, targetId)).cookies.map(cookieOf)
+export const getChromeCookies = async (tab: TabSession): Promise<Cookie[]> => (await cookiesOf(tab)).map(cookieOf)
 
-export const getChromeCookie = async (cdp: CDP, targetId: string, name: string): Promise<WayuseClient.ChromeCookieWithValue[]> =>
-    named((await cookiesOf(cdp, targetId)).cookies, name).map(cookie => ({...cookieOf(cookie), value: cookie.value}))
+export const getChromeCookie = async (tab: TabSession, name: string): Promise<WayuseClient.ChromeCookieWithValue[]> =>
+    named(await cookiesOf(tab), name).map(cookie => ({...cookieOf(cookie), value: cookie.value}))
 
 /** Deletes the cookies of the name, or without one every cookie of the tab's page, and resolves to what they were. */
-export const deleteChromeCookies = async (cdp: CDP, targetId: string, name?: string): Promise<Cookie[]> => {
-    const {sessionId, cookies} = await cookiesOf(cdp, targetId)
+export const deleteChromeCookies = async (tab: TabSession, name?: string): Promise<Cookie[]> => {
+    const cookies = await cookiesOf(tab)
     const found = name == null ? cookies : named(cookies, name)
     for (const {name, domain, path, partitionKey} of found) {
         // Each is named by all that tells it apart: without its partitionKey, a partitioned cookie stays.
-        await cdp.send("Network.deleteCookies", {name, domain, path, partitionKey}, sessionId)
+        await tab.send("Network.deleteCookies", {name, domain, path, partitionKey}, tab.sessionId)
     }
     return found.map(cookieOf)
 }

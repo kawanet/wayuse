@@ -13,8 +13,6 @@ export interface ServerDeps extends ServerState {
     runtimeDir: string
     /** The home of the server's user, where sshd reads .ssh/authorized_keys. */
     homeDir: string
-    /** Where Chrome's DevTools Protocol is reached. */
-    cdpOrigin: string
     /** Where opencode is reached. */
     opencodeOrigin: string
     /** The port the wayvnc of HEADLESS-n listens on. */

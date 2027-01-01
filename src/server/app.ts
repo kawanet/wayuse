@@ -32,7 +32,7 @@ export interface AppOptions {
     homeDir?: string
     /** Runs sway's and wayvnc's commands. Default: the real ones. */
     exec?: Exec
-    /** Default: Chrome in the same container. */
+    /** Where Chrome is, unless a state is given. Default: in the same container. */
     cdpOrigin?: string
     /** Default: opencode in the same container. */
     opencodeOrigin?: string
@@ -58,7 +58,7 @@ export const createApp = async ({config, stderr, auth, runtimeDir, homeDir = hom
     const app = new Hono<AuthEnv>()
 
     const log = (message: string) => void stderr.write(`${message}\n`)
-    const deps: ServerDeps = {config, exec, runtimeDir, homeDir, cdpOrigin, opencodeOrigin, vncPort, tickets, log, ...(state ?? createServerState(log))}
+    const deps: ServerDeps = {config, exec, runtimeDir, homeDir, opencodeOrigin, vncPort, tickets, log, ...(state ?? createServerState(log, cdpOrigin))}
 
     app.use(logger({stderr}))
 

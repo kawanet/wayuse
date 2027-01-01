@@ -1,18 +1,17 @@
 import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {createSerializerByKey} from "../utils/serialize-by-key.ts"
-import type {CDP} from "./cdp.ts"
 import {type CaptureArea, captureChromeTab} from "./chrome-capture.ts"
+import type {SharedCDP} from "./shared-cdp.ts"
+import type {TabSession} from "./tab-session.ts"
 
 const TITLE = "server/chrome/chrome-capture.test.ts"
 
 describe(TITLE, () => {
-    // Nothing listens at the origin, so a capture by another connection would fail.
     const setup = (failure?: Error) => {
         const sent: string[] = []
-        const send = async (method: string, params: {expression?: string, clip?: {height: number}} = {}, sessionId?: string) => {
-            if (method === "Target.attachToTarget") return {sessionId: "state"}
-            if (method === "Runtime.evaluate" && sessionId === "state") return {result: {value: {visibilityState: "visible"}}}
+        const send = async (method: string, params: {expression?: string, clip?: {height: number}} = {}) => {
+            if (params.expression?.includes("visibilityState")) return {result: {value: {visibilityState: "visible"}}}
             if (params.expression?.includes('querySelector("#')) {
                 const height = Number(/"#h(\d+)"/.exec(params.expression)?.[1])
                 return {result: {value: {found: true, rect: {x: 0, y: 200, width: 393, height}}}}
@@ -27,15 +26,16 @@ describe(TITLE, () => {
             if (failure) throw failure
             return {data: Buffer.from("jpeg").toString("base64")}
         }
-        const cdp = {send, on: () => () => undefined} as unknown as CDP
-        const holds = new Map([["T", {cdp, sessionId: "page", viewport: {width: 393, height: 852, scale: 2, mobile: true}}]])
-        const deps = {cdpOrigin: "http://127.0.0.1:9", holds, withTab: createSerializerByKey()}
+        const tab = {targetId: "T", sessionId: "page", send, on: () => () => undefined} as unknown as TabSession
+        const chrome = {withSession: (_, fn) => fn(tab)} as Partial<SharedCDP> as SharedCDP
+        const viewports = new Map([["T", {width: 393, height: 852}]])
+        const deps = {chrome, viewports, withTab: createSerializerByKey()}
         const captureArea = (area?: CaptureArea) => captureChromeTab(deps, "T", area).then(String, error => error.message)
         const capture = (height?: number) => captureArea(height == null ? undefined : {height: {minHeight: height, maxHeight: height}})
         return {capture, captureArea, sent}
     }
 
-    it("captures a held tab by the connection that holds it", async () => {
+    it("captures what the tab shows", async () => {
         const {capture, sent} = setup()
         assert.equal(await capture(), "jpeg")
         assert.deepEqual(sent, ["capture"])

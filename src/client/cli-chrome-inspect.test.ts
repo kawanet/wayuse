@@ -52,7 +52,7 @@ describe(TITLE, () => {
         response("C", 6)
         event("Network.loadingFinished", {requestId: "C"}, "page")
         request("D", 7, "GET", "https://example.com/other")
-        await waitFor(() => /0003 < \(no body\)/.test(lines().join("\n")))
+        await waitFor(() => lines().includes("{\"ok\":true}") && /0003 < \(no body\)/.test(lines().join("\n")))
         closeTab()
         assert.equal(await code, 0)
         // A body follows the lines of its own exchange.

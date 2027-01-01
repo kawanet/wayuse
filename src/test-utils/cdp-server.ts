@@ -19,6 +19,7 @@ export const createCDPServer = async (t: TestContext, answers: Answers = {}) => 
     }
     // The commands Chrome was sent, each after its session.
     const sent: string[] = []
+    let attached = 0
     const server = http.createServer((_req, res) => {
         const {port} = server.address() as net.AddressInfo
         res.setHeader("content-type", "application/json").end(JSON.stringify({webSocketDebuggerUrl: `ws://127.0.0.1:${port}/devtools/browser/1`}))
@@ -29,6 +30,8 @@ export const createCDPServer = async (t: TestContext, answers: Answers = {}) => 
             sent.push(`${sessionId ?? "-"} ${method}`)
             const answer = known[params.requestId ?? method] ?? {}
             const result = await (typeof answer === "function" ? answer(params) : answer)
+            if (method === "Target.attachToTarget" && !(result instanceof Error)) attached++
+            if (method === "Target.detachFromTarget") detach()
             // The body of a request comes later than the response to it.
             if (method === "Network.getRequestPostData") await new Promise(resolve => setTimeout(resolve, 20))
             ws.send(JSON.stringify(result instanceof Error ? {id, error: {message: result.message}} : {id, result}))
@@ -40,14 +43,22 @@ export const createCDPServer = async (t: TestContext, answers: Answers = {}) => 
         server.close()
     })
 
-    const event = (method: string, params: object, sessionId = "page") => wss.clients.forEach(ws => ws.send(JSON.stringify({method, params, sessionId})))
+    const send = (message: object) => wss.clients.forEach(ws => ws.send(JSON.stringify(message)))
+    const event = (method: string, params: object, sessionId = "page") => send({method, params, sessionId})
+    // Chrome tells it to the connection, as the session has ended.
+    const detach = () => {
+        attached = 0
+        send({method: "Target.detachedFromTarget", params: {sessionId: "page"}})
+    }
     return {
         cdpOrigin: `http://127.0.0.1:${(server.address() as net.AddressInfo).port}`,
         sent,
         /** The connections Chrome holds. */
         connections: () => wss.clients.size,
+        /** The sessions of the tab. */
+        sessions: () => attached,
         event,
-        closeTab: () => event("Target.detachedFromTarget", {sessionId: "page"}),
+        closeTab: detach,
         /** Chrome goes away. */
         crash: () => wss.clients.forEach(ws => ws.terminate()),
     }

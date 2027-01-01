@@ -20,7 +20,7 @@ describe(TITLE, () => {
             ...answers(() => ids = [TAB_ID]),
         })
         const log = () => undefined
-        const deps = {...createServerState(log), cdpOrigin: chrome.cdpOrigin, runtimeDir: "/run/test", exec: async () => Buffer.from(`{"type": "root"}`), log} satisfies ChromeDeps
+        const deps = {...createServerState(log, chrome.cdpOrigin), runtimeDir: "/run/test", exec: async () => Buffer.from(`{"type": "root"}`), log} satisfies ChromeDeps
         const list = async () => (await getChromeTabs(deps)).map(tab => tab.id)
         return {...chrome, deps, list}
     }

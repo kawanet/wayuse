@@ -12,6 +12,7 @@ interface Waiting {
     resolve: (value: any) => void
     reject: (error: Error) => void
     method: string
+    sessionId?: string
 }
 
 /** Speaks the protocol on a WebSocket that is open. */
@@ -20,9 +21,20 @@ export const createCDP = (ws: WebSocket): CDP => {
     const waiting = new Map<number, Waiting>()
     const listeners = new Map<string, Set<(params: any, sessionId?: string) => void>>()
 
+    // A call that Chrome will not answer would otherwise never settle.
+    const abandon = (reason: string, chosen: (w: Waiting) => boolean = () => true) => waiting.forEach((w, id) => {
+        if (!chosen(w)) return
+        waiting.delete(id)
+        w.reject(new Error(`${w.method}: ${reason}`))
+    })
+
     ws.addEventListener("message", event => {
         const {id, result, error, method, params, sessionId} = JSON.parse(String(event.data))
-        if (method) return listeners.get(method)?.forEach(listener => listener(params, sessionId))
+        if (method) {
+            listeners.get(method)?.forEach(listener => listener(params, sessionId))
+            if (method === "Target.detachedFromTarget") abandon("CDP session closed", w => w.sessionId === params.sessionId)
+            return
+        }
         const w = waiting.get(id)
         if (!w) return
         waiting.delete(id)
@@ -30,15 +42,14 @@ export const createCDP = (ws: WebSocket): CDP => {
         w.resolve(result)
     })
 
-    // A call still waiting when the connection goes would otherwise never settle.
-    ws.addEventListener("close", () => waiting.forEach(w => w.reject(new Error(`${w.method}: CDP closed`))))
+    ws.addEventListener("close", () => abandon("CDP closed"))
 
     return {
         send: (method, params = {}, sessionId) => new Promise((resolve, reject) => {
             // A closed WebSocket drops what it is given and says nothing.
             if (ws.readyState !== ws.OPEN) return reject(new Error(`${method}: CDP closed`))
             const id = ++seq
-            waiting.set(id, {resolve, reject, method})
+            waiting.set(id, {resolve, reject, method, sessionId})
             ws.send(JSON.stringify({id, method, params, sessionId}))
         }),
         on: (method, listener) => {
