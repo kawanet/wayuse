@@ -28,6 +28,7 @@ export default defineConfig({
         env: {
             EDITOR: "vim",
             WAYUSE_JWT_PUBLIC_KEY: true,
+            WAYUSE_SCREEN_OUTPUTS: true,
         },
         ports: [
             // wayuse
