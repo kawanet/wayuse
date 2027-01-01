@@ -95,5 +95,7 @@ export const createHoldServer = async (t: TestContext, answers: Answers = {}) =>
         /** The tabs that the server has on its list. */
         holds: state.holds,
         names: state.names,
+        /** What the server runs for each held window as it stops. */
+        stops: state.holdStops,
     }
 }

@@ -7,6 +7,7 @@ import {openChromeTab} from "./chrome-open.ts"
 import type {OpenRequest} from "./chrome-request.ts"
 import {type ChromeDeps, findChromeTab} from "./chrome-tab.ts"
 import {hasMetrics, restorePlatform, setMetrics, setUserAgent} from "./device.ts"
+import {stoppingError} from "./hold-stops.ts"
 import type {TakenName} from "./tab-names.ts"
 import type {Shown} from "./viewport.ts"
 
@@ -84,10 +85,22 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         if (maxTime) timer = setTimeout(() => end(), maxTime)
     }
 
+    let done: () => void
+    const finished = new Promise<void>(resolve => {
+        done = resolve
+    })
+    const stop = () => {
+        leave(stoppingError())
+        return finished
+    }
+    let opening: Promise<void> | undefined
+
     try {
+        deps.holdStops.add(stop)
         if (request.tab) name = deps.names.take(request.tab)
         // The client may leave first. What is still to open then fails, or is closed below.
-        const error = await Promise.race([open().then(() => ended), left])
+        opening = open()
+        const error = await Promise.race([opening.then(() => ended), left])
         if (error) throw error
     } finally {
         clearTimeout(timer)
@@ -95,11 +108,17 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         name?.release()
         if (id) {
             deps.holds.delete(id)
-            await closeChromeTab(deps, id).catch(error => {
+            // The tab is not read: a busy page would keep it open past the time the server has as it stops.
+            await closeChromeTab(deps, id, {readState: false}).catch(error => {
                 // Whoever closed the tab first has ended this.
                 if (!(error instanceof HttpError && error.status === 404)) deps.log(`${id} ${error}`)
             })
         }
         cdp.close()
+        // An open still under way closes the tab it has made, so stop() resolves only after it.
+        void Promise.allSettled([opening]).then(() => {
+            deps.holdStops.delete(stop)
+            done()
+        })
     }
 }

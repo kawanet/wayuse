@@ -22,7 +22,7 @@ describe(TITLE, () => {
         // Chrome has let its window go, and so has the server every connection.
         const gone = async () => {
             await waitFor(() => !chrome.opened() && chrome.connections() === 0)
-            assert.deepEqual([chrome.opened(), chrome.connections(), chrome.holds.size], [false, 0, 0])
+            assert.deepEqual([chrome.opened(), chrome.connections(), chrome.holds.size, chrome.stops.size], [false, 0, 0, 0])
         }
         return {...chrome, ws, received, closed, gone, started: () => waitFor(() => received.length > 0)}
     }
@@ -36,6 +36,87 @@ describe(TITLE, () => {
         ws.close()
         await gone()
         assert.equal(received.length, 1)
+    })
+
+    it("closes the window as the server stops, and tells the client why", async t => {
+        const {started, stops, opened, closed, gone} = await setup(t, {url: URL})
+        await started()
+        await stops.stopAll()
+        assert.equal(opened(), false)
+        assert.equal(await closed, "1011 The server is stopping")
+        await gone()
+    })
+
+    it("reads nothing of the page to close it, so a busy one is closed in time", async t => {
+        let busy = false
+        const {started, stops, sent, gone} = await setup(t, {url: URL}, {
+            "Runtime.evaluate": () => busy ? new Promise(() => {}) : {result: {value: {visibilityState: "visible", readyState: "complete"}}},
+        })
+        await started()
+        busy = true
+        const before = sent.length
+        await stops.stopAll()
+        assert.deepEqual(sent.slice(before).filter(line => line.endsWith("Runtime.evaluate")), [])
+        await gone()
+    })
+
+    it("takes no new hold once the server is stopping", async t => {
+        const {ws, origin, token, started, stops, closed, sent, gone} = await setup(t, {url: URL})
+        await started()
+        const stopped = stops.stopAll()
+        const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
+        const refused = new Promise<string>(resolve => other.once("close", (code, reason) => resolve(`${code} ${reason}`)))
+        other.once("open", () => other.send(JSON.stringify({url: URL})))
+        assert.equal(await refused, "1011 The server is stopping")
+        await stopped
+        await closed
+        assert.equal(sent.filter(line => line.endsWith("Target.createTarget")).length, 1)
+        ws.close()
+        await gone()
+    })
+
+    // A hold whose tab exists, while Chrome has yet to tell its window.
+    const setupOpening = async (t: TestContext) => {
+        let answer!: () => void
+        const asked = new Promise<void>(resolve => {
+            answer = resolve
+        })
+        const chrome = await setup(t, {url: URL}, {
+            "Browser.getWindowForTarget": async () => {
+                await asked
+                return {windowId: 1, bounds: {}}
+            },
+        })
+        await waitFor(() => chrome.sent.includes("- Browser.getWindowForTarget"))
+        // What the server does as it stops.
+        const stop = async () => {
+            let stopped = false
+            const all = chrome.stops.stopAll().then(() => {
+                stopped = true
+            })
+            await new Promise(resolve => setTimeout(resolve, 20))
+            assert.deepEqual([stopped, chrome.opened()], [false, true])
+            answer()
+            await all
+            assert.equal(chrome.opened(), false)
+        }
+        return {...chrome, stop}
+    }
+
+    it("stops with the tab closed, where the server stops as the window opens", async t => {
+        const {stop, closed, gone} = await setupOpening(t)
+        await stop()
+        assert.equal(await closed, "1011 The server is stopping")
+        await gone()
+    })
+
+    it("stops with the tab closed, where the client left as the window opened", async t => {
+        const {ws, stop, connections, gone} = await setupOpening(t)
+        ws.close()
+        // The hold has dropped its own connection, and the open still has one.
+        await waitFor(() => connections() === 1)
+        await stop()
+        await gone()
     })
 
     it("tells when the tab was opened, and forgets the tabs that have gone", async t => {
