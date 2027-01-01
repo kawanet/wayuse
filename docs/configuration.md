@@ -62,7 +62,7 @@ The table shows the defaults before applying the sample configuration.
 | Item | Default | Meaning |
 |---|---|---|
 | `output.dir` | none | The build directory to write. Required, unless `--dir` gives it. |
-| `output.runner` | `"compose"` | Generate launch files for `"compose"`, `"sh"` or `"devcontainer"`. See [build outputs](container.md#build-directory). |
+| `output.runner` | `"compose"` | Generate launch files for `"compose"`, `"sh"` or `"devcontainer"`. `--runner` comes ahead of it. See [build outputs](container.md#build-directory). |
 | `docker.from` | `"ubuntu:26.04"` | Base image for the Dockerfile. See the [Debian](../packages/build/samples/debian-13/) and [Node.js](../packages/build/samples/node-26/) samples. |
 | `docker.env` | the two server variables | [Environment variables](container.md#environment-variables) of the container, such as `{EDITOR: "vim"}`. A string is baked into the image, so no secrets. `true` takes the value of the host at startup. |
 | `docker.ports` | `["127.0.0.1:9580:9580"]` | The ports the host publishes, each as `docker run -p` takes it. The default is the server, for this host alone. |

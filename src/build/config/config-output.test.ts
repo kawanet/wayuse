@@ -40,6 +40,14 @@ describe(TITLE, () => {
         assert.throws(() => runnerOf({output: {runner: ["sh"]}} as unknown as WayuseBuild.Config), ConfigError)
     })
 
+    it("takes the runner of the command line ahead of the configuration's, which is checked all the same", () => {
+        assert.equal(runnerOf({output: {runner: "sh"}}, "devcontainer"), "devcontainer")
+        assert.equal(runnerOf({}, "sh"), "sh")
+        assert.throws(() => runnerOf({}, "docker"), /--runner takes "compose", "sh" or "devcontainer": "docker"/)
+        assert.throws(() => runnerOf({}, ""), /--runner takes/)
+        assert.throws(() => runnerOf({output: {runner: "docker"}} as unknown as WayuseBuild.Config, "sh"), /config\.output\.runner takes/)
+    })
+
     it("refuses a build directory that is not a string, and an item of output it does not know", () => {
         assert.throws(() => outputDirOf({output: {dir: 1}} as unknown as WayuseBuild.Config, "other"), ConfigError)
         assert.throws(() => outputDirOf({output: {file: "my-wayuse"}} as unknown as WayuseBuild.Config, "other"), ConfigError)

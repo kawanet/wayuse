@@ -76,13 +76,14 @@ See the [configuration reference](https://github.com/kawanet/wayuse/blob/main/do
 Usage: wayuse-build [options]
   -c, --config <file>  read a configuration file (default: wayuse.config.ts, .mjs or .js)
   -d, --dir <dir>      write build files here (required unless output.dir is set)
+  --runner <runner>    compose, sh or devcontainer (default: output.runner, or compose)
   -v, --version        show the package version
   -h, --help           show this help
 ```
 
 ## CONTAINER
 
-Choose a runner with `output.runner`. Each writes its launch files beside the Dockerfile.
+Choose a runner with `output.runner` or `--runner`. Each writes its launch files beside the Dockerfile.
 
 | Runner | Files | Sample |
 |---|---|---|
