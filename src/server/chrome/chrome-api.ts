@@ -8,7 +8,7 @@ import {closeChromeTab} from "./chrome-close.ts"
 import {deleteChromeCookies, getChromeCookie, getChromeCookies} from "./chrome-cookie.ts"
 import {evaluateChromeTab} from "./chrome-evaluate.ts"
 import {clickChromeTab} from "./chrome-input.ts"
-import {checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
+import {OPEN_PARAMS, checkWait, resolveClickRequest, resolveOpenRequest} from "./chrome-request.ts"
 import {showChromeTab} from "./chrome-show.ts"
 import {findChromeTab, getChromeTabs} from "./chrome-tab.ts"
 import {waitForLoad, withLoad} from "./chrome-wait.ts"
@@ -16,17 +16,7 @@ import {checkSelector} from "./selector.ts"
 import type {TabSession} from "./tab-session.ts"
 import {checkHeight} from "./viewport.ts"
 
-const OPEN = {
-    url: true,
-    slot: false,
-    context: false,
-    tab: false,
-    device: false,
-    replace: false,
-    width: false,
-    height: false,
-    wait: false,
-} as const satisfies RulesOf<WayuseClient.ChromeOpenRequest>
+const OPEN = {...OPEN_PARAMS, wait: false} as const satisfies RulesOf<WayuseClient.ChromeOpenRequest>
 
 const SHOW = {wait: false} as const satisfies RulesOf<WayuseClient.ChromeWaitOptions>
 

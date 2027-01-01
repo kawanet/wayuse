@@ -1,5 +1,6 @@
 import type {WayuseClient} from "wayuse"
 import {checkInteger} from "../utils/check-integer.ts"
+import {type RulesOf, checkParams} from "../utils/check-params.ts"
 import {checkMaxTime} from "./chrome-request.ts"
 import {checkPatterns} from "./inspect-patterns.ts"
 import {runInspect} from "./inspect-run.ts"
@@ -14,11 +15,22 @@ export interface InspectHandlerOptions extends RequestSocketOptions {
     opened: OpenedTabs
 }
 
+const INSPECT = {
+    tab: true,
+    url: false,
+    header: false,
+    query: false,
+    req: false,
+    res: false,
+    maxTime: false,
+    maxCount: false,
+} as const satisfies RulesOf<InspectRequest>
+
 // As long as the other commands of Chrome wait, so that one left alone comes to its end too.
 const TIME_DEFAULT_MSEC = 10000
 
 export const requestOf = (text: string, opened: OpenedTabs): InspectRequest & {maxTime: number} => {
-    const {tab, url, header, query, req, res, maxTime, maxCount} = requestBodyOf(text)
+    const {tab, url, header, query, req, res, maxTime, maxCount} = checkParams(requestBodyOf(text), INSPECT)
     return {
         tab: opened.idOf(String(tab)),
         url: checkPatterns("url", url),
