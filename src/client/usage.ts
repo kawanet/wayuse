@@ -53,20 +53,17 @@ const COMMANDS = {
         args: "<command> [options]",
         lines: `
   chrome list                     list tabs
-  chrome open <url> [--slot <slot>] [--context temporary] [--wait <event|msec>]...
-                                  open the URL full screen, replacing all windows on the slot
-  chrome open <url> --new-window [--slot <slot>] [--size <width>x<height>]
+  chrome open <url> [--detach | --max-time <msec>] [--replace] [--tab <@name>]
+                    [--device <name>] [--size <width>x<height>] [--slot <slot>]
                     [--context temporary] [--wait <event|msec>]...
-                                  open the URL in a new window, keeping existing windows
-                                  --size is that of the page, without the tabs and address bar
-                                  without it, the window fills an empty screen
-  chrome open <url> --hold-window [--tab <@name>] [--device <name>] [--max-time <msec>]
-                    [--slot <slot>] [--size <width>x<height>] [--context temporary]
-                    [--wait <event|msec>]...
-                                  open a new window, print its tab and keep running
-                                  the window closes as the command ends, at --max-time at the latest
-                                  --tab and --device are those of the tab until then
+                                  open a window, print its tab and keep running
+                                  the tab closes as the command ends, at --max-time at the latest
+                                  --detach exits after the open and leaves the tab, as it has to with auth: false
+                                  --replace closes every other window on the slot first
+                                  --tab names the tab, and reuses the tab that has the name
                                   --device is one of apps.chrome.devices, and gives its size too
+                                  --size is that of the page, without the tabs and address bar
+                                  without a size, the window fills an empty screen
   chrome show [--tab <id>] [--wait <event|msec>]...
                                   show tab details
   chrome close [--tab <id>]       close a tab
@@ -105,7 +102,7 @@ const COMMANDS = {
                                   each takes * as a wildcard, e.g. --url '*/api/*' --res '*'
                                   -o saves the bodies in a directory, and prints their names instead
   --slot defaults to the first screen. Omit --tab when only one tab is open.
-  --tab takes the id of a tab, or the name that --hold-window gives it, e.g. @phone.
+  --tab takes the id of a tab, or the name that chrome open gives it, e.g. @phone.
   --wait accepts a CDP event such as load or networkAlmostIdle, or milliseconds.
   Repeat it to wait for the first of them, e.g. --wait networkAlmostIdle --wait 3000.
   For open, click and eval, the event is of the resulting navigation.

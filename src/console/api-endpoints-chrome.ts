@@ -6,7 +6,7 @@ const OPEN: Field[] = ["url", "slot", "width", "height", "context"]
 
 export const CHROME_ENDPOINTS: Endpoint[] = [
     {method: "GET", path: "app/chrome/tab/", app: "chrome", cli: ["chrome", "list"], note: "The state of every tab of Chrome."},
-    {method: "POST", path: "app/chrome/tab/", app: "chrome", body: OPEN, cli: ["chrome", "open", ":url", "--new-window", "--slot", ":slot", "--size", ":size", "--context", ":context"], note: "Opens the URL in a new window, and keeps the others on the slot. With a size, the page of the window has it."},
+    {method: "POST", path: "app/chrome/tab/", app: "chrome", body: OPEN, cli: ["chrome", "open", ":url", "--detach", "--slot", ":slot", "--size", ":size", "--context", ":context"], note: "Opens the URL in a new window, and keeps the others on the slot. With a size, the page of the window has it."},
     {method: "GET", path: "app/chrome/tab/:id", app: "chrome", cli: ["chrome", "show", "--tab", ":id"], note: "The state of one tab."},
     {method: "DELETE", path: "app/chrome/tab/:id", app: "chrome", cli: ["chrome", "close", "--tab", ":id"], note: "Closes the tab, and returns it as it was."},
     {method: "GET", path: "app/chrome/tab/:id/capture.jpg", app: "chrome", shows: "image", query: ["selector"], cli: ["chrome", "capture", "--selector", ":selector", "--tab", ":id", "-o", "capture.jpg"], note: "A JPEG of what the tab shows. A click on the picture is sent as a click at that point. With a selector, it is of that element alone, and takes no click."},

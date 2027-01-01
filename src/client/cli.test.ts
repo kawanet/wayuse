@@ -84,7 +84,7 @@ describe(TITLE, () => {
     })
 
     it("checks the arguments of a command before it calls the server", async () => {
-        for (const args of [["chrome", "open"], ["chrome", "open", "about:blank", "--size", "1280x960"], ["chrome", "open", "about:blank", "--new-window", "--size", "1280"], ["chrome", "open", "about:blank", "--tab", "@phone"], ["chrome", "click", "10"], ["chrome", "click", "a", "b", "--tab", "x"], ["chrome", "eval", "--tab", "x"], ["slot", "click", "1"], ["slot", "key"], ["slot", "resize"], ["slot", "resize", "1280"], ["slot", "resize", "1280", "960"], ["clipboard", "set"]]) {
+        for (const args of [["chrome", "open"], ["chrome", "open", "about:blank", "--size", "1280"], ["chrome", "open", "about:blank", "--detach", "--max-time", "500"], ["chrome", "click", "10"], ["chrome", "click", "a", "b", "--tab", "x"], ["chrome", "eval", "--tab", "x"], ["slot", "click", "1"], ["slot", "key"], ["slot", "resize"], ["slot", "resize", "1280"], ["slot", "resize", "1280", "960"], ["clipboard", "set"]]) {
             const {code, stderr} = await run(args)
             assert.equal(code, 95, args.join(" "))
             assert.match(stderr, /^(chrome \w+|slot \w+|clipboard set|--size) takes /, args.join(" "))
@@ -99,13 +99,13 @@ describe(TITLE, () => {
         assert.deepEqual(sent, [{text: "two\nlines\n"}])
     })
 
-    it("replaces the windows of the slot, unless --new-window is given", async () => {
+    it("sends the options of chrome open --detach as the items of the body", async () => {
         const sent: unknown[] = []
-        const fetch: CLIIO["fetch"] = async (_url, init) => Response.json({sent: sent.push([init?.method, JSON.parse(String(init?.body)).replace])})
+        const fetch: CLIIO["fetch"] = async (_url, init) => Response.json({sent: sent.push([init?.method, JSON.parse(String(init?.body))])})
         const io = {env: {}, stdout: {write: () => 0}, stderr: {write: () => 0}, fetch}
-        assert.equal(await runCLI(["chrome", "open", "about:blank"], io), 0)
-        assert.equal(await runCLI(["chrome", "open", "about:blank", "--new-window"], io), 0)
-        assert.deepEqual(sent, [["POST", true], ["POST", undefined]])
+        assert.equal(await runCLI(["chrome", "open", "about:blank", "--detach"], io), 0)
+        assert.equal(await runCLI(["chrome", "open", "about:blank", "--detach", "--replace", "--tab", "@phone", "--device", "phone", "--size", "800x600"], io), 0)
+        assert.deepEqual(sent, [["POST", {url: "about:blank"}], ["POST", {url: "about:blank", replace: true, tab: "@phone", device: "phone", width: 800, height: 600}]])
     })
 
     it("sends the size of slot resize as the two items of the body", async () => {
@@ -120,8 +120,8 @@ describe(TITLE, () => {
         const sent: unknown[] = []
         const fetch: CLIIO["fetch"] = async (_url, init) => Response.json({sent: sent.push(JSON.parse(String(init?.body)))})
         const io = {env: {}, stdout: {write: () => 0}, stderr: {write: () => 0}, fetch}
-        assert.equal(await runCLI(["chrome", "open", "about:blank", "--wait", "networkAlmostIdle"], io), 0)
-        assert.deepEqual(sent, [{url: "about:blank", replace: true, wait: "networkAlmostIdle"}])
+        assert.equal(await runCLI(["chrome", "open", "about:blank", "--detach", "--wait", "networkAlmostIdle"], io), 0)
+        assert.deepEqual(sent, [{url: "about:blank", wait: "networkAlmostIdle"}])
     })
 
     it("sends --wait in the query of what reads a tab, and in the body of a click and an eval", async () => {
@@ -149,7 +149,7 @@ describe(TITLE, () => {
         const sent: unknown[] = []
         const fetch: CLIIO["fetch"] = async (url, init) => Response.json({sent: sent.push(init?.body ? JSON.parse(String(init.body)).wait : new URL(String(url)).search)})
         const io = {env: {}, stdout: {write: () => 0}, stderr: {write: () => 0}, fetch}
-        for (const args of [["open", "about:blank"], ["click", "1", "2", "--tab", "T"], ["show", "--tab", "T"], ["capture", "--tab", "T", "--height", "960"]]) {
+        for (const args of [["open", "about:blank", "--detach"], ["click", "1", "2", "--tab", "T"], ["show", "--tab", "T"], ["capture", "--tab", "T", "--height", "960"]]) {
             assert.equal(await runCLI(["chrome", ...args, "--wait", "load", "--wait", "3000"], io), 0, args.join(" "))
         }
         assert.deepEqual(sent, [["load", "3000"], ["load", "3000"], "?wait=load&wait=3000", "?height=960&wait=load&wait=3000"])

@@ -18,7 +18,7 @@ describe(TITLE, () => {
             stdout: {write: (data: string | Uint8Array) => out.push(String(data))},
             stderr: {write: (data: string | Uint8Array) => err.push(String(data))},
         }
-        const run = (...args: string[]) => runCLI(["chrome", "open", "https://example.com/", "--hold-window", ...args], io)
+        const run = (...args: string[]) => runCLI(["chrome", "open", "https://example.com/", ...args], io)
         return {...chrome, out, err, run, started: () => waitFor(() => out.length > 0)}
     }
 

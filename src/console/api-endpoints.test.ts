@@ -65,7 +65,7 @@ describe(TITLE, () => {
         assert.equal(cliOf(find("POST slot/:slot/resize"), VALUES), "npx wayuse slot resize 1024x768 --slot HEADLESS-2")
         assert.equal(cliOf(find("POST slot/:slot/resize"), {slot: "HEADLESS-2", width: "1024", height: ""}), "npx wayuse slot resize --slot HEADLESS-2")
         assert.equal(cliOf(find("PUT clipboard"), VALUES), `printf %s 'it'\\''s a text' | npx wayuse clipboard set`)
-        assert.equal(cliOf(find("POST app/chrome/tab/"), VALUES), "npx wayuse chrome open 'https://example.test/?a=1&b=2' --new-window --slot HEADLESS-2 --size 1024x768 --context temporary")
+        assert.equal(cliOf(find("POST app/chrome/tab/"), VALUES), "npx wayuse chrome open 'https://example.test/?a=1&b=2' --detach --slot HEADLESS-2 --size 1024x768 --context temporary")
         assert.equal(cliOf(find("POST ssh/authorized_keys"), VALUES), undefined)
         assert.equal(cliOf(find("GET ok"), VALUES), undefined)
     })
@@ -79,7 +79,7 @@ describe(TITLE, () => {
     })
 
     it("drops an option whose value is empty, and keeps an empty argument", () => {
-        assert.equal(cliOf(find("POST app/chrome/tab/"), {url: "about:blank", width: "1024"}), "npx wayuse chrome open about:blank --new-window")
+        assert.equal(cliOf(find("POST app/chrome/tab/"), {url: "about:blank", width: "1024"}), "npx wayuse chrome open about:blank --detach")
         assert.equal(cliOf(find("PUT clipboard"), {text: ""}), "printf %s '' | npx wayuse clipboard set")
     })
 
