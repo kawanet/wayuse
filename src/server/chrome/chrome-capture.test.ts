@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {createSerializerByKey} from "../utils/serialize-by-key.ts"
 import {type CaptureArea, captureChromeTab} from "./chrome-capture.ts"
+import type {OpenedTabs} from "./opened-tabs.ts"
 import type {SharedCDP} from "./shared-cdp.ts"
 import type {TabSession} from "./tab-session.ts"
 
@@ -28,8 +29,8 @@ describe(TITLE, () => {
         }
         const tab = {targetId: "T", sessionId: "page", send, on: () => () => undefined} as unknown as TabSession
         const chrome = {withSession: (_, fn) => fn(tab)} as Partial<SharedCDP> as SharedCDP
-        const viewports = new Map([["T", {width: 393, height: 852}]])
-        const deps = {chrome, viewports, withTab: createSerializerByKey()}
+        const opened = {get: () => ({viewport: {width: 393, height: 852}})} as unknown as OpenedTabs
+        const deps = {chrome, opened, withTab: createSerializerByKey()}
         const captureArea = (area?: CaptureArea) => captureChromeTab(deps, "T", area).then(String, error => error.message)
         const capture = (height?: number) => captureArea(height == null ? undefined : {height: {minHeight: height, maxHeight: height}})
         return {capture, captureArea, sent}

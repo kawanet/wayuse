@@ -5,6 +5,7 @@ import {resolveConfig} from "../build/config.ts"
 import {generateKeyPair, signJwt} from "../jwt/jwt-sign.ts"
 import {parsePublicKey} from "../jwt/jwt-verify.ts"
 import {createAuthTickets} from "../server/auth/auth-ticket.ts"
+import {closeOpenedTabs} from "../server/chrome/chrome-close.ts"
 import type {Exec} from "../server/exec.ts"
 import {createServerState} from "../server/state.ts"
 import {createUpgradeHandler} from "../server/upgrade.ts"
@@ -90,12 +91,10 @@ export const createHoldServer = async (t: TestContext, answers: Answers = {}) =>
         lines,
         /** Whether Chrome has its window. */
         opened: () => title != null,
-        /** When the server opened its tabs. */
-        times: state.opened,
-        /** The sizes of the tabs that are held with one. */
-        viewports: state.viewports,
+        /** What the server has of the tab, while it is open. */
+        kept: () => state.opened.get(TAB_ID),
         names: state.names,
-        /** What the server runs for each held window as it stops. */
-        stops: state.holdStops,
+        /** What the server does as it stops. */
+        stop: () => closeOpenedTabs({...state, log}),
     }
 }

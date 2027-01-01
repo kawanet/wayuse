@@ -8,7 +8,7 @@ import type {TabSession} from "./tab-session.ts"
 
 type Tab = WayuseClient.ChromeTab
 /** What it takes to open, to find and to close a window of Chrome. */
-export type ChromeDeps = Pick<ServerDeps, "exec" | "runtimeDir" | "chrome" | "locks" | "contexts" | "opened" | "viewports" | "holdStops" | "names" | "withTab" | "log">
+export type ChromeDeps = Pick<ServerDeps, "exec" | "runtimeDir" | "chrome" | "locks" | "contexts" | "opened" | "names" | "withTab" | "log">
 
 type TabState = Pick<Tab, "crashed" | "document">
 
@@ -47,8 +47,6 @@ export interface FindOptions {
 export const getChromeTabs = async ({exec, chrome, contexts, opened, names, log}: ChromeDeps, only?: string, {readState = true}: FindOptions = {}): Promise<Tab[]> => {
     const windows = await getSwayWindows(exec)
     const cdp = await chrome.connect()
-    // Taken ahead of the list, which may miss a tab that opens meanwhile.
-    const known = [...opened.keys()]
     const targets = async () => (await cdp.send<{targetInfos: {targetId: string, type: string, url: string, title: string, browserContextId: string}[]}>("Target.getTargets")).targetInfos
     const targetInfos = await targets()
     const kindOf = await contexts.kindOf(cdp)
@@ -57,8 +55,6 @@ export const getChromeTabs = async ({exec, chrome, contexts, opened, names, log}
     windows.forEach((list, output) => list.forEach(w => w.marks.forEach(mark => marked.set(mark, {id: w.id, output}))))
 
     const pages = targetInfos.filter(t => t.type === "page")
-    const ids = new Set(pages.map(t => t.targetId))
-    known.filter(id => !ids.has(id)).forEach(id => opened.delete(id))
 
     // The other tabs are not asked, so a closing or a frozen one does not fail or delay an operation on one tab.
     const asked = only == null ? pages : pages.filter(t => t.targetId === only)
@@ -71,7 +67,7 @@ export const getChromeTabs = async ({exec, chrome, contexts, opened, names, log}
             log(`${targetId} ${error}`)
             return {}
         })
-        const openedAt = opened.get(targetId)
+        const openedAt = opened.get(targetId)?.openedAt
         return {
             id: targetId,
             name: names.nameOf(targetId),

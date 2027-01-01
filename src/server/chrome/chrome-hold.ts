@@ -6,9 +6,8 @@ import {openChromeTab} from "./chrome-open.ts"
 import type {OpenRequest} from "./chrome-request.ts"
 import {type ChromeDeps, findChromeTab} from "./chrome-tab.ts"
 import {hasMetrics, setMetrics, setUserAgent} from "./device.ts"
-import {stoppingError} from "./hold-stops.ts"
+import {type OpenedTab, stoppingError} from "./opened-tabs.ts"
 import type {TakenName} from "./tab-names.ts"
-import type {TabSession} from "./tab-session.ts"
 
 export interface HoldRequest extends OpenRequest {
     /** The name of the tab. */
@@ -19,7 +18,6 @@ export interface HoldRequest extends OpenRequest {
 
 /**
  * Opens a window and sends its tab, and closes the window as the client leaves, the time is up or the tab closes.
- * The device lasts as long as the session that has set it, so the hold keeps its share until the end.
  */
 export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequest): Promise<void> => {
     const {device = {}, maxTime} = request
@@ -27,85 +25,59 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
     if (ws.readyState !== ws.OPEN) return
 
     let over = false
-    let leave: (error?: Error) => void
-    const left = new Promise<Error | undefined>(resolve => {
-        leave = error => {
+    const left = new Promise<void>(resolve => {
+        ws.once("close", () => {
             over = true
-            resolve(error)
-        }
-    })
-    ws.once("close", () => leave())
-
-    // A failure of the open closes the tab too, so this counts only once the tab is there.
-    let end: () => void
-    const ended = new Promise<void>(resolve => {
-        end = resolve
+            resolve()
+        })
     })
 
-    let id: string | undefined
-    let tab: TabSession | undefined
+    let tab: OpenedTab | undefined
     let name: TakenName | undefined
     let timer: NodeJS.Timeout | undefined
 
     // Ahead of the navigation, so the first request has them too.
-    const prepare = async (targetId: string): Promise<void> => {
+    const prepare = async (opened: OpenedTab): Promise<void> => {
+        // Nobody is left to close it, and the failure of the open does.
         if (over) throw new Error("The client has left")
-        id = targetId
-        const {sessionId} = tab = await deps.chrome.attach(targetId, () => leave(new HttpError(503, "Chrome closed the connection")))
-        tab.on("Target.detachedFromTarget", params => params.sessionId === sessionId && end())
-        await setUserAgent(tab, device)
+        tab = opened
+        const {session} = tab
+        await setUserAgent(session, device)
         if (!hasMetrics(device)) return
-        await setMetrics(tab, sessionId, device)
-        // What the client has left behind is taken off the list already.
-        if (over) throw new Error("The client has left")
+        await setMetrics(session, session.sessionId, device)
         const {width, height} = device
-        if (width != null) deps.viewports.set(targetId, {width, height: height!})
+        if (width != null) tab.viewport = {width, height: height!}
     }
 
-    const open = async (): Promise<void> => {
-        const opened = await openChromeTab(deps, request, "add", prepare)
+    const hold = async (): Promise<void> => {
+        const id = await openChromeTab(deps, request, "add", prepare)
         if (over) return
-        name?.assign(opened)
-        const found = await findChromeTab(deps, opened)
+        name?.assign(id)
+        const found = await findChromeTab(deps, id)
         if (over) return
         ws.send(JSON.stringify(found))
-        if (maxTime) timer = setTimeout(() => end(), maxTime)
+        const late = new Promise<undefined>(resolve => {
+            if (maxTime) timer = setTimeout(() => resolve(undefined), maxTime)
+        })
+        const error = await Promise.race([tab!.closed, late])
+        if (error) throw error
     }
-
-    let done: () => void
-    const finished = new Promise<void>(resolve => {
-        done = resolve
-    })
-    const stop = () => {
-        leave(stoppingError())
-        return finished
-    }
-    let opening: Promise<void> | undefined
 
     try {
-        deps.holdStops.add(stop)
         if (request.tab) name = deps.names.take(request.tab)
-        // The client may leave first. What is still to open then fails, or is closed below.
-        opening = open()
-        const error = await Promise.race([opening.then(() => ended), left])
-        if (error) throw error
+        // The client may leave first. What is still to open then fails, as the tab is closed below.
+        await Promise.race([hold(), left]).catch(error => {
+            throw deps.opened.stopping ? stoppingError() : error
+        })
+        if (deps.opened.stopping) throw stoppingError()
     } finally {
         clearTimeout(timer)
         // Ahead of the close, so the next command can have the name at once.
         name?.release()
-        if (id) {
-            deps.viewports.delete(id)
-            // The tab is not read: a busy page would keep it open past the time the server has as it stops.
-            await closeChromeTab(deps, id, {readState: false}).catch(error => {
-                // Whoever closed the tab first has ended this.
-                if (!(error instanceof HttpError && error.status === 404)) deps.log(`${id} ${error}`)
-            })
-        }
-        tab?.close()
-        // An open still under way closes the tab it has made, so stop() resolves only after it.
-        void Promise.allSettled([opening]).then(() => {
-            deps.holdStops.delete(stop)
-            done()
+        // The tab is not read: a busy page would keep it open for as long as it is asked.
+        if (tab) await closeChromeTab(deps, tab.targetId, {readState: false}).catch(error => {
+            // Whoever closed the tab first has ended this.
+            if (!(error instanceof HttpError && error.status === 404)) deps.log(`${tab!.targetId} ${error}`)
         })
     }
 }

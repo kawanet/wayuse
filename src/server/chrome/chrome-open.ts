@@ -8,6 +8,7 @@ import {withTimeout} from "../utils/with-timeout.ts"
 import type {OpenRequest} from "./chrome-request.ts"
 import {type ChromeDeps, chromeWindowMark} from "./chrome-tab.ts"
 import {firstOf} from "./chrome-wait.ts"
+import type {OpenedTab} from "./opened-tabs.ts"
 import {watchLifecycle} from "./page-lifecycle.ts"
 import type {TabSession} from "./tab-session.ts"
 
@@ -44,9 +45,9 @@ export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" |
 /**
  * Opens a new Chrome window on the slot and navigates it, and returns the id of its tab. With request.wait it returns after the first of the events, or after the time from when the page has begun to come. prepare() has the tab before the URL does.
  */
-export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode: OpenMode, prepare?: (targetId: string) => Promise<void>): Promise<string> => {
+export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode: OpenMode, prepare?: (tab: OpenedTab) => Promise<void>): Promise<string> => {
     const {slot, url, width, height, wait} = request
-    const {exec, chrome, contexts, locks, log} = deps
+    const {exec, chrome, opened, contexts, locks, log} = deps
 
     // sway tells this window from any other by a title no other has. A title set later reaches sway too late.
     const title = `wayuse-${randomUUID()}`
@@ -57,6 +58,7 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
         const placement = await prepareSlot(deps, request, mode)
         const cdp = await chrome.connect()
         let browserContextId: string | undefined
+        let added: OpenedTab | undefined
         let targetId: string | undefined
         let tab: TabSession | undefined
         try {
@@ -67,9 +69,8 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
             await locks.withSeat(async () => {
                 await swayCommand(exec, `focus output ${slot}`)
 
-                const created = await cdp.send("Target.createTarget", {url: `data:text/html,<title>${title}</title>`, newWindow: true, browserContextId})
-                targetId = created.targetId
-                deps.opened.set(created.targetId, Date.now())
+                added = await opened.add(async () => (await cdp.send("Target.createTarget", {url: `data:text/html,<title>${title}</title>`, newWindow: true, browserContextId})).targetId)
+                targetId = added.targetId
                 if (browserContextId) contexts.opened(browserContextId)
                 const [{windowId}, found] = await Promise.all([
                     cdp.send("Browser.getWindowForTarget", {targetId}),
@@ -84,7 +85,7 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
             })
 
             tab = await chrome.attach(targetId!)
-            await prepare?.(targetId!)
+            await prepare?.(added!)
             const lifecycle = wait?.events.length ? await watchLifecycle(tab, tab.sessionId) : undefined
             const navigated = tab.send("Page.navigate", {url}, tab.sessionId).catch(error => log(`${slot} ${error}`))
 
