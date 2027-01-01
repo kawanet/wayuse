@@ -51,10 +51,10 @@ A program has the same two ways in the API. Both take the same JSON and answer w
 | Option | Item | Default | Meaning |
 |---|---|---|---|
 | | `url` | required | `http:`, `https:` or `about:`. |
-| `--replace` | `replace` | `false` | `true` closes every other window on the screen first. Without a size, the window then fills the screen. |
+| `--replace` | `replace` | `false` | `true` closes every other window on the screen first, and the window fills the screen. |
 | `--tab` | `tab` | none | [A name](#name-a-tab) for the tab, such as `@phone-1`. |
 | `--device` | `device` | none | [A device](#open-as-a-device) of `apps.chrome.devices`. |
-| `--size` | `width`, `height` | the device's, if it has one | The size of the page. Give both, within the bounds in the image's configuration. Without them, the window fills an empty screen, and Chrome chooses on one with windows. |
+| `--size` | `width`, `height` | the device's, if it has one | The size of the page. Give both, within the bounds in the image's configuration. It is an error with `--replace`. Without any size, Chrome chooses that of a new window, usually that of the last one. |
 | `--slot` | `slot` | the first screen | The screen the window opens on. |
 | `--context` | `context` | `"default"` | `"temporary"` opens the window in a context of its own, which shares no login and no cookie with any other. |
 | `--wait` | `wait` | none | Wait for a CDP event such as `DOMContentLoaded`, `load`, `networkAlmostIdle` or `networkIdle`, or for a number of milliseconds up to 60000. With [a list](#wait), the first to come ends the wait. |
@@ -87,7 +87,7 @@ A name is `@` and letters, digits or any of `. _ - : +`. Every command with `--t
 `open` uses the tab that has the name already, and opens a window only if there is none.
 
 - `--device` and `--size` change the open tab too. It keeps what you leave out.
-- `--replace` closes the other windows. It fills the screen with the window of the tab, unless you give the size again.
+- `--replace` closes the other windows, and fills the screen with the window of the tab.
 - The tab stays on its screen and in its context. Another `--slot` or `--context` is an error.
 - A page that asks whether to leave it is left. So is one that has crashed or does not answer.
 - The tab closes as any `open` without `--detach` that uses it ends. Put a time or a UUID in the name for a tab of your own.
@@ -117,7 +117,7 @@ npx wayuse chrome close --tab @phone-1
 
 - `wayuse config` lists the devices.
 - The tab is the device until it closes, on every page that it goes to. A tab that the page opens has Chrome's own.
-- With `--size`, the window has that size and the device keeps its own layout.
+- With `--size` or `--replace`, the window has another size and the device keeps its own layout.
 - No side of a capture may exceed 16384 pixels.
 
 ## DEVICES

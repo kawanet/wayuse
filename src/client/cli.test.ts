@@ -104,8 +104,9 @@ describe(TITLE, () => {
         const fetch: CLIIO["fetch"] = async (_url, init) => Response.json({sent: sent.push([init?.method, JSON.parse(String(init?.body))])})
         const io = {env: {}, stdout: {write: () => 0}, stderr: {write: () => 0}, fetch}
         assert.equal(await runCLI(["chrome", "open", "about:blank", "--detach"], io), 0)
-        assert.equal(await runCLI(["chrome", "open", "about:blank", "--detach", "--replace", "--tab", "@phone", "--device", "phone", "--size", "800x600"], io), 0)
-        assert.deepEqual(sent, [["POST", {url: "about:blank"}], ["POST", {url: "about:blank", replace: true, tab: "@phone", device: "phone", width: 800, height: 600}]])
+        assert.equal(await runCLI(["chrome", "open", "about:blank", "--detach", "--replace", "--tab", "@phone", "--device", "phone"], io), 0)
+        assert.equal(await runCLI(["chrome", "open", "about:blank", "--detach", "--size", "800x600"], io), 0)
+        assert.deepEqual(sent, [["POST", {url: "about:blank"}], ["POST", {url: "about:blank", replace: true, tab: "@phone", device: "phone"}], ["POST", {url: "about:blank", width: 800, height: 600}]])
     })
 
     it("sends the size of slot resize as the two items of the body", async () => {
