@@ -10,6 +10,7 @@ The [console](console.md) has a page at `/console/api/` that sends each request 
 Send `Authorization: Bearer <JWT>` with each request. `GET /ok` and the files of the console need no token. See [Tokens](tokens.md).
 
 A request body and a response are JSON, except for the captures.
+A parameter that a request does not take is an error, and so is a missing required one. `_` is always accepted.
 An error is answered as `{"error": {"message": "..."}}` with its status.
 
 The paths below start at `/`. Behind a reverse proxy that puts a path ahead of them, add that path.
@@ -89,6 +90,8 @@ An image built with `apps.opencode` or `apps.vscode` runs the application on a p
 | `/app/chrome/devtools/browser` | `apps.chrome` | The Chrome DevTools Protocol, for Puppeteer and Playwright. |
 | `/app/chrome/inspect` | `apps.chrome` | The requests of a tab and their responses. |
 | `/app/chrome/hold` | `apps.chrome` | Opens the URL as `POST /app/chrome/tab/` does, in [a tab that closes](chrome.md#open-a-tab) with the WebSocket. It takes no `wait`. |
+
+The JSON in a first message is checked as a request body is, and the WebSocket closes with `1008`.
 
 All but `/ssh` take `Authorization: Bearer <JWT>` or a one-time ticket. `/ssh` takes no token, as OpenSSH checks the key of its user.
 

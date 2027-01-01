@@ -7,6 +7,7 @@ import {describe, it} from "node:test"
 import {WebSocketServer} from "ws"
 import {resolveConfig} from "../build/config.ts"
 import {runCLI} from "../client/cli.ts"
+import {requestOf as inspectOf} from "../server/chrome/inspect-handler.ts"
 import {createFakeServer} from "../test-utils/fake-server.ts"
 import {type Values, CLICKABLE, ENDPOINTS, INPUTS, SELECTS, cliOf, endpointGroupsOf, endpointOfHash, endpointsFor, fieldsOf, hashOf, keyOf, optionsOf, requestOf} from "./api-endpoints.ts"
 
@@ -27,6 +28,20 @@ const VALUES: Values = {
 const INSPECT = {tab: VALUES.id, url: ["*/api/*", "*/login"], header: ["set-cookie"], query: ["*"], res: ["application/json", "text/*"], maxCount: 2, maxTime: 5000}
 
 describe(TITLE, () => {
+    it("sends no parameter that the server refuses, with every field filled", async () => {
+        const config = resolveConfig({apps: {chrome: {}, opencode: {}, vscode: {}}, terminal: {ssh: {}}}, "wayuse.config.ts")
+        const {fetch, jwt} = createFakeServer({config})
+        for (const endpoint of ENDPOINTS) {
+            const {method, path, body} = requestOf(endpoint, VALUES)
+            if (method === "WS") {
+                inspectOf(JSON.stringify(body), {idOf: (id: string) => id} as Parameters<typeof inspectOf>[1])
+                continue
+            }
+            const res = await fetch(new URL(path, "http://wayuse.test/"), {method, headers: {authorization: `Bearer ${jwt}`}, body: body && JSON.stringify(body)})
+            assert.doesNotMatch(await res.text(), /(Unknown|Missing) parameter/, `${method} ${path}`)
+        }
+    })
+
     it("puts the values into the path, and into the body as numbers where they are", () => {
         assert.deepEqual(requestOf(find("GET slot/:slot/capture.png"), VALUES), {method: "GET", path: "slot/HEADLESS-2/capture.png"})
         assert.deepEqual(requestOf(find("POST slot/:slot/click"), VALUES), {method: "POST", path: "slot/HEADLESS-2/click", body: {x: 100, y: 200, button: "ctrl+button1"}})
