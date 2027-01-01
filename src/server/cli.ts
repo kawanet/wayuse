@@ -4,11 +4,9 @@ import {readFileSync} from "node:fs"
 import type {ServerOptions} from "node:http"
 import {parseArgs} from "node:util"
 import {hasScreen} from "../config/features.ts"
-import {DEFAULT_AUDIENCE} from "../jwt/jwt-format.ts"
 import {parsePublicKey} from "../jwt/jwt-verify.ts"
 import {outputsProblemOf} from "../screen/outputs.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
-import {terminalProblemOf} from "../terminal/terminal-problem.ts"
 import {soleOptionOf} from "../utils/sole-option.ts"
 import {createApp, defaultVncPort} from "./app.ts"
 import {createAuthTickets} from "./auth/auth-ticket.ts"
@@ -28,11 +26,10 @@ const EXIT_USAGE = 2
 const STOP_TIMEOUT = 1000
 
 /**
- * Why a server is out of service: it was given a key and its image checks no token, or the other way round.
+ * Why a server is out of service: it was given no key to check tokens with.
  */
-export const keyProblemOf = (auth: boolean | undefined, key: string | undefined): string | undefined => {
-    if (auth === false && key) return "config.auth is false, and WAYUSE_JWT_PUBLIC_KEY is set: the image checks no token. Build it again, or leave the key out."
-    if (auth !== false && !key) return "WAYUSE_JWT_PUBLIC_KEY is not set: the image checks tokens. Give it the key, or build it with auth: false."
+export const keyProblemOf = (key: string | undefined): string | undefined => {
+    if (!key) return "WAYUSE_JWT_PUBLIC_KEY is not set. Give the server the public key that checks tokens."
 }
 
 /**
@@ -100,18 +97,14 @@ export const CLI: typeof declared.CLI = async ({args}) => {
         process.stderr.write(`@wayuse/server ${VERSION} http://localhost:${port}/ok\n`)
     })
 
-    // An image has to agree with itself and with the container it runs in. Nothing of the application is built: whoever asks gets the reason.
-    const problem = terminalProblemOf(config) ?? keyProblemOf(config.auth !== false, WAYUSE_JWT_PUBLIC_KEY) ?? screenOutputsProblemOf(hasScreen(config), WAYUSE_SCREEN_OUTPUTS)
+    // An image has to agree with the container it runs in. Nothing of the application is built: whoever asks gets the reason.
+    const problem = keyProblemOf(WAYUSE_JWT_PUBLIC_KEY) ?? screenOutputsProblemOf(hasScreen(config), WAYUSE_SCREEN_OUTPUTS)
     if (problem) {
         process.stderr.write(`${problem}\n`)
         return closed(listen(createUnavailableApp(problem, process.stderr).fetch))
     }
 
-    const publicKey = WAYUSE_JWT_PUBLIC_KEY ? parsePublicKey(WAYUSE_JWT_PUBLIC_KEY) : undefined
-    if (!publicKey) process.stderr.write("config.auth is false: HTTP APIs are open, JWT-protected WebSockets are disabled\n")
-
-    // auth false has no audience, nor does the configuration of an earlier build.
-    const auth = {publicKey, audience: (config.auth && config.auth.audience) || DEFAULT_AUDIENCE}
+    const auth = {publicKey: parsePublicKey(WAYUSE_JWT_PUBLIC_KEY!), audience: config.auth.audience}
     const tickets = createAuthTickets()
     const log = (message: string) => void process.stderr.write(`${message}\n`)
     const state = createServerState(log)

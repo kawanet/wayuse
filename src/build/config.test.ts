@@ -68,12 +68,6 @@ describe(TITLE, () => {
         assert.deepEqual(resolveConfig({apps: {chrome: {policies}}}, "wayuse.config.ts").apps.chrome?.policies, DEFAULT_POLICIES)
     })
 
-    it("opens the APIs for false alone", () => {
-        assert.equal(resolveConfig({auth: false}, "wayuse.config.ts").auth, false)
-        const auth = true as unknown as false
-        assert.deepEqual(resolveConfig({auth}, "wayuse.config.ts").auth, {audience: "wayuse"})
-    })
-
     it("takes the audience of a token from auth.audience", () => {
         assert.deepEqual(resolveConfig({}, "wayuse.config.ts").auth, {audience: "wayuse"})
         assert.deepEqual(resolveConfig({auth: {}}, "wayuse.config.ts").auth, {audience: "wayuse"})
@@ -98,7 +92,7 @@ describe(TITLE, () => {
         assert.deepEqual(resolveConfig({terminal: {exec: {}}}, "wayuse.config.ts").terminal, {exec: {}})
         const run = {bash: {command: "/usr/bin/bash"}, session: {command: "tmux attach || tmux", description: "Resume"}}
         assert.deepEqual(resolveConfig({terminal: {run}}, "wayuse.config.ts").terminal, {run})
-        assert.deepEqual(resolveConfig({auth: false, terminal: {ssh: {}}}, "wayuse.config.ts").terminal, {ssh: {}})
+        assert.deepEqual(resolveConfig({terminal: {ssh: {}}}, "wayuse.config.ts").terminal, {ssh: {}})
         assert.deepEqual(resolveConfig({terminal: {ssh: {inheritContext: false}}}, "wayuse.config.ts").terminal, {ssh: {}})
         assert.deepEqual(resolveConfig({terminal: {ssh: {inheritContext: true}}}, "wayuse.config.ts").terminal, {ssh: {inheritContext: true}})
         const terminal = null as unknown as undefined
@@ -185,16 +179,13 @@ describe(TITLE, () => {
         ["policies as the name of a file", {apps: {chrome: {policies: "./chrome-policies.json"}}}],
         ["an item of the desktop", {apps: {desktop: {packages: ["foot"]}}}],
         ["a desktop that is only said to be there", {apps: {desktop: true}}],
-        ["the desktop in an image that checks no token", {auth: false, apps: {desktop: {}}}],
         ["an item of Firefox", {apps: {firefox: {channel: "beta"}}}],
         ["policies of Firefox in a list", {apps: {firefox: {policies: ["DisableTelemetry"]}}}],
         ["a Firefox that is only said to be there", {apps: {firefox: true}}],
         ["an item of opencode", {apps: {opencode: {version: "2.6.7"}}}],
         ["an opencode that is only said to be there", {apps: {opencode: true}}],
-        ["opencode in an image that checks no token", {auth: false, apps: {opencode: {}}}],
         ["opencode in an image without the console", {console: false, apps: {opencode: {}}}],
         ["an item of VS Code", {apps: {vscode: {port: 8000}}}],
-        ["VS Code in an image that checks no token", {auth: false, apps: {vscode: {}}}],
         ["VS Code in an image without the console", {console: false, apps: {vscode: {}}}],
         ["a redir port that is not a number", {apps: {redir: {ports: {cdp: "127.0.0.1:9222"}}}}],
         ["a redir port below 1024", {apps: {redir: {ports: {80: "127.0.0.1:8080"}}}}],
@@ -241,11 +232,8 @@ describe(TITLE, () => {
         ["an authorizedKeys line that is not a public key", {terminal: {ssh: {authorizedKeys: [`${ED25519_LINE}\nnot a key`]}}}],
         ["an authorizedKeys key that was cut short", {terminal: {ssh: {authorizedKeys: [ED25519_LINE.replace(/.{8}( \S+)$/, "$1")]}}}],
         ["an authorizedKeys comment with a control character", {terminal: {ssh: {authorizedKeys: [`${ED25519_LINE}\x01`]}}}],
-        ["exec alongside SSH without tokens", {auth: false, terminal: {exec: {}, ssh: {}}}],
         ["a boolean exec", {terminal: {exec: true}}],
         ["an unknown exec item", {terminal: {exec: {shell: "bash"}}}],
-        ["exec without tokens", {auth: false, terminal: {exec: {}}}],
-        ["run without tokens", {auth: false, terminal: {run: {test: {command: "true"}}}}],
         ["a Chrome variable that the container sets itself", {apps: {chrome: {env: {PATH: "/usr/bin"}}}}],
         ["a Chrome variable of the image's sway", {apps: {chrome: {env: {WAYLAND_DISPLAY: "wayland-0"}}}}],
         ["a Chrome variable that the image always has", {apps: {chrome: {env: {LANG: "ja_JP.UTF-8"}}}}],

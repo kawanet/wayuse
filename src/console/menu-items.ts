@@ -14,10 +14,10 @@ interface Group {
     items: Item[]
 }
 
-export const menuItems = (config: Pick<WayuseClient.Config, "apps" | "auth" | "console" | "screen" | "terminal">, slots: {id: string}[], base: string): Group[] => {
+export const menuItems = (config: Pick<WayuseClient.Config, "apps" | "console" | "screen" | "terminal">, slots: {id: string}[], base: string): Group[] => {
     const desktop: Item[] = []
-    if (hasScreen(config)) desktop.push({title: "Screen Monitor", icon: "monitor", path: "monitor/"})
-    if (hasScreen(config) && config.auth !== false) {
+    if (hasScreen(config)) {
+        desktop.push({title: "Screen Monitor", icon: "monitor", path: "monitor/"})
         for (const {id} of slots) {
             desktop.push({title: id, icon: "screen", path: "desktop/#!?slot=" + encodeURIComponent(id), target: "vnc:" + base + id})
         }

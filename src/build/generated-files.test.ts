@@ -94,17 +94,15 @@ describe(TITLE, () => {
             return [...run.matchAll(/^ {4}-e (\w+) \\$/gm)].map(match => match[1])
         }
         assert.deepEqual(namesOf({}), ["WAYUSE_JWT_PUBLIC_KEY", "WAYUSE_SCREEN_OUTPUTS"])
-        assert.deepEqual(namesOf({auth: false}), ["WAYUSE_SCREEN_OUTPUTS"])
         assert.deepEqual(namesOf({screen: {outputs: 0}}), ["WAYUSE_JWT_PUBLIC_KEY"])
-        assert.deepEqual(namesOf({auth: false, screen: {outputs: 0}}), [])
         assert.match(generatedFilesOf(config)["compose.yml"]!, /^ {4}environment:\n {6}#.*\n {6}- "WAYUSE_JWT_PUBLIC_KEY"\n {6}- "WAYUSE_SCREEN_OUTPUTS"$/m)
     })
 
     it("gives an image without a screen neither a number of screens nor a size of /dev/shm", () => {
-        const resolved = resolveConfig({screen: {outputs: 0}, auth: false}, "wayuse.config.ts")
+        const resolved = resolveConfig({screen: {outputs: 0}}, "wayuse.config.ts")
         const docker = {ports: []}
         const compose = generatedFilesOf(resolved, {docker})["compose.yml"]!
-        assert.doesNotMatch(compose, /shm|environment|SCREEN/)
+        assert.doesNotMatch(compose, /shm|SCREEN/)
         const run = generatedFilesOf(resolved, {runner: "sh", docker})["docker-run.sh"]!
         assert.doesNotMatch(run, /shm|SCREEN/)
         // A blank line would end the command.
@@ -168,7 +166,7 @@ describe(TITLE, () => {
     })
 
     it("gives docker run the variables compose.yml gives, and the arguments ahead of the image", () => {
-        for (const input of [{apps: {chrome: {}}}, {auth: false}] as const) {
+        for (const input of [{apps: {chrome: {}}}, {screen: {outputs: 0}}] as const) {
             const resolved = resolveConfig(input, "wayuse.config.ts")
             const composed = [...generatedFilesOf(resolved)["compose.yml"]!.matchAll(/^ {6}- "(WAYUSE_\w+)"$/gm)].map(match => match[1])
             const run = generatedFilesOf(resolved, {runner: "sh"})["docker-run.sh"]!

@@ -56,7 +56,7 @@ const headerOf = (config: Resolved): string =>
 
 // Without docker.env, the server of the image takes what it reads from the host. A name it would refuse is left out.
 const defaultEnvOf = (config: Resolved) => ({
-    ...(config.auth !== false && {WAYUSE_JWT_PUBLIC_KEY: true}),
+    WAYUSE_JWT_PUBLIC_KEY: true,
     ...(hasScreen(config) && {WAYUSE_SCREEN_OUTPUTS: true}),
 })
 

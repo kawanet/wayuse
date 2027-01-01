@@ -10,12 +10,8 @@ import {TICKET_TTL, ticketProtocolsOf} from "./auth-ticket.ts"
 export const createAuthApp = (deps: ServerDeps): Hono<AuthEnv> => {
     const app = new Hono<AuthEnv>()
 
-    // Without the check there are no claims, and a token that comes anyway is not read.
-    app.get("/auth/me", c => c.json({me: c.get("jwt") ?? {}}))
-
-    if (deps.config.auth !== false) {
-        app.post("/auth/ticket", c => c.json({protocols: ticketProtocolsOf(deps.tickets.issue()), expires_in: TICKET_TTL} satisfies WayuseClient.AuthTicket))
-    }
+    app.get("/auth/me", c => c.json({me: c.get("jwt")}))
+    app.post("/auth/ticket", c => c.json({protocols: ticketProtocolsOf(deps.tickets.issue()), expires_in: TICKET_TTL} satisfies WayuseClient.AuthTicket))
 
     return app
 }

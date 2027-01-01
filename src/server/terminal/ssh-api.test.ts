@@ -104,11 +104,6 @@ describe(TITLE, () => {
 
         assert.equal((await sshServer(homeDir).post(body, "")).status, 401)
 
-        const open = createFakeServer({config: resolveConfig({auth: false, terminal: {ssh: {}}}, "wayuse.config.ts"), homeDir})
-        const refused = await open.fetch(url, init)
-        assert.equal(refused.status, 404)
-        assert.deepEqual(await refused.json(), {error: {message: "Not available with auth: false"}})
-
         const without = createFakeServer({homeDir})
         assert.equal((await without.fetch(url, {...init, headers: {...init.headers, authorization: `Bearer ${without.jwt}`}})).status, 404)
         await assert.rejects(stat(join(homeDir, ".ssh")), {code: "ENOENT"})

@@ -88,9 +88,7 @@ export const endpointsFor = (config: WayuseClient.Config): Endpoint[] => ENDPOIN
     if (endpoint.app && !config.apps[endpoint.app]) return false
     // sway has the screens and the clipboard, so neither is in an image without a screen.
     if (!hasScreen(config) && (endpoint.path.startsWith("slot/") || endpoint.path === "clipboard")) return false
-    // Adding an SSH key, issuing a WebSocket ticket and using one are refused when tokens are disabled.
-    if (endpoint.path === "ssh/authorized_keys" && (!hasSsh(config) || config.auth === false)) return false
-    if ((endpoint.path === "auth/ticket" || endpoint.method === "WS") && config.auth === false) return false
+    if (endpoint.path === "ssh/authorized_keys" && !hasSsh(config)) return false
     return true
 })
 
