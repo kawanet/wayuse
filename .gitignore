@@ -27,6 +27,7 @@ CLAUDE.local.md
 browser/tests
 builder/tests
 dist
+docker/wayuse
 node_modules
 nohup.out
 npm-debug.log*
