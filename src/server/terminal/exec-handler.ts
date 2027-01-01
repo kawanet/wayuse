@@ -6,6 +6,9 @@ import {sizeOf} from "../../api/exec-protocol.ts"
 import type {AuthOptions} from "../../jwt/jwt-verify.ts"
 import type {AuthTickets} from "../auth/auth-ticket.ts"
 import {createWss, refusalOf, refuse} from "../auth/auth-upgrade.ts"
+import {HttpError} from "../http-error.ts"
+import {type RulesOf, checkParams} from "../utils/check-params.ts"
+import {closeReasonOf} from "../utils/close-reason.ts"
 import {keepAlive} from "../utils/keep-alive.ts"
 import {runWithPipes} from "./exec-pipes.ts"
 import {type ExecRunOptions, failureOf} from "./exec-run.ts"
@@ -20,20 +23,30 @@ export interface ExecHandlerOptions extends ExecRunOptions {
     keepAliveMsec?: number
 }
 
+const EXEC = {
+    command: true,
+    cwd: false,
+    tty: false,
+} as const satisfies RulesOf<ExecRequest>
+
+const RUN = {run: true, tty: true} as const satisfies RulesOf<WayuseClient.RunRequest>
+
 // A NUL would make spawn() throw, and an empty name names no file. A size no terminal can have is refused as well.
-const requestOf = (text: string, commands: ExecHandlerOptions["run"]): ExecRequest | "Unknown command name" | undefined => {
+// A string is the reason to tell the client, and undefined is a message with no reason of its own.
+const requestOf = (text: string, commands: ExecHandlerOptions["run"]): ExecRequest | string | undefined => {
     try {
-        const {command, cwd, tty, run} = JSON.parse(text) as Partial<ExecRequest & WayuseClient.RunRequest>
+        const message: Record<string, unknown> = {...JSON.parse(text)}
         if (commands) {
+            const {run, tty} = checkParams(message, RUN)
             const size = sizeOf(tty)
-            if (!size || command !== undefined || cwd !== undefined || typeof run !== "string") return
+            if (!size || typeof run !== "string") return
             if (!Object.hasOwn(commands, run)) return "Unknown command name"
             const line = commands[run]!.command
             // A simple absolute path needs no interpreter waiting for it to exit.
             const argv = /^\/[a-zA-Z0-9_./+-]+$/.test(line) ? [line] : ["/bin/sh", "-c", line]
             return {command: argv, tty: size}
         }
-        if (run !== undefined) return
+        const {command, cwd, tty} = checkParams(message, EXEC)
         if (!Array.isArray(command) || !command[0] || !command.every(arg => typeof arg === "string" && !arg.includes("\0"))) return
         // As docker exec takes its --workdir, the directory is an absolute path.
         if (cwd != null && (typeof cwd !== "string" || !cwd.startsWith("/") || cwd.includes("\0"))) return
@@ -41,8 +54,9 @@ const requestOf = (text: string, commands: ExecHandlerOptions["run"]): ExecReque
         if (tty == null) return request
         const size = sizeOf(tty)
         if (size) return {...request, tty: size}
-    } catch {
-        // not JSON, or not an object
+    } catch (error) {
+        // Anything else is not JSON.
+        if (error instanceof HttpError) return error.message
     }
 }
 
@@ -70,7 +84,7 @@ export const createExecHandler = async ({auth, tickets, keepAliveMsec, run, ...o
             ws.once("message", (data, isBinary) => {
                 const request = isBinary ? undefined : requestOf(String(data), run)
                 if (!request) return ws.close(1008, "Invalid request")
-                if (typeof request === "string") return ws.close(1008, request)
+                if (typeof request === "string") return ws.close(1008, closeReasonOf(request))
                 const {command, tty} = request
                 if (!tty) return runWithPipes(ws, request, options)
                 if (!(pty instanceof Error)) return pty.runWithPty(ws, request, tty, options)

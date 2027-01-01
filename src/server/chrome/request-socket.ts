@@ -5,6 +5,7 @@ import type {AuthOptions} from "../../jwt/jwt-verify.ts"
 import type {AuthTickets} from "../auth/auth-ticket.ts"
 import {createWss, refusalOf, refuse} from "../auth/auth-upgrade.ts"
 import {HttpError} from "../http-error.ts"
+import {closeReasonOf} from "../utils/close-reason.ts"
 import {keepAlive} from "../utils/keep-alive.ts"
 
 export interface RequestSocketOptions {
@@ -14,9 +15,6 @@ export interface RequestSocketOptions {
     /** The milliseconds between the pings of each WebSocket. */
     keepAliveMsec?: number
 }
-
-// A WebSocket takes a reason of up to 123 bytes, and a character cut in two grows by up to two bytes.
-const reasonOf = (error: Error): string => Buffer.from(error.message).subarray(0, 120).toString()
 
 /** The first message as JSON, whatever it has. */
 export const requestBodyOf = (text: string): Record<string, unknown> => {
@@ -50,7 +48,7 @@ export const createRequestSocket = (name: string, {auth, tickets, log, keepAlive
                     // A request that is wrong is the client's to mend, and the rest is on this side.
                     const wrong = error instanceof HttpError && error.status < 500
                     if (!wrong) log(`${name} ${error}`)
-                    ws.close(wrong ? 1008 : 1011, reasonOf(error as Error))
+                    ws.close(wrong ? 1008 : 1011, closeReasonOf((error as Error).message))
                 }
             })
         })

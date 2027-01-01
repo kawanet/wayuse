@@ -100,10 +100,10 @@ describe(TITLE, () => {
     })
 
     it("rejects requests sent to the other endpoint", async () => {
-        const invalid = {code: 1008, reason: "Invalid request"}
-        assert.deepEqual((await exec({run: "ok", tty: TTY})).close, invalid)
-        assert.deepEqual((await exec({command: ["true"], tty: TTY}, "run")).close, invalid)
-        assert.deepEqual((await exec({run: "ok", command: ["true"], tty: TTY})).close, invalid)
+        const unknown = (name: string) => ({code: 1008, reason: `Unknown parameter: ${name}`})
+        assert.deepEqual((await exec({run: "ok", tty: TTY})).close, unknown("run"))
+        assert.deepEqual((await exec({command: ["true"], tty: TTY}, "run")).close, unknown("command"))
+        assert.deepEqual((await exec({run: "ok", command: ["true"], tty: TTY})).close, unknown("run"))
     })
 
     it("resolves names to executable paths or shell lines on the server", async () => {
@@ -116,8 +116,15 @@ describe(TITLE, () => {
         for (const run of ["unknown", "constructor", "__proto__"]) {
             assert.deepEqual((await exec({run, tty: TTY}, "run")).close, {code: 1008, reason: "Unknown command name"})
         }
-        for (const request of [{run: "ok"}, {run: "unknown", tty: {}}, {run: 1, tty: TTY}, {run: "ok", tty: TTY, command: ["true"]}, {run: "ok", tty: TTY, cwd: "/"}]) {
-            assert.deepEqual((await exec(request, "run")).close, {code: 1008, reason: "Invalid request"})
+        const refusals: [unknown, string][] = [
+            [{run: "ok"}, "Missing parameter: tty"],
+            [{run: "unknown", tty: {}}, "Invalid request"],
+            [{run: 1, tty: TTY}, "Invalid request"],
+            [{run: "ok", tty: TTY, command: ["true"]}, "Unknown parameter: command"],
+            [{run: "ok", tty: TTY, cwd: "/"}, "Unknown parameter: cwd"],
+        ]
+        for (const [request, reason] of refusals) {
+            assert.deepEqual((await exec(request, "run")).close, {code: 1008, reason})
         }
     })
 
