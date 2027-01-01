@@ -25,7 +25,7 @@ describe(TITLE, () => {
     }
 
     it("tells the start first, and ends as the tab closes", async t => {
-        const {started, received, closed, closeTab, sent, connections} = await setup(t, {tab: TAB.id})
+        const {started, received, closed, closeTab, sent, sessions} = await setup(t, {tab: TAB.id})
         await started()
         const [{time, ...start}] = received as [Message]
         assert.deepEqual(start, {no: 0, start: {url: "https://example.com/login?", query: []}})
@@ -34,8 +34,7 @@ describe(TITLE, () => {
         closeTab()
         assert.equal(await closed, "1000")
         assert.deepEqual((received.at(-1) as Message).end, {reason: "detachedFromTarget, 0/0 requests"})
-        await waitFor(() => connections() === 0)
-        assert.equal(connections(), 0)
+        assert.equal(sessions(), 0)
     })
 
     it("sends no header, no query and no body that is not asked for", async t => {
@@ -134,7 +133,7 @@ describe(TITLE, () => {
     })
 
     it("ends at the last of the responses asked for, and counts a failure too", async t => {
-        const {started, received, closed, request, response, event, connections} = await setup(t, {tab: TAB.id, url: ["*/api/*"], maxTime: 60000, maxCount: 3})
+        const {started, received, closed, request, response, event, sessions} = await setup(t, {tab: TAB.id, url: ["*/api/*"], maxTime: 60000, maxCount: 3})
         await started()
         request("other", 1, "GET", "https://example.com/other")
         response("other", 2)
@@ -151,8 +150,8 @@ describe(TITLE, () => {
         assert.deepEqual(answers.map(({no, failure}) => [no, failure]), [[3, undefined], [3, "net::ERR_ABORTED"], [2, "net::ERR_FAILED"], [5, undefined]])
         // C and E are not among them, as neither was printed before the last response.
         assert.deepEqual((received.at(-1) as Message).end, {reason: "max-count 3, 3/4 requests"})
-        await waitFor(() => connections() === 0)
-        assert.equal(connections(), 0)
+        await waitFor(() => sessions() === 0)
+        assert.equal(sessions(), 0)
     })
 
     it("waits for the body of the last response, and sends nothing of the others", async t => {
@@ -180,13 +179,14 @@ describe(TITLE, () => {
         assert.deepEqual((received as Message[]).flatMap(({no, response}) => (response ? [[no, response.status]] : [])), [[1, 302], [2, 200]])
     })
 
-    it("lets Chrome go as the client leaves", async t => {
-        const {started, ws, connections, lines} = await setup(t, {tab: TAB.id})
+    it("lets the tab go as the client leaves", async t => {
+        const {started, ws, sessions, sent, lines} = await setup(t, {tab: TAB.id})
         await started()
-        assert.equal(connections(), 1)
+        assert.equal(sessions(), 1)
         ws.close()
-        await waitFor(() => connections() === 0)
-        assert.equal(connections(), 0)
+        await waitFor(() => sessions() === 0)
+        assert.equal(sessions(), 0)
+        assert.ok(sent.includes("page Network.disable"))
         assert.deepEqual(lines, [])
     })
 

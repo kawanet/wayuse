@@ -27,7 +27,7 @@ describe(TITLE, () => {
         request("B", 3, "GET", "https://example.com/gone")
         response("B", 4)
         event("Network.loadingFinished", {requestId: "B"}, "page")
-        await waitFor(() => /0002 < \(no body\)/.test(lines().join("\n")))
+        await waitFor(() => /0001 < \(saved/.test(lines().join("\n")) && /0002 < \(no body\)/.test(lines().join("\n")))
         closeTab()
         assert.equal(await code, 0)
         assert.deepEqual(lines().filter(line => / 0001 /.test(line)), [

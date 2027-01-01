@@ -1,8 +1,9 @@
 import {HttpError} from "../http-error.ts"
 import {withTimeout} from "../utils/with-timeout.ts"
-import {type CDP, checkTarget, withCDP} from "./cdp.ts"
+import type {CDP} from "./cdp.ts"
 import type {ClickRequest, Point} from "./chrome-request.ts"
 import {type Rect, readRect} from "./selector.ts"
+import type {SharedCDP} from "./shared-cdp.ts"
 
 // The pause between move, press and release: the default of xdotool's --delay.
 const CLICK_DELAY = 12
@@ -53,13 +54,5 @@ export const clickPage = async (cdp: CDP, sessionId: string, targetId: string, {
 /**
  * Clicks the tab's page. It reaches the page alone, and moves neither sway's focus nor its pointer.
  */
-export const clickChromeTab = (cdpOrigin: string, targetId: string, request: ClickRequest): Promise<void> => withCDP(cdpOrigin, async cdp => {
-    await checkTarget(cdp, targetId)
-
-    const {sessionId} = await cdp.send("Target.attachToTarget", {targetId, flatten: true})
-    try {
-        await withTimeout(clickPage(cdp, sessionId, targetId, request), INPUT_TIMEOUT, `Click timed out: ${targetId}`)
-    } finally {
-        await cdp.send("Target.detachFromTarget", {sessionId})
-    }
-})
+export const clickChromeTab = (chrome: SharedCDP, targetId: string, request: ClickRequest): Promise<void> => chrome.withSession(targetId, tab =>
+    withTimeout(clickPage(tab, tab.sessionId, targetId, request), INPUT_TIMEOUT, `Click timed out: ${targetId}`))

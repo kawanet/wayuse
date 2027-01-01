@@ -55,8 +55,8 @@ export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpO
     const run = hasRun(config) && await createExecHandler({...options, run: config.terminal.run})
     // Imported only in an image with Chrome, as apps-api.ts does for /app/chrome/.
     const devtools = hasChrome(config) && (await import("./chrome/devtools-proxy.ts")).createDevtoolsProxy({auth, tickets, cdpOrigin, log})
-    const deps = {exec: swayExec, runtimeDir, cdpOrigin, log, ...(state ?? createServerState(log))}
-    const inspect = hasChrome(config) && (await import("./chrome/inspect-handler.ts")).createInspectHandler({auth, tickets, cdpOrigin, names: deps.names, log, keepAliveMsec})
+    const deps = {exec: swayExec, runtimeDir, log, ...(state ?? createServerState(log, cdpOrigin))}
+    const inspect = hasChrome(config) && (await import("./chrome/inspect-handler.ts")).createInspectHandler({auth, tickets, chrome: deps.chrome, names: deps.names, log, keepAliveMsec})
     const hold = hasChrome(config) && (await import("./chrome/hold-handler.ts")).createHoldHandler({config, deps, auth, tickets, log, keepAliveMsec})
 
     return (req: IncomingMessage, socket: Duplex, head: Buffer): void => {

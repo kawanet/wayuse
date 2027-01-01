@@ -1,7 +1,7 @@
 import type {WayuseClient} from "wayuse"
 import {HttpError} from "../http-error.ts"
 import {withTimeout} from "../utils/with-timeout.ts"
-import {checkTarget, withCDP} from "./cdp.ts"
+import type {SharedCDP} from "./shared-cdp.ts"
 
 type Result = WayuseClient.ChromeEvaluateResult
 
@@ -33,13 +33,10 @@ export const exceptionMessageOf = ({text, exception, lineNumber, columnNumber}: 
 /**
  * Evaluates an expression in the tab's page as a user gesture, so that play() and window.open() are let through.
  */
-export const evaluateChromeTab = (cdpOrigin: string, targetId: string, expression: string): Promise<Result> => withCDP(cdpOrigin, async cdp => {
-    await checkTarget(cdp, targetId)
-
-    const {sessionId} = await cdp.send("Target.attachToTarget", {targetId, flatten: true})
-    // By value: the connection ends with this call, and a reference to an object would not outlive it.
+export const evaluateChromeTab = (chrome: SharedCDP, targetId: string, expression: string): Promise<Result> => chrome.withSession(targetId, async tab => {
+    // By value: the session may end with this call, and a reference to an object would not outlive it.
     const params = {expression, awaitPromise: true, returnByValue: true, userGesture: true}
-    const evaluate = cdp.send<{result: Result, exceptionDetails?: ExceptionDetails}>("Runtime.evaluate", params, sessionId)
+    const evaluate = tab.send<{result: Result, exceptionDetails?: ExceptionDetails}>("Runtime.evaluate", params, tab.sessionId)
     const {result, exceptionDetails} = await withTimeout(evaluate, EVALUATE_TIMEOUT, `Evaluate timed out: ${targetId}`)
 
     // To CDP an exception is a success, and to the caller it is a wrong request.

@@ -2,16 +2,17 @@ import type {WayuseClient} from "wayuse"
 import type {CDP} from "./cdp.ts"
 
 type Kind = WayuseClient.ChromeContext
+type Sender = Pick<CDP, "send">
 
 export interface BrowserContexts {
     /** Makes a context for one window alone. opened() follows once its first tab is there. */
-    create(cdp: CDP): Promise<string>
+    create(cdp: Sender): Promise<string>
     opened(browserContextId: string): void
-    dispose(cdp: CDP, browserContextId: string): Promise<void>
+    dispose(cdp: Sender, browserContextId: string): Promise<void>
     /** Disposes the temporary contexts left without a tab: Chrome keeps a context when its window closes. */
-    sweep(cdp: CDP): Promise<void>
+    sweep(cdp: Sender): Promise<void>
     /** Tells the default context, one this server made, and any other, such as an incognito window opened by hand. */
-    kindOf(cdp: CDP): Promise<(browserContextId: string) => Kind>
+    kindOf(cdp: Sender): Promise<(browserContextId: string) => Kind>
 }
 
 /**
@@ -23,7 +24,7 @@ export const createBrowserContexts = (log: (message: string) => void): BrowserCo
     // Between create() and opened() a context has no tab yet, and a sweep must not take it for an empty one.
     const opening = new Set<string>()
 
-    const dispose = async (cdp: CDP, browserContextId: string): Promise<void> => {
+    const dispose = async (cdp: Sender, browserContextId: string): Promise<void> => {
         // Forgotten even if Chrome cannot dispose it, which happens after Chrome itself was restarted.
         temporary.delete(browserContextId)
         opening.delete(browserContextId)
@@ -32,7 +33,7 @@ export const createBrowserContexts = (log: (message: string) => void): BrowserCo
     }
 
     return {
-        // No disposeOnDetach: each API call closes its connection, which would take the window with it.
+        // No disposeOnDetach: it would take the window along as the connection goes.
         create: async cdp => {
             const {browserContextId} = await cdp.send<{browserContextId: string}>("Target.createBrowserContext")
             temporary.add(browserContextId)

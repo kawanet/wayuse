@@ -64,7 +64,7 @@ export const createHoldServer = async (t: TestContext, answers: Answers = {}) =>
     const pair = generateKeyPair()
     const lines: string[] = []
     const log = (line: string) => void lines.push(line)
-    const state = createServerState(log)
+    const state = createServerState(log, chrome.cdpOrigin)
     const {server, origin} = await listen(await createUpgradeHandler({
         auth: {publicKey: parsePublicKey(pair.publicKey), audience: "wayuse"},
         config: resolveConfig({apps: {chrome: {devices: DEVICES}}}, "wayuse.config.ts"),
@@ -92,8 +92,8 @@ export const createHoldServer = async (t: TestContext, answers: Answers = {}) =>
         opened: () => title != null,
         /** When the server opened its tabs. */
         times: state.opened,
-        /** The tabs that the server has on its list. */
-        holds: state.holds,
+        /** The sizes of the tabs that are held with one. */
+        viewports: state.viewports,
         names: state.names,
         /** What the server runs for each held window as it stops. */
         stops: state.holdStops,

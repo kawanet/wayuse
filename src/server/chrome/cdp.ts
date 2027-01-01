@@ -34,18 +34,6 @@ export const connectCDP = async (origin: string, onClose?: () => void): Promise<
     return createCDP(ws)
 }
 
-/**
- * Connects for the length of fn. Each API call has a connection of its own, so none outlives its request.
- */
-export const withCDP = async <T>(origin: string, fn: (cdp: CDP) => Promise<T>): Promise<T> => {
-    const cdp = await connectCDP(origin)
-    try {
-        return await fn(cdp)
-    } finally {
-        cdp.close()
-    }
-}
-
 /** Refuses an id that is not a page's, before anything is sent to that target. */
 export const checkTarget = async (cdp: CDP, targetId: string): Promise<void> => {
     const {targetInfos} = await cdp.send<{targetInfos: {targetId: string, type: string}[]}>("Target.getTargets")

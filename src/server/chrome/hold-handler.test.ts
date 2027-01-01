@@ -19,10 +19,11 @@ describe(TITLE, () => {
         ws.on("message", data => received.push(JSON.parse(String(data))))
         const closed = new Promise<string>(resolve => ws.once("close", (code, reason) => resolve(`${code} ${reason}`.trimEnd())))
         ws.once("open", () => ws.send(typeof first === "string" ? first : JSON.stringify(first)))
-        // Chrome has let its window go, and so has the server every connection.
+        // Chrome has let its window go, and so has the server all that it had of it.
         const gone = async () => {
-            await waitFor(() => !chrome.opened() && chrome.connections() === 0)
-            assert.deepEqual([chrome.opened(), chrome.connections(), chrome.holds.size, chrome.stops.size], [false, 0, 0, 0])
+            await waitFor(() => !chrome.opened() && !chrome.sessions() && !chrome.stops.size)
+            assert.deepEqual([chrome.opened(), chrome.sessions(), chrome.viewports.size, chrome.stops.size], [false, 0, 0, 0])
+            assert.ok(chrome.connections() <= 1)
         }
         return {...chrome, ws, received, closed, gone, started: () => waitFor(() => received.length > 0)}
     }
@@ -111,10 +112,9 @@ describe(TITLE, () => {
     })
 
     it("stops with the tab closed, where the client left as the window opened", async t => {
-        const {ws, stop, connections, gone} = await setupOpening(t)
+        const {ws, closed, stop, gone} = await setupOpening(t)
         ws.close()
-        // The hold has dropped its own connection, and the open still has one.
-        await waitFor(() => connections() === 1)
+        await closed
         await stop()
         await gone()
     })
@@ -196,21 +196,17 @@ describe(TITLE, () => {
                 return {}
             },
         }
-        const {started, sent, holds, ws, gone} = await setup(t, {url: URL, device: "phone"}, answers)
+        const {started, sent, viewports, sessions, ws, gone} = await setup(t, {url: URL, device: "phone"}, answers)
         await started()
         assert.deepEqual(set, {
             layout: {width: 393, height: 852, deviceScaleFactor: 2, mobile: true},
             userAgent: {userAgent: "Mozilla/5.0 (iPhone)", platform: "iPhone"},
         })
-        // Set again once the server has let go of the session that found the tab, for navigator.platform.
-        const overrides = sent.flatMap((line, i) => line === "page Emulation.setUserAgentOverride" ? [i] : [])
-        assert.equal(overrides.length, 2)
-        assert.ok(overrides[1]! > sent.lastIndexOf("- Target.getTargets"))
-        // The session that navigates is there before the one of the device, or the first page would not have its platform.
-        assert.equal(sent.slice(0, overrides[0]).filter(line => line === "- Target.attachToTarget").length, 2)
+        // Chrome puts navigator.platform back to its own as any session leaves the tab, so there is this one alone.
+        assert.deepEqual([sessions(), sent.filter(line => /(attachTo|detachFrom)Target/.test(line))], [1, ["- Target.attachToTarget"]])
         // The window has the device's size too, though no screen may be that narrow.
         assert.deepEqual(sizes, [{windowId: 1, width: 393, height: 852}])
-        assert.deepEqual(holds.get(TAB_ID)?.viewport, {width: 393, height: 852})
+        assert.deepEqual(viewports.get(TAB_ID), {width: 393, height: 852})
         const order = ["Emulation.setUserAgentOverride", "Emulation.setDeviceMetricsOverride", "Page.navigate"].map(name => sent.indexOf(`page ${name}`))
         assert.deepEqual(order, [...order].sort((a, b) => a - b))
         assert.ok(order[0]! > 0)
@@ -241,11 +237,11 @@ describe(TITLE, () => {
                 return {}
             },
         }
-        const {started, sent, holds, ws, gone} = await setup(t, {url: URL, device: "language"}, answers)
+        const {started, sent, viewports, ws, gone} = await setup(t, {url: URL, device: "language"}, answers)
         await started()
         // An empty userAgent is Chrome's own.
         assert.deepEqual(set, [{userAgent: "", acceptLanguage: "ja,en"}])
-        assert.deepEqual([sent.filter(line => line.includes("setDeviceMetrics")), holds.size], [[], 0])
+        assert.deepEqual([sent.filter(line => line.includes("setDeviceMetrics")), viewports.size], [[], 0])
         ws.close()
         await gone()
     })

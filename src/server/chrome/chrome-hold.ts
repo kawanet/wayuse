@@ -1,23 +1,14 @@
 import type {WayuseClient} from "wayuse"
 import type {WebSocket} from "ws"
 import {HttpError} from "../http-error.ts"
-import {type CDP, connectCDP} from "./cdp.ts"
 import {closeChromeTab} from "./chrome-close.ts"
 import {openChromeTab} from "./chrome-open.ts"
 import type {OpenRequest} from "./chrome-request.ts"
 import {type ChromeDeps, findChromeTab} from "./chrome-tab.ts"
-import {hasMetrics, restorePlatform, setMetrics, setUserAgent} from "./device.ts"
+import {hasMetrics, setMetrics, setUserAgent} from "./device.ts"
 import {stoppingError} from "./hold-stops.ts"
 import type {TakenName} from "./tab-names.ts"
-import type {Shown} from "./viewport.ts"
-
-/** A device's layout, and the connection to Chrome that keeps it. */
-export interface ChromeHold {
-    cdp: CDP
-    sessionId: string
-    /** Present for a device that gives its size. */
-    viewport?: Shown
-}
+import type {TabSession} from "./tab-session.ts"
 
 export interface HoldRequest extends OpenRequest {
     /** The name of the tab. */
@@ -28,7 +19,7 @@ export interface HoldRequest extends OpenRequest {
 
 /**
  * Opens a window and sends its tab, and closes the window as the client leaves, the time is up or the tab closes.
- * The device lasts as long as the connection to Chrome that has set it.
+ * The device lasts as long as the session that has set it, so the hold keeps its share until the end.
  */
 export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequest): Promise<void> => {
     const {device = {}, maxTime} = request
@@ -51,9 +42,8 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         end = resolve
     })
 
-    const cdp = await connectCDP(deps.cdpOrigin, () => leave(new HttpError(503, "Chrome closed the connection")))
     let id: string | undefined
-    let page: string | undefined
+    let tab: TabSession | undefined
     let name: TakenName | undefined
     let timer: NodeJS.Timeout | undefined
 
@@ -61,27 +51,24 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
     const prepare = async (targetId: string): Promise<void> => {
         if (over) throw new Error("The client has left")
         id = targetId
-        const {sessionId} = await cdp.send<{sessionId: string}>("Target.attachToTarget", {targetId, flatten: true})
-        page = sessionId
-        cdp.on("Target.detachedFromTarget", params => params.sessionId === sessionId && end())
-        await setUserAgent(cdp, sessionId, device)
+        const {sessionId} = tab = await deps.chrome.attach(targetId, () => leave(new HttpError(503, "Chrome closed the connection")))
+        tab.on("Target.detachedFromTarget", params => params.sessionId === sessionId && end())
+        await setUserAgent(tab, device)
         if (!hasMetrics(device)) return
-        await setMetrics(cdp, sessionId, device)
+        await setMetrics(tab, sessionId, device)
         // What the client has left behind is taken off the list already.
         if (over) throw new Error("The client has left")
         const {width, height} = device
-        deps.holds.set(targetId, {cdp, sessionId, ...(width != null && {viewport: {width, height: height!}})})
+        if (width != null) deps.viewports.set(targetId, {width, height: height!})
     }
 
     const open = async (): Promise<void> => {
         const opened = await openChromeTab(deps, request, "add", prepare)
         if (over) return
         name?.assign(opened)
-        // It takes a session of its own to the tab.
-        const tab = await findChromeTab(deps, opened)
+        const found = await findChromeTab(deps, opened)
         if (over) return
-        await restorePlatform(cdp, page!, device)
-        ws.send(JSON.stringify(tab))
+        ws.send(JSON.stringify(found))
         if (maxTime) timer = setTimeout(() => end(), maxTime)
     }
 
@@ -107,14 +94,14 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         // Ahead of the close, so the next command can have the name at once.
         name?.release()
         if (id) {
-            deps.holds.delete(id)
+            deps.viewports.delete(id)
             // The tab is not read: a busy page would keep it open past the time the server has as it stops.
             await closeChromeTab(deps, id, {readState: false}).catch(error => {
                 // Whoever closed the tab first has ended this.
                 if (!(error instanceof HttpError && error.status === 404)) deps.log(`${id} ${error}`)
             })
         }
-        cdp.close()
+        tab?.close()
         // An open still under way closes the tab it has made, so stop() resolves only after it.
         void Promise.allSettled([opening]).then(() => {
             deps.holdStops.delete(stop)

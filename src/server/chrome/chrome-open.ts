@@ -5,11 +5,11 @@ import {clearSlot, getSlot} from "../slot/slot.ts"
 import {getSwayWindows, swayCommand} from "../sway/swaymsg.ts"
 import {waitFor} from "../utils/wait-for.ts"
 import {withTimeout} from "../utils/with-timeout.ts"
-import {connectCDP} from "./cdp.ts"
 import type {OpenRequest} from "./chrome-request.ts"
 import {type ChromeDeps, chromeWindowMark} from "./chrome-tab.ts"
 import {firstOf} from "./chrome-wait.ts"
 import {watchLifecycle} from "./page-lifecycle.ts"
+import type {TabSession} from "./tab-session.ts"
 
 // A server that holds back its answer would otherwise hold the request open. The same as the time an event has.
 const NAVIGATE_TIMEOUT = 10000
@@ -46,18 +46,19 @@ export const prepareSlot = async (deps: Pick<ServerDeps, "exec" | "runtimeDir" |
  */
 export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode: OpenMode, prepare?: (targetId: string) => Promise<void>): Promise<string> => {
     const {slot, url, width, height, wait} = request
-    const {exec, contexts, locks, log} = deps
+    const {exec, chrome, contexts, locks, log} = deps
 
     // sway tells this window from any other by a title no other has. A title set later reaches sway too late.
     const title = `wayuse-${randomUUID()}`
     const findWindow = async () => [...(await getSwayWindows(exec))].map(([output, list]) => ({output, w: list.find(w => w.name.startsWith(title))})).find(v => v.w)
 
     // The slot's queue is held only until the navigation starts, so a slow URL does not hold back what comes next.
-    const {cdp, sessionId, targetId, browserContextId, navigated, loaded} = await locks.withSlot(slot, async () => {
+    const {cdp, tab, targetId, browserContextId, navigated, loaded} = await locks.withSlot(slot, async () => {
         const placement = await prepareSlot(deps, request, mode)
-        const cdp = await connectCDP(deps.cdpOrigin)
+        const cdp = await chrome.connect()
         let browserContextId: string | undefined
         let targetId: string | undefined
+        let tab: TabSession | undefined
         try {
             await contexts.sweep(cdp)
             if (request.context === "temporary") browserContextId = await contexts.create(cdp)
@@ -82,21 +83,20 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
                 log(`${slot} open ${found.w!.id} ${url} appeared on ${found.output}`)
             })
 
-            const {sessionId} = await cdp.send("Target.attachToTarget", {targetId, flatten: true})
-            // After the attach above, as a navigation takes navigator.platform from the session that came last.
+            tab = await chrome.attach(targetId!)
             await prepare?.(targetId!)
-            const lifecycle = wait?.events.length ? await watchLifecycle(cdp, sessionId) : undefined
-            const navigated = cdp.send("Page.navigate", {url}, sessionId).catch(error => log(`${slot} ${error}`))
+            const lifecycle = wait?.events.length ? await watchLifecycle(tab, tab.sessionId) : undefined
+            const navigated = tab.send("Page.navigate", {url}, tab.sessionId).catch(error => log(`${slot} ${error}`))
 
             // Asked for as the navigation starts, so its time limit also covers a server that holds back its answer.
             const loaded = lifecycle?.loaded(wait!)
             loaded?.catch(() => undefined)
-            return {cdp, sessionId, targetId: targetId!, browserContextId, navigated, loaded}
+            return {cdp, tab, targetId: targetId!, browserContextId, navigated, loaded}
         } catch (error) {
+            tab?.close()
             // A half-opened window or context must not stay behind.
             if (targetId) await cdp.send("Target.closeTarget", {targetId}).catch(e => log(`${slot} ${e}`))
             if (browserContextId) await contexts.dispose(cdp, browserContextId)
-            cdp.close()
             throw error
         }
     })
@@ -104,8 +104,8 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
     try {
         // From here another request may close the window, and then there is nothing left to wait for.
         let closed = false
-        cdp.on("Target.detachedFromTarget", params => {
-            closed ||= params.sessionId === sessionId
+        tab.on("Target.detachedFromTarget", params => {
+            closed ||= params.sessionId === tab.sessionId
         })
 
         // The steps before the event end with its failure, at the time limit or as the tab closes. Without --wait this never settles.
@@ -114,12 +114,11 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
         await Promise.race([withTimeout(navigated, NAVIGATE_TIMEOUT, `Navigation timed out: ${url}`), failed])
 
         // The first page must not be reachable by the back button, and the history can be cut only once the URL is in it.
-        const committed = async () => closed || ((await cdp.send("Page.getNavigationHistory", {}, sessionId).catch(() => undefined))?.entries.length ?? 0) > 1
-        const reset = waitFor(committed, `History not committed: ${url}`).then(() => closed || cdp.send("Page.resetNavigationHistory", {}, sessionId)).catch(error => log(`${slot} ${error}`))
+        const committed = async () => closed || ((await tab.send("Page.getNavigationHistory", {}, tab.sessionId).catch(() => undefined))?.entries.length ?? 0) > 1
+        const reset = waitFor(committed, `History not committed: ${url}`).then(() => closed || tab.send("Page.resetNavigationHistory", {}, tab.sessionId)).catch(error => log(`${slot} ${error}`))
         await Promise.race([reset, failed])
         if (closed) return targetId
         await firstOf(loaded, wait?.msec)
-        await cdp.send("Target.detachFromTarget", {sessionId}).catch(error => log(`${slot} ${error}`))
 
         // The answer should not carry the temporary title. A slow page is not waited for longer than asked.
         await waitFor(async () => !(await findWindow()), `Title not changed: ${url}`).catch(error => log(`${slot} ${error}`))
@@ -135,6 +134,6 @@ export const openChromeTab = async (deps: ChromeDeps, request: OpenRequest, mode
         await withTimeout(discard(), CLOSE_TIMEOUT, `Tab not discarded: ${targetId}`).catch(e => log(`${slot} ${e}`))
         throw error
     } finally {
-        cdp.close()
+        tab.close()
     }
 }
