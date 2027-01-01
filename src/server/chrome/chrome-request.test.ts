@@ -16,7 +16,7 @@ describe(TITLE, () => {
     })
 
     it("keeps what is given", () => {
-        const request = {url: "about:blank", slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary", replace: true, tab: "@phone"}
+        const request = {url: "about:blank", slot: "HEADLESS-2", width: 1024, height: 768, context: "temporary", replace: false, tab: "@phone"}
         assert.deepEqual(resolveOpenRequest(request, config), request)
     })
 
@@ -41,12 +41,13 @@ describe(TITLE, () => {
         for (const name of ["phone", "@", "@a b", "@a/b", "@é", "0123456789ABCDEF0123456789ABCDEF", 1]) assert.throws(() => nameOf(name), status(400, /^Invalid tab: /), String(name))
     })
 
-    it("gives the window the size of the device, unless it has one of its own", () => {
+    it("gives the window the size of the device, unless it has one of its own or fills the screen", () => {
         const phone = {width: 393, height: 852, mobile: true}
         const withPhone = resolveConfig({apps: {chrome: {devices: {phone}}}}, "wayuse.config.ts")
         const url = "about:blank"
         assert.deepEqual(resolveOpenRequest({url, device: "phone"}, withPhone), {url, width: 393, height: 852, device: phone})
         assert.deepEqual(resolveOpenRequest({url, device: "phone", width: 800, height: 600}, withPhone), {url, width: 800, height: 600, device: phone})
+        assert.deepEqual(resolveOpenRequest({url, device: "phone", replace: true}, withPhone), {url, replace: true, device: phone})
         assert.throws(() => resolveOpenRequest({url, device: "tablet"}, withPhone), status(400, /^Unknown device: tablet$/))
     })
 
@@ -79,6 +80,10 @@ describe(TITLE, () => {
         assert.equal(resolveOpenRequest({url, width: 800, height: 900}, bounded).width, 800)
         assert.throws(() => resolveOpenRequest({url, width: 799, height: 768}, bounded), status(400, /^Invalid width: 799 \(800 to 1100\)/))
         assert.throws(() => resolveOpenRequest({url, width: 1024, height: 901}, bounded), status(400, /^Invalid height: 901 \(600 to 900\)/))
+    })
+
+    it("refuses a size for a window that fills the screen", () => {
+        for (const size of [{width: 800, height: 600}, {width: 800}, {height: 600}]) assert.throws(() => resolveOpenRequest({url: "about:blank", replace: true, ...size}, config), status(400, /^replace fills the screen/))
     })
 
     it("refuses a replace that is not a boolean", () => {

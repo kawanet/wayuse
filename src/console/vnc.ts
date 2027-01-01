@@ -39,7 +39,6 @@ const setState = (name: State, message: string = STATES[name].message ?? ""): vo
 }
 
 // A person who opens an empty screen wants something on it. A window opened meanwhile stays.
-// Without a size, the window fills the empty screen.
 const openIfEmpty = async (): Promise<void> => {
     const slot = await client.getSlot(SLOT)
     if (slot.sway.windows.length) return
