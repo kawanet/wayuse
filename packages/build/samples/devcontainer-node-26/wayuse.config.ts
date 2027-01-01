@@ -6,7 +6,6 @@ export default defineConfig({
         runner: "devcontainer",
     },
     docker: {
-        env: {WAYUSE_JWT_PUBLIC_KEY: true},
         from: "mcr.microsoft.com/devcontainers/javascript-node:26-trixie",
     },
     node: {

@@ -6,6 +6,8 @@
 import {defineConfig} from "@wayuse/build"
 import pkg from "./package.json" with {type: "json"}
 
+const RUNNER: "sh" | "compose" | "devcontainer" = process.env.WAYUSE_RUNNER as typeof RUNNER || "devcontainer"
+
 const ENABLE_CHROME = true
 const ENABLE_DESKTOP = false
 const ENABLE_FIREFOX = false
@@ -14,8 +16,8 @@ const ENABLE_VSCODE = false
 
 export default defineConfig({
     output: {
-        dir: ".devcontainer",
-        runner: "devcontainer",
+        dir: RUNNER === "devcontainer" ? ".devcontainer" : "docker/wayuse",
+        runner: RUNNER,
     },
     user: {
         name: "wayuse",
@@ -25,6 +27,8 @@ export default defineConfig({
         from: "node:26-trixie",
         env: {
             EDITOR: "vim",
+            WAYUSE_JWT_PUBLIC_KEY: true,
+            WAYUSE_SCREEN_OUTPUTS: true,
         },
         ports: [
             // wayuse
@@ -121,8 +125,5 @@ export default defineConfig({
     },
     devcontainer: {
         initializeCommand: "docker run --rm --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"${localWorkspaceFolder}:/w\" -w /w node:26-trixie sh -c 'SKIP_CLEAN=YES npm install && npx wayuse build'",
-        containerEnv: {
-            WAYUSE_JWT_PUBLIC_KEY: "${localEnv:WAYUSE_JWT_PUBLIC_KEY}",
-        },
     },
 })

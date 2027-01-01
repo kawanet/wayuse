@@ -24,7 +24,7 @@ const runArgsOf = (config: Resolved, options: BuildOptions): string[] => {
     if (uts) args.push(`--uts=${uts}`)
     args.push(...volumes.map(volume => `--volume=${rebaseOf(options)(volume)}`))
     // Not containerEnv, whose values show in the arguments of docker.
-    args.push(...passedOf(options).flatMap(name => ["-e", name]))
+    args.push(...passedOf(config, options).flatMap(name => ["-e", name]))
     return args
 }
 
@@ -57,5 +57,7 @@ export const devcontainerOf = (config: Resolved, options: BuildOptions = {}): st
         mounts: mountsOf(config, options),
         ...options.devcontainer,
     }
-    return `${headerOf(config)}\n${JSON.stringify(json, null, 2)}\n`
+    const header = headerOf(config)
+    const body = JSON.stringify(json, null, 2).replace(/(\n +"-e",)\n +(")/gs, "$1 $2")
+    return `${header}\n${body}\n`
 }

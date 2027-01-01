@@ -10,7 +10,9 @@
     "--add-host=host.docker.internal:host-gateway",
     "--hostname=wayuse-workspace",
     "--volume=${localWorkspaceFolder}/packages/server:/opt/wayuse/node_modules/@wayuse/server:ro",
-    "--volume=${localWorkspaceFolder}/packages/wayuse:/opt/wayuse/node_modules/wayuse:ro"
+    "--volume=${localWorkspaceFolder}/packages/wayuse:/opt/wayuse/node_modules/wayuse:ro",
+    "-e", "WAYUSE_JWT_PUBLIC_KEY",
+    "-e", "WAYUSE_SCREEN_OUTPUTS"
   ],
   "appPort": [
     "127.0.0.1:9580:9580"
@@ -20,8 +22,5 @@
   "mounts": [
     "source=wayuse_home_wayuse,target=/home/wayuse,type=volume"
   ],
-  "initializeCommand": "docker run --rm --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"${localWorkspaceFolder}:/w\" -w /w node:26-trixie sh -c 'SKIP_CLEAN=YES npm install && npx wayuse build'",
-  "containerEnv": {
-    "WAYUSE_JWT_PUBLIC_KEY": "${localEnv:WAYUSE_JWT_PUBLIC_KEY}"
-  }
+  "initializeCommand": "docker run --rm --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"${localWorkspaceFolder}:/w\" -w /w node:26-trixie sh -c 'SKIP_CLEAN=YES npm install && npx wayuse build'"
 }

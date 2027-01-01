@@ -54,13 +54,19 @@ export const portsOf = (options: BuildOptions): string[] => options.docker?.port
 const headerOf = (config: Resolved): string =>
     `# ${generatedBy(config)}`
 
-/** The names of docker.env with true, whose values the host gives each container. */
-export const passedOf = ({docker}: BuildOptions): string[] =>
-    Object.entries(docker?.env ?? {}).filter(([, value]) => value === true).map(([name]) => name)
+// Without docker.env, the server of the image takes what it reads from the host. A name it would refuse is left out.
+const defaultEnvOf = (config: Resolved) => ({
+    ...(config.auth !== false && {WAYUSE_JWT_PUBLIC_KEY: true}),
+    ...(hasScreen(config) && {WAYUSE_SCREEN_OUTPUTS: true}),
+})
 
-const environmentOf = (options: BuildOptions): string => {
+/** The names of docker.env with true, whose values the host gives each container. */
+export const passedOf = (config: Resolved, {docker}: BuildOptions): string[] =>
+    Object.entries(docker?.env ?? defaultEnvOf(config)).filter(([, value]) => value === true).map(([name]) => name)
+
+const environmentOf = (config: Resolved, options: BuildOptions): string => {
     // Quoted, as YAML reads a name such as TRUE or NULL as its own value.
-    const lines = passedOf(options).map(name => `      - ${JSON.stringify(name)}`)
+    const lines = passedOf(config, options).map(name => `      - ${JSON.stringify(name)}`)
     if (!lines.length) return ""
     return ["    environment:", "      # The values come from the shell or from the file of --env-file.", ...lines].join("\n")
 }
@@ -123,7 +129,7 @@ ${shmLineOf(config, options) || "↵"}
       # A server on this host is http://host.docker.internal:<port>/
       - "${HOST_GATEWAY}"
 ${portLinesOf(config, options) || "↵"}
-${environmentOf(options) || "↵"}
+${environmentOf(config, options) || "↵"}
     volumes:
       - "${volumeKeyOf(config)}:${homeOf(config.user)}"
 ${bindLinesOf(options) || "↵"}

@@ -54,7 +54,7 @@ Start from [the quickstart sample](samples/quickstart/wayuse.config.ts) or custo
 | Feature | Example |
 |---|---|
 | Base image | `docker: {from: "debian:trixie"}` |
-| Environment variables | `docker: {env: {EDITOR: "vim"}}` |
+| Environment variables | `docker: {env: {EDITOR: "vim", WAYUSE_JWT_PUBLIC_KEY: true, WAYUSE_SCREEN_OUTPUTS: true}}` |
 | Persistent home | `docker: {homeVolume: "myproject_home"}` |
 | Start in the project | `docker: {workspaceFolder: "/workspaces/myproject"}` |
 | Host files | `docker: {volumes: ["./downloads:/home/wayuse/Downloads"]}` |

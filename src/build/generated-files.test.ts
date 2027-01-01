@@ -81,8 +81,23 @@ describe(TITLE, () => {
     })
 
     it("passes nothing on without a name with true", () => {
-        assert.doesNotMatch(generatedFilesOf(config)["compose.yml"]!, /environment:/)
-        assert.doesNotMatch(generatedFilesOf(config, {runner: "sh"})["docker-run.sh"]!, /^ {4}-e /m)
+        for (const env of [{}, {EDITOR: "vim"}] as Record<string, string>[]) {
+            const docker = {ports: [], env}
+            assert.doesNotMatch(generatedFilesOf(config, {docker})["compose.yml"]!, /environment:/)
+            assert.doesNotMatch(generatedFilesOf(config, {runner: "sh", docker})["docker-run.sh"]!, /^ {4}-e /m)
+        }
+    })
+
+    it("passes on what the server of the image takes, without docker.env", () => {
+        const namesOf = (input: Parameters<typeof resolveConfig>[0]): (string | undefined)[] => {
+            const run = generatedFilesOf(resolveConfig(input, "wayuse.config.ts"), {runner: "sh"})["docker-run.sh"]!
+            return [...run.matchAll(/^ {4}-e (\w+) \\$/gm)].map(match => match[1])
+        }
+        assert.deepEqual(namesOf({}), ["WAYUSE_JWT_PUBLIC_KEY", "WAYUSE_SCREEN_OUTPUTS"])
+        assert.deepEqual(namesOf({auth: false}), ["WAYUSE_SCREEN_OUTPUTS"])
+        assert.deepEqual(namesOf({screen: {outputs: 0}}), ["WAYUSE_JWT_PUBLIC_KEY"])
+        assert.deepEqual(namesOf({auth: false, screen: {outputs: 0}}), [])
+        assert.match(generatedFilesOf(config)["compose.yml"]!, /^ {4}environment:\n {6}#.*\n {6}- "WAYUSE_JWT_PUBLIC_KEY"\n {6}- "WAYUSE_SCREEN_OUTPUTS"$/m)
     })
 
     it("gives an image without a screen neither a number of screens nor a size of /dev/shm", () => {
@@ -155,10 +170,10 @@ describe(TITLE, () => {
     it("gives docker run the variables compose.yml gives, and the arguments ahead of the image", () => {
         for (const input of [{apps: {chrome: {}}}, {auth: false}] as const) {
             const resolved = resolveConfig(input, "wayuse.config.ts")
-            const composed = [...generatedFilesOf(resolved)["compose.yml"]!.matchAll(/^ {6}(\w+): "\$\{\1:-.*\}"$/gm)].map(match => match[1])
+            const composed = [...generatedFilesOf(resolved)["compose.yml"]!.matchAll(/^ {6}- "(WAYUSE_\w+)"$/gm)].map(match => match[1])
             const run = generatedFilesOf(resolved, {runner: "sh"})["docker-run.sh"]!
             assert.deepEqual([...run.matchAll(/^ {4}-e (\w+) \\$/gm)].map(match => match[1]), composed)
-            for (const name of composed) assert.match(run, new RegExp(`^export ${name}=\\$\\{${name}:-".*"\\}$`, "m"))
+            assert.notEqual(composed.length, 0)
             assert.match(run, /\n {4}"\$@" \\\n {4}"\$WAYUSE_IMAGE"\n$/)
         }
         assert.match(generatedFilesOf(config, {runner: "sh"})["docker-build.sh"]!, /^exec docker build -t "\$WAYUSE_IMAGE" "\$@" "\$\(dirname "\$0"\)"$/m)
