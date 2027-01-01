@@ -98,7 +98,6 @@ The table shows the defaults before applying the sample configuration.
 | `screen.maxWidth`, `screen.maxHeight` | `1920`, `1920` | The largest size a client may resize a screen to. |
 | `screen.bgColor` | `"#94B5FF"` | The background color of every screen, in the form `"#RRGGBB"`. |
 | `packages` | `[]` | Additional apt packages, fonts among them. |
-| `auth` | tokens are checked | `false` allows anonymous HTTP access and disables JWT-protected WebSockets. |
 | `auth.audience` | `"wayuse"` | The `aud` a token must carry. |
 | `console` | in the image | `false` leaves the [console](console.md) out of the image. |
 | `console.vars` | `icon` and `title` | What the [console](console.md#icon-and-title)'s pages show as their icon and title. |

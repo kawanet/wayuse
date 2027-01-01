@@ -83,12 +83,6 @@ npx wayuse ssh-key add ~/.ssh/id_ed25519.pub
 It shows the key it added. If the key is there already, it stops with an error.
 This command sends your token over HTTP. Use it on the same machine, or over a connection you trust.
 
-With `auth: false` there is no token. Add the key from the Compose project instead.
-
-```sh
-docker compose exec -T wayuse sh -c 'umask 077; mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys' < ~/.ssh/id_ed25519.pub
-```
-
 Now connect. The user is `wayuse`, unless your configuration sets another `user.name`.
 
 ```sh

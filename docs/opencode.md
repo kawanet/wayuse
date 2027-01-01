@@ -10,7 +10,7 @@ export default defineConfig({
 })
 ```
 
-It needs [tokens](tokens.md) and the [console](console.md), so a build refuses it with `auth: false` or `console: false`.
+It needs the [console](console.md), so a build refuses it with `console: false`.
 
 ## OPEN IT
 

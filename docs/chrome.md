@@ -61,7 +61,6 @@ A program has the same two ways in the API. Both take the same JSON and answer w
 | `--max-time` | `maxTime` | none | Closes the tab after these milliseconds. It is for the WebSocket, so not with `--detach`. |
 
 - The server closes every tab it has opened as it is asked to stop. A tab opened by hand or by a page stays.
-- With `auth: false`, the WebSocket is unavailable. Use `--detach`.
 
 The screen keeps its size. To show a page on a screen of another size, resize the screen first:
 
@@ -292,7 +291,6 @@ A line has the time, the number of the request, and what it is about. The lines 
 - `--url` is compared from the `https://` to the end of the path, so `*.js` finds `/app.js?v=1` too. Write a `?` in the pattern to compare the query as well, as in `--url '*/api?*id=7*'`. `--query` does not choose requests, only what to show of them.
 - A pattern that can match nothing is an error. A URL, a header and a type begin with a letter or `*`, so write `*/login`, not `/login`. A header may begin with a digit too, and has no `:`. A type is like `image/*` or `*json`, without its `; charset=utf-8`.
 - A body is printed as UTF-8. Binary data is shown as its size alone, and `-o` saves it.
-- With `auth: false`, `inspect` is unavailable.
 
 To wait for the response of one request:
 
@@ -426,5 +424,4 @@ await page.goto("https://example.com/")
 await browser.close()
 ```
 
-- With `auth: false`, the address answers 404, as the other WebSockets that take a token do.
 - The server sends no ping on this WebSocket. Behind a load balancer that closes an idle connection, send a command such as `Browser.getVersion` now and then. Chrome answers it while a command in a page is still running.
