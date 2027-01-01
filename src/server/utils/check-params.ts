@@ -12,6 +12,9 @@ export type Params<R extends Rules, V> =
 /** The rules of a published type, so that tsc tells when the two differ. */
 export type RulesOf<T> = {[K in keyof T]-?: {} extends Pick<T, K> ? false : true}
 
+/** The names of a JSON body. Only an object has them, and a spread would make "0" and "1" of a string or a list. */
+export const paramsOf = (json: unknown): Record<string, unknown> => typeof json === "object" && !Array.isArray(json) ? {...json} : {}
+
 // Ignored, a misspelled name would do something else than asked and still succeed. "_" is what a client adds to pass a cache.
 export const checkParams = <V, const R extends Rules>(input: Record<string, V>, rules: R): Params<R, V> => {
     const unknown = Object.keys(input).find(name => name !== "_" && !Object.hasOwn(rules, name))
@@ -25,6 +28,5 @@ export const checkParams = <V, const R extends Rules>(input: Record<string, V>, 
 export const checkBody = async <const R extends Rules>(c: Context, rules: R): Promise<Params<R, unknown>> => {
     checkParams(c.req.query(), {})
     // A body that is not JSON is checked as an empty one, which names what is missing.
-    const body: Record<string, unknown> = {...await c.req.json().catch(() => undefined) as object}
-    return checkParams(body, rules)
+    return checkParams(paramsOf(await c.req.json().catch(() => undefined)), rules)
 }

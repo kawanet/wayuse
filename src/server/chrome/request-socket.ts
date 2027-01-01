@@ -5,6 +5,7 @@ import type {AuthOptions} from "../../jwt/jwt-verify.ts"
 import type {AuthTickets} from "../auth/auth-ticket.ts"
 import {createWss, refusalOf, refuse} from "../auth/auth-upgrade.ts"
 import {HttpError} from "../http-error.ts"
+import {paramsOf} from "../utils/check-params.ts"
 import {closeReasonOf} from "../utils/close-reason.ts"
 import {keepAlive} from "../utils/keep-alive.ts"
 
@@ -19,7 +20,7 @@ export interface RequestSocketOptions {
 /** The first message as JSON, whatever it has. */
 export const requestBodyOf = (text: string): Record<string, unknown> => {
     try {
-        return {...JSON.parse(text)}
+        return paramsOf(JSON.parse(text))
     } catch {
         throw new HttpError(400, "Invalid request")
     }

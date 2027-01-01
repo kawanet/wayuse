@@ -7,7 +7,7 @@ import type {AuthOptions} from "../../jwt/jwt-verify.ts"
 import type {AuthTickets} from "../auth/auth-ticket.ts"
 import {createWss, refusalOf, refuse} from "../auth/auth-upgrade.ts"
 import {HttpError} from "../http-error.ts"
-import {type RulesOf, checkParams} from "../utils/check-params.ts"
+import {type RulesOf, checkParams, paramsOf} from "../utils/check-params.ts"
 import {closeReasonOf} from "../utils/close-reason.ts"
 import {keepAlive} from "../utils/keep-alive.ts"
 import {runWithPipes} from "./exec-pipes.ts"
@@ -35,7 +35,7 @@ const RUN = {run: true, tty: true} as const satisfies RulesOf<WayuseClient.RunRe
 // A string is the reason to tell the client, and undefined is a message with no reason of its own.
 const requestOf = (text: string, commands: ExecHandlerOptions["run"]): ExecRequest | string | undefined => {
     try {
-        const message: Record<string, unknown> = {...JSON.parse(text)}
+        const message = paramsOf(JSON.parse(text))
         if (commands) {
             const {run, tty} = checkParams(message, RUN)
             const size = sizeOf(tty)
