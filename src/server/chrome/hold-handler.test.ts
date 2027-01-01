@@ -41,9 +41,37 @@ describe(TITLE, () => {
     it("closes the window as the server stops, and tells the client why", async t => {
         const {started, stops, opened, closed, gone} = await setup(t, {url: URL})
         await started()
-        await Promise.all([...stops].map(stop => stop()))
+        await stops.stopAll()
         assert.equal(opened(), false)
         assert.equal(await closed, "1011 The server is stopping")
+        await gone()
+    })
+
+    it("reads nothing of the page to close it, so a busy one is closed in time", async t => {
+        let busy = false
+        const {started, stops, sent, gone} = await setup(t, {url: URL}, {
+            "Runtime.evaluate": () => busy ? new Promise(() => {}) : {result: {value: {visibilityState: "visible", readyState: "complete"}}},
+        })
+        await started()
+        busy = true
+        const before = sent.length
+        await stops.stopAll()
+        assert.deepEqual(sent.slice(before).filter(line => line.endsWith("Runtime.evaluate")), [])
+        await gone()
+    })
+
+    it("takes no new hold once the server is stopping", async t => {
+        const {ws, origin, token, started, stops, closed, sent, gone} = await setup(t, {url: URL})
+        await started()
+        const stopped = stops.stopAll()
+        const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
+        const refused = new Promise<string>(resolve => other.once("close", (code, reason) => resolve(`${code} ${reason}`)))
+        other.once("open", () => other.send(JSON.stringify({url: URL})))
+        assert.equal(await refused, "1011 The server is stopping")
+        await stopped
+        await closed
+        assert.equal(sent.filter(line => line.endsWith("Target.createTarget")).length, 1)
+        ws.close()
         await gone()
     })
 
@@ -63,7 +91,7 @@ describe(TITLE, () => {
         // What the server does as it stops.
         const stop = async () => {
             let stopped = false
-            const all = Promise.all([...chrome.stops].map(end => end())).then(() => {
+            const all = chrome.stops.stopAll().then(() => {
                 stopped = true
             })
             await new Promise(resolve => setTimeout(resolve, 20))

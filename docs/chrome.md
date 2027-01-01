@@ -83,7 +83,7 @@ npx wayuse chrome capture --tab @phone-1 -o page.jpg
 kill $!
 ```
 
-`--hold-window` opens a new window, prints its tab and keeps running. The window closes as the command ends, so none stays behind. The command also ends as the tab closes. A server that stops closes the window first.
+`--hold-window` opens a new window, prints its tab and keeps running. The window closes as the command ends, so none stays behind. The command also ends as the tab closes. A server that is asked to stop tries to close the window first.
 
 | Option | Default | Meaning |
 |---|---|---|

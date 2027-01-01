@@ -126,7 +126,7 @@ export const CLI: typeof declared.CLI = async ({args}) => {
     server.on("upgrade", upgrade)
 
     // A held window is closed by this process alone, so it would stay in Chrome once the server has gone.
-    stopOnSignal(() => Promise.allSettled([...state.holdStops].map(stop => stop())), STOP_TIMEOUT)
+    stopOnSignal(state.holdStops.stopAll, STOP_TIMEOUT)
 
     return closed(server)
 }

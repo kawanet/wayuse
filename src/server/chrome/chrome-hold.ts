@@ -7,6 +7,7 @@ import {openChromeTab} from "./chrome-open.ts"
 import type {OpenRequest} from "./chrome-request.ts"
 import {type ChromeDeps, findChromeTab} from "./chrome-tab.ts"
 import {hasMetrics, restorePlatform, setMetrics, setUserAgent} from "./device.ts"
+import {stoppingError} from "./hold-stops.ts"
 import type {TakenName} from "./tab-names.ts"
 import type {Shown} from "./viewport.ts"
 
@@ -89,13 +90,13 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         done = resolve
     })
     const stop = () => {
-        leave(new HttpError(503, "The server is stopping"))
+        leave(stoppingError())
         return finished
     }
-    deps.holdStops.add(stop)
     let opening: Promise<void> | undefined
 
     try {
+        deps.holdStops.add(stop)
         if (request.tab) name = deps.names.take(request.tab)
         // The client may leave first. What is still to open then fails, or is closed below.
         opening = open()
@@ -107,7 +108,8 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         name?.release()
         if (id) {
             deps.holds.delete(id)
-            await closeChromeTab(deps, id).catch(error => {
+            // The tab is not read: a busy page would keep it open past the time the server has as it stops.
+            await closeChromeTab(deps, id, {readState: false}).catch(error => {
                 // Whoever closed the tab first has ended this.
                 if (!(error instanceof HttpError && error.status === 404)) deps.log(`${id} ${error}`)
             })

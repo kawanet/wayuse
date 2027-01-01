@@ -35,6 +35,13 @@ describe(TITLE, () => {
         }
     })
 
+    it("waits for nothing once asked again, by either signal", () => {
+        const {host} = processOf()
+        stopOnSignal(() => new Promise(() => {}), 50, host)
+        host.emit("SIGTERM", "SIGTERM")
+        assert.deepEqual([host.listenerCount("SIGTERM"), host.listenerCount("SIGINT")], [0, 0])
+    })
+
     it("ends after the limit, where the stop takes longer", async () => {
         const {host, killed} = processOf()
         stopOnSignal(() => new Promise(() => {}), 50, host)
