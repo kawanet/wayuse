@@ -1,6 +1,7 @@
 import {Hono} from "hono"
 import {hasRun, hasSsh} from "../../config/features.ts"
 import type {ServerDeps} from "../deps.ts"
+import {checkParams} from "../utils/check-params.ts"
 import {getStatus} from "./status.ts"
 
 /**
@@ -14,10 +15,16 @@ export const createWayuseApp = ({config}: Pick<ServerDeps, "config">): Hono => {
     const run = hasRun(config) && Object.fromEntries(Object.entries(config.terminal.run).map(([name, {description}]) => [name, {description}]))
     const ssh = hasSsh(config) && (config.terminal.ssh.inheritContext ? {inheritContext: true} : {})
     const published = terminal ? {...config, terminal: {...terminal, ...(run && {run}), ...(ssh && {ssh})}} : config
-    app.get("/wayuse/config", c => c.json(published))
+    app.get("/wayuse/config", c => {
+        checkParams(c.req.query(), {})
+        return c.json(published)
+    })
 
     // Read anew each time, and a figure from a cache would pass for the present one.
-    app.get("/wayuse/status", async c => c.json(await getStatus(), 200, {"cache-control": "no-store"}))
+    app.get("/wayuse/status", async c => {
+        checkParams(c.req.query(), {})
+        return c.json(await getStatus(), 200, {"cache-control": "no-store"})
+    })
 
     return app
 }

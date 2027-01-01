@@ -79,7 +79,7 @@ describe(TITLE, () => {
     it("refuses what is not one public key without options", () => withHome(async homeDir => {
         const {post} = sshServer(homeDir)
         const bodies = [
-            ["", "Invalid key: undefined"],
+            ["", "Missing parameter: key"],
             [`{"key": 1}`, "Invalid key: 1"],
             [JSON.stringify({key: "# nothing\n"}), "Expected one public key, found 0"],
             [JSON.stringify({key: `${ED25519}\n${ECDSA}\n`}), "Expected one public key, found 2"],

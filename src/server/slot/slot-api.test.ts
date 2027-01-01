@@ -28,7 +28,7 @@ describe(TITLE, () => {
         it("sends sway nothing for a size out of bounds, or a screen that is not there", async () => {
             sent.length = 0
             await assert.rejects(client.resizeSlot("HEADLESS-1", {width: 100, height: 1000}), {status: 400, message: "Invalid width: 100 (500 to 1920)"})
-            await assert.rejects(client.resizeSlot("HEADLESS-1", {width: 800} as {width: number, height: number}), {status: 400, message: "Specify both width and height"})
+            await assert.rejects(client.resizeSlot("HEADLESS-1", {width: 800} as {width: number, height: number}), {status: 400, message: "Missing parameter: height"})
             await assert.rejects(client.resizeSlot("HEADLESS-9", {width: 800, height: 600}), {status: 404})
             await assert.rejects(client.resizeSlot("eDP-1", {width: 800, height: 600}), {status: 400, message: "Invalid slot: eDP-1"})
             assert.deepEqual(sent, [])

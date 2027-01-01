@@ -5,6 +5,7 @@ import type {WayuseClient} from "wayuse"
 import {OPENCODE_PASSWORD_FILE} from "../defaults.ts"
 import type {ServerDeps} from "../deps.ts"
 import {HttpError} from "../http-error.ts"
+import {checkBody} from "../utils/check-params.ts"
 
 type Deps = Pick<ServerDeps, "opencodeOrigin" | "runtimeDir">
 
@@ -37,7 +38,10 @@ const pair = async ({opencodeOrigin, runtimeDir}: Deps): Promise<WayuseClient.Op
 export const createOpencodeApp = (deps: Deps): Hono => {
     const app = new Hono()
 
-    app.post("/app/opencode/pair", async c => c.json(await pair(deps), 200, {"cache-control": "no-store"}))
+    app.post("/app/opencode/pair", async c => {
+        await checkBody(c, {})
+        return c.json(await pair(deps), 200, {"cache-control": "no-store"})
+    })
 
     return app
 }

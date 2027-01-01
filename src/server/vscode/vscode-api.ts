@@ -5,6 +5,7 @@ import type {WayuseClient} from "wayuse"
 import {VSCODE_TOKEN_FILE} from "../defaults.ts"
 import type {ServerDeps} from "../deps.ts"
 import {HttpError} from "../http-error.ts"
+import {checkParams} from "../utils/check-params.ts"
 
 type Deps = Pick<ServerDeps, "runtimeDir">
 
@@ -21,7 +22,10 @@ const tokenOf = async ({runtimeDir}: Deps): Promise<WayuseClient.VscodeToken> =>
 export const createVscodeApp = (deps: Deps): Hono => {
     const app = new Hono()
 
-    app.get("/app/vscode/token", async c => c.json(await tokenOf(deps), 200, {"cache-control": "no-store"}))
+    app.get("/app/vscode/token", async c => {
+        checkParams(c.req.query(), {})
+        return c.json(await tokenOf(deps), 200, {"cache-control": "no-store"})
+    })
 
     return app
 }

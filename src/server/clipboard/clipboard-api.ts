@@ -3,6 +3,7 @@ import type {WayuseClient} from "wayuse"
 import {hasScreen} from "../../config/features.ts"
 import type {ServerDeps} from "../deps.ts"
 import {HttpError} from "../http-error.ts"
+import {checkBody, checkParams} from "../utils/check-params.ts"
 
 // What wl-paste says when there is nothing to read as text: an empty clipboard, or one that holds only an image.
 const NOTHING = /Nothing is copied|No selection|No suitable type/i
@@ -32,11 +33,14 @@ export const createClipboardApp = (deps: ServerDeps): Hono => {
 
     const answer = async (): Promise<WayuseClient.Clipboard> => ({text: await readClipboard(deps)})
 
-    app.get("/clipboard", async c => c.json(await answer(), 200, {"cache-control": "no-store"}))
+    app.get("/clipboard", async c => {
+        checkParams(c.req.query(), {})
+        return c.json(await answer(), 200, {"cache-control": "no-store"})
+    })
 
     // Pasting it is a key press of its own: ctrl+v by POST /slot/:id/key.
     app.put("/clipboard", async c => {
-        const {text} = ((await c.req.json().catch(() => undefined)) ?? {}) as {text?: unknown}
+        const {text} = await checkBody(c, {text: true})
         if (typeof text !== "string") throw new HttpError(400, `Invalid text: ${JSON.stringify(text)}`)
         await deps.exec("wl-copy", ["--type", "text/plain;charset=utf-8"], text)
         return c.json(await answer())

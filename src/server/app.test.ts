@@ -70,7 +70,7 @@ describe(TITLE, () => {
 
     it("logs one line per response, in morgan's tiny format", async () => {
         assert.match((await run("/ok")).lines.join(""), /^GET \/ok 200 0 - \d+\.\d+ ms\n$/)
-        assert.match((await run("/wayuse/config?q=1", bearer)).lines.join(""), /^GET \/wayuse\/config\?q=1 200 (\d+|-) - \d+\.\d+ ms\n$/)
+        assert.match((await run("/wayuse/config?_=1", bearer)).lines.join(""), /^GET \/wayuse\/config\?_=1 200 (\d+|-) - \d+\.\d+ ms\n$/)
         assert.match((await run("/wayuse/config")).lines.join(""), /^GET \/wayuse\/config 401 (\d+|-) - \d+\.\d+ ms\n$/)
         assert.match((await run("/missing", bearer)).lines.join(""), /^GET \/missing 404 (\d+|-) - \d+\.\d+ ms\n$/)
     })
