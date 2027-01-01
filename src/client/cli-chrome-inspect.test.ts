@@ -100,13 +100,14 @@ describe(TITLE, () => {
     it("refuses wrong arguments before any request", async t => {
         const {dir, run, requests, stderr} = await createInspectRun(t)
         const missing = join(dir, "missing")
-        for (const args of [["--res", "*", "-o", missing], ["--res", "*", "-o", join(dir, "test.env")], ["--res", "*", "-o", ""], ["-o", dir], ["--max-time", "1.5"], ["--max-time", "load"], ["--max-time", ""], ["--max-time", "9".repeat(400)], ["--max-count", "-1"], ["--max-count", "all"], ["https://example.com/"], ["--format", "json"]]) {
+        for (const args of [["--res", "*", "-d", missing], ["--res", "*", "-d", join(dir, "test.env")], ["--res", "*", "--dir", ""], ["-d", dir], ["--res", "*", "-o", dir], ["--max-time", "1.5"], ["--max-time", "load"], ["--max-time", ""], ["--max-time", "9".repeat(400)], ["--max-count", "-1"], ["--max-count", "all"], ["https://example.com/"], ["--format", "json"]]) {
             assert.equal(await run(args), 95, args.join(" "))
         }
         assert.deepEqual(requests, [])
         const text = stderr()
         assert.ok(text.includes(`${missing}: no such directory\n`))
-        assert.match(text, /-o saves the bodies that --req and --res choose\n/)
+        assert.match(text, /-d saves the bodies that --req and --res choose\n/)
+        assert.match(text, /chrome inspect takes no --output\n/)
         await assert.rejects(readdir(missing), {code: "ENOENT"})
         assert.match(text, /--max-time takes milliseconds: 1\.5\n/)
         assert.match(text, /--max-count takes a number: all\n/)

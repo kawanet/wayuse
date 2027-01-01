@@ -19,7 +19,7 @@ describe(TITLE, () => {
         await mkdir(bodies)
         await writeFile(join(bodies, "0001.json"), "from an earlier run")
         await writeFile(join(bodies, "other.txt"), "other")
-        const code = run(["--req", "*", "--res", "*", "-o", bodies])
+        const code = run(["--req", "*", "--res", "*", "-d", bodies])
         await started()
         request("A", 1, "POST", "https://example.com/api/login?next=/a.html", {hasPostData: true, headers: {"content-type": "application/json"}})
         response("A", 2, {"content-type": "image/jpeg"})
@@ -44,7 +44,7 @@ describe(TITLE, () => {
     it("ends as a body cannot be saved", async t => {
         const {dir, run, started, event, request, response, lines, stderr} = await createInspectRun(t, {A: {body: "a", base64Encoded: false}})
         await mkdir(join(dir, "0001-a.html"))
-        const code = run(["--res", "*", "-o", dir])
+        const code = run(["--res", "*", "--dir", dir])
         await started()
         request("A", 1, "GET", "https://example.com/a")
         response("A", 2, {"content-type": "text/html"})
