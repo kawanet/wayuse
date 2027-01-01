@@ -57,5 +57,7 @@ export const devcontainerOf = (config: Resolved, options: BuildOptions = {}): st
         mounts: mountsOf(config, options),
         ...options.devcontainer,
     }
-    return `${headerOf(config)}\n${JSON.stringify(json, null, 2)}\n`
+    const header = headerOf(config)
+    const body = JSON.stringify(json, null, 2).replace(/("-e",)\s+(")/gs, "$1 $2")
+    return `${header}\n${body}\n`
 }
