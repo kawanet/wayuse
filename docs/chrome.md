@@ -45,7 +45,7 @@ A program has the same two ways in the API. Both answer with the tab, and take t
 | `POST /app/chrome/tab/`, with the JSON as its body | until it is closed |
 
 ```json
-{"url": "https://example.com/", "tab": "@phone-1", "device": "iphone15pro", "wait": "load"}
+{"url": "https://example.com/", "tab": "@phone-1", "device": "iphone15pro"}
 ```
 
 | Option | Item | Default | Meaning |
