@@ -18,9 +18,13 @@ import {createUnavailableApp} from "./unavailable.ts"
 import {createUpgradeHandler} from "./upgrade.ts"
 import {SERVER_USAGE} from "./usage.ts"
 import {isWebSocket} from "./utils/is-websocket.ts"
+import {stopOnSignal} from "./utils/stop-on-signal.ts"
 import {VERSION} from "./version.ts"
 
 const EXIT_USAGE = 2
+
+// A tab left behind is worse than a server this much slower to end.
+const STOP_TIMEOUT = 1000
 
 /**
  * Why a server is out of service: it was given a key and its image checks no token, or the other way round.
@@ -120,6 +124,9 @@ export const CLI: typeof declared.CLI = async ({args}) => {
     const server = listen(app.fetch, {shouldUpgradeCallback: isWebSocket})
 
     server.on("upgrade", upgrade)
+
+    // A held window is closed by this process alone, so it would stay in Chrome once the server has gone.
+    stopOnSignal(() => Promise.allSettled([...state.holdStops].map(stop => stop())), STOP_TIMEOUT)
 
     return closed(server)
 }

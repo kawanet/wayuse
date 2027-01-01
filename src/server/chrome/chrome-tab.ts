@@ -8,7 +8,7 @@ import {type CDP, withCDP} from "./cdp.ts"
 
 type Tab = WayuseClient.ChromeTab
 /** What it takes to open, to find and to close a window of Chrome. */
-export type ChromeDeps = Pick<ServerDeps, "exec" | "runtimeDir" | "cdpOrigin" | "locks" | "contexts" | "opened" | "holds" | "names" | "withTab" | "log">
+export type ChromeDeps = Pick<ServerDeps, "exec" | "runtimeDir" | "cdpOrigin" | "locks" | "contexts" | "opened" | "holds" | "holdStops" | "names" | "withTab" | "log">
 
 type TabState = Pick<Tab, "crashed" | "document">
 

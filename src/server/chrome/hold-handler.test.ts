@@ -22,7 +22,7 @@ describe(TITLE, () => {
         // Chrome has let its window go, and so has the server every connection.
         const gone = async () => {
             await waitFor(() => !chrome.opened() && chrome.connections() === 0)
-            assert.deepEqual([chrome.opened(), chrome.connections(), chrome.holds.size], [false, 0, 0])
+            assert.deepEqual([chrome.opened(), chrome.connections(), chrome.holds.size, chrome.stops.size], [false, 0, 0, 0])
         }
         return {...chrome, ws, received, closed, gone, started: () => waitFor(() => received.length > 0)}
     }
@@ -36,6 +36,15 @@ describe(TITLE, () => {
         ws.close()
         await gone()
         assert.equal(received.length, 1)
+    })
+
+    it("closes the window as the server stops, and tells the client why", async t => {
+        const {started, stops, opened, closed, gone} = await setup(t, {url: URL})
+        await started()
+        await Promise.all([...stops].map(stop => stop()))
+        assert.equal(opened(), false)
+        assert.equal(await closed, "1011 The server is stopping")
+        await gone()
     })
 
     it("tells when the tab was opened, and forgets the tabs that have gone", async t => {

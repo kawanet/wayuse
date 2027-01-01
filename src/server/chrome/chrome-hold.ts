@@ -84,6 +84,16 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         if (maxTime) timer = setTimeout(() => end(), maxTime)
     }
 
+    let done: () => void
+    const finished = new Promise<void>(resolve => {
+        done = resolve
+    })
+    const stop = () => {
+        leave(new HttpError(503, "The server is stopping"))
+        return finished
+    }
+    deps.holdStops.add(stop)
+
     try {
         if (request.tab) name = deps.names.take(request.tab)
         // The client may leave first. What is still to open then fails, or is closed below.
@@ -101,5 +111,7 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
             })
         }
         cdp.close()
+        deps.holdStops.delete(stop)
+        done!()
     }
 }
