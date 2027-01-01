@@ -47,6 +47,50 @@ describe(TITLE, () => {
         await gone()
     })
 
+    // A hold whose tab exists, while Chrome has yet to tell its window.
+    const setupOpening = async (t: TestContext) => {
+        let answer!: () => void
+        const asked = new Promise<void>(resolve => {
+            answer = resolve
+        })
+        const chrome = await setup(t, {url: URL}, {
+            "Browser.getWindowForTarget": async () => {
+                await asked
+                return {windowId: 1, bounds: {}}
+            },
+        })
+        await waitFor(() => chrome.sent.includes("- Browser.getWindowForTarget"))
+        // What the server does as it stops.
+        const stop = async () => {
+            let stopped = false
+            const all = Promise.all([...chrome.stops].map(end => end())).then(() => {
+                stopped = true
+            })
+            await new Promise(resolve => setTimeout(resolve, 20))
+            assert.deepEqual([stopped, chrome.opened()], [false, true])
+            answer()
+            await all
+            assert.equal(chrome.opened(), false)
+        }
+        return {...chrome, stop}
+    }
+
+    it("stops with the tab closed, where the server stops as the window opens", async t => {
+        const {stop, closed, gone} = await setupOpening(t)
+        await stop()
+        assert.equal(await closed, "1011 The server is stopping")
+        await gone()
+    })
+
+    it("stops with the tab closed, where the client left as the window opened", async t => {
+        const {ws, stop, connections, gone} = await setupOpening(t)
+        ws.close()
+        // The hold has dropped its own connection, and the open still has one.
+        await waitFor(() => connections() === 1)
+        await stop()
+        await gone()
+    })
+
     it("tells when the tab was opened, and forgets the tabs that have gone", async t => {
         const {ws, started, received, times, gone} = await setup(t, {url: URL})
         times.set("GONE", 1)

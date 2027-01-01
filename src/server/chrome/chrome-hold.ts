@@ -93,11 +93,13 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
         return finished
     }
     deps.holdStops.add(stop)
+    let opening: Promise<void> | undefined
 
     try {
         if (request.tab) name = deps.names.take(request.tab)
         // The client may leave first. What is still to open then fails, or is closed below.
-        const error = await Promise.race([open().then(() => ended), left])
+        opening = open()
+        const error = await Promise.race([opening.then(() => ended), left])
         if (error) throw error
     } finally {
         clearTimeout(timer)
@@ -111,7 +113,10 @@ export const runHold = async (ws: WebSocket, deps: ChromeDeps, request: HoldRequ
             })
         }
         cdp.close()
-        deps.holdStops.delete(stop)
-        done!()
+        // An open still under way closes the tab it has made, so stop() resolves only after it.
+        void Promise.allSettled([opening]).then(() => {
+            deps.holdStops.delete(stop)
+            done()
+        })
     }
 }
