@@ -5,8 +5,9 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-# The samples pass the key on, and the test checks no token.
+# The samples pass these on. The test checks no token, and builds with the sample's own screens.
 unset WAYUSE_JWT_PUBLIC_KEY
+unset WAYUSE_SCREEN_OUTPUTS
 sample=${1:?Give the name of a directory in packages/build/samples}
 [[ $sample =~ ^[a-z0-9-]+$ && -f packages/build/samples/$sample/wayuse.config.mjs ]] || {
     echo "Unknown or unbuilt sample: $sample" >&2

@@ -49,7 +49,7 @@ const projectDirOf = (options: BuildOptions): string => {
 
 const runOptionsOf = (config: Resolved, options: BuildOptions): string => {
     const {hostname, uts} = options.docker ?? {}
-    const lines = passedOf(options).map(name => `    -e ${name} \\`)
+    const lines = passedOf(config, options).map(name => `    -e ${name} \\`)
     if (uts) lines.unshift(`    --uts ${uts} \\`)
     if (hostname) lines.unshift(`    --hostname "${hostname}" \\`)
     lines.unshift(...portsOf(options).map(port => `    -p "${port}" \\`))

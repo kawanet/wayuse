@@ -17,7 +17,7 @@ const ENABLE_VSCODE = false
 export default defineConfig({
     output: {
         dir: RUNNER === "devcontainer" ? ".devcontainer" : "docker/wayuse",
-        runner: RUNNER
+        runner: RUNNER,
     },
     user: {
         name: "wayuse",

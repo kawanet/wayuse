@@ -141,12 +141,25 @@ tini is PID 1 in the image, so `--init` is not needed.
 
 `docker.env` of the configuration sets variables for the whole container: the server, the terminal and the applications.
 
+Without `docker.env`, the container takes these two from the host as it starts:
+
+| Name | Left out with |
+|---|---|
+| `WAYUSE_JWT_PUBLIC_KEY` | `auth: false` |
+| `WAYUSE_SCREEN_OUTPUTS` | `screen.outputs: 0` |
+
+A `docker.env` of your own replaces both. Name them there to keep them. `{}` passes nothing.
+
 ```ts
 const editor = "vim"
 
 export default defineConfig({
     docker: {
-        env: {EDITOR: editor},
+        env: {
+            EDITOR: editor,
+            WAYUSE_JWT_PUBLIC_KEY: true,
+            WAYUSE_SCREEN_OUTPUTS: true,
+        },
     },
     packages: [editor],
 })
@@ -161,7 +174,7 @@ With `true` in place of a string, the container takes the value of the host as i
 
 ```ts
 docker: {
-    env: {WAYUSE_JWT_PUBLIC_KEY: true, ANTHROPIC_API_KEY: true},
+    env: {WAYUSE_JWT_PUBLIC_KEY: true, WAYUSE_SCREEN_OUTPUTS: true, ANTHROPIC_API_KEY: true},
 },
 ```
 
@@ -261,12 +274,13 @@ services:
     environment:
       # The values come from the shell or from the file of --env-file.
       - "WAYUSE_JWT_PUBLIC_KEY"
+      - "WAYUSE_SCREEN_OUTPUTS"
     volumes:
       - "home_wayuse:/home/wayuse"
 ```
 
 It gives the container what the [`docker run` table](#docker-run) names.
-The `-e` variables there come only for the [names that `docker.env` has with `true`](#environment-variables). The sample names the public key.
+The `-e` variables there come only for the [names that `docker.env` has with `true`](#environment-variables). The sample has the two of the default.
 
 Use the public key from [server.env](profiles.md#keys):
 
@@ -274,14 +288,7 @@ Use the public key from [server.env](profiles.md#keys):
 docker compose --env-file ~/.config/wayuse/server.env up -d --build
 ```
 
-The generated service passes only the public key to the container.
-To choose the number of screens at startup, name that variable too:
-
-```ts
-docker: {
-    env: {WAYUSE_JWT_PUBLIC_KEY: true, WAYUSE_SCREEN_OUTPUTS: true},
-},
-```
+To choose the number of screens at startup:
 
 ```sh
 WAYUSE_SCREEN_OUTPUTS=2 docker compose --env-file ~/.config/wayuse/server.env up -d --build
@@ -332,6 +339,7 @@ exec docker run --rm --name myproject-wayuse-1 \
     -p "127.0.0.1:9580:9580" \
     --hostname "myhost-wayuse" \
     -e WAYUSE_JWT_PUBLIC_KEY \
+    -e WAYUSE_SCREEN_OUTPUTS \
     -v myproject_home_wayuse:/home/wayuse \
     "$@" \
     "$WAYUSE_IMAGE"
@@ -376,8 +384,8 @@ For that sample, a build writes this `devcontainer.json`. Its header comment is 
   "runArgs": [
     "--shm-size=400m",
     "--add-host=host.docker.internal:host-gateway",
-    "-e",
-    "WAYUSE_JWT_PUBLIC_KEY"
+    "-e", "WAYUSE_JWT_PUBLIC_KEY",
+    "-e", "WAYUSE_SCREEN_OUTPUTS"
   ],
   "appPort": [
     "127.0.0.1:9580:9580"
@@ -406,6 +414,7 @@ devcontainer: {
         "--shm-size=400m",
         "--add-host=host.docker.internal:host-gateway",
         "-e", "WAYUSE_JWT_PUBLIC_KEY",
+        "-e", "WAYUSE_SCREEN_OUTPUTS",
         "--env-file=${localWorkspaceFolder}/.env",
     ],
 },

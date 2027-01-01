@@ -20,24 +20,25 @@ describe(TITLE, () => {
             build: {dockerfile: "Dockerfile"},
             overrideCommand: false,
             remoteUser: "wayuse",
-            runArgs: ["--shm-size=400m", "--add-host=host.docker.internal:host-gateway"],
+            runArgs: ["--shm-size=400m", "--add-host=host.docker.internal:host-gateway", "-e", "WAYUSE_JWT_PUBLIC_KEY", "-e", "WAYUSE_SCREEN_OUTPUTS"],
             appPort: ["127.0.0.1:9580:9580"],
             mounts: ["source=wayuse_home_wayuse,target=/home/wayuse,type=volume"],
         })
     })
 
     it("runs the image as docker of the configuration says", () => {
-        const named = parse(devcontainerOf(config, {docker: {ports: ["0.0.0.0:19580:9580"], hostname: "myhost-wayuse", shmSize: "1g"}}))
+        const named = parse(devcontainerOf(config, {docker: {env: {}, ports: ["0.0.0.0:19580:9580"], hostname: "myhost-wayuse", shmSize: "1g"}}))
         assert.deepEqual(named.runArgs, ["--shm-size=1g", "--add-host=host.docker.internal:host-gateway", "--hostname=myhost-wayuse"])
         assert.deepEqual(named.appPort, ["0.0.0.0:19580:9580"])
 
-        const shared = parse(devcontainerOf(config, {docker: {ports: [], uts: "host"}}))
+        const shared = parse(devcontainerOf(config, {docker: {env: {}, ports: [], uts: "host"}}))
         assert.deepEqual(shared.runArgs, ["--shm-size=400m", "--add-host=host.docker.internal:host-gateway", "--uts=host"])
         assert.equal("appPort" in shared, false)
     })
 
     it("binds the paths of docker.volumes and docker.mounts from the folder that the editor opens", () => {
         const docker = {
+            env: {},
             ports: ["127.0.0.1:9580:9580"],
             volumes: ["./packages/server:/opt/server:ro", "/srv/data:/data"],
             mounts: ["source=./packages/wayuse,target=/opt/wayuse,type=bind,readonly", "type=bind,src=../shared,dst=/shared"],
@@ -66,7 +67,7 @@ describe(TITLE, () => {
     })
 
     it("starts a path from ./ at the directory of the configuration below the folder that the editor opens", () => {
-        const docker = {ports: [], volumes: ["./data:/opt/vol:ro"], mounts: ["type=bind,source=../shared,target=/opt/mnt"]}
+        const docker = {env: {}, ports: [], volumes: ["./data:/opt/vol:ro"], mounts: ["type=bind,source=../shared,target=/opt/mnt"]}
         const json = parse(devcontainerOf(config, {docker, workspaceDir: "config"}))
         assert.deepEqual(json.runArgs, ["--shm-size=400m", "--add-host=host.docker.internal:host-gateway", "--volume=${localWorkspaceFolder}/config/data:/opt/vol:ro"])
         assert.deepEqual(json.mounts, [

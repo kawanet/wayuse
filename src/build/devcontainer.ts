@@ -24,7 +24,7 @@ const runArgsOf = (config: Resolved, options: BuildOptions): string[] => {
     if (uts) args.push(`--uts=${uts}`)
     args.push(...volumes.map(volume => `--volume=${rebaseOf(options)(volume)}`))
     // Not containerEnv, whose values show in the arguments of docker.
-    args.push(...passedOf(options).flatMap(name => ["-e", name]))
+    args.push(...passedOf(config, options).flatMap(name => ["-e", name]))
     return args
 }
 
