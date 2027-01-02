@@ -58,6 +58,6 @@ describe(TITLE, () => {
     it("tells why the server closed it", async t => {
         const {run, out, err, origin} = await setup(t)
         assert.equal(await run("--device", "tablet"), 95)
-        assert.deepEqual([out, err], [[], [`ws://${origin}/app/chrome/hold closed: 1008 Unknown device: tablet\n`]])
+        assert.deepEqual([out, err], [[], [`ws://${origin}/app/chrome/tab/ closed: 1008 Unknown device: tablet\n`]])
     })
 })

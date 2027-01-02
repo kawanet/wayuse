@@ -29,6 +29,6 @@ describe(TITLE, () => {
 
     it("takes a token as the other WebSockets do", async t => {
         const {origin} = await createHoldServer(t)
-        assert.equal(await statusOf(`http://${origin}/app/chrome/hold`), 401)
+        assert.equal(await statusOf(`http://${origin}/app/chrome/tab/`), 401)
     })
 })

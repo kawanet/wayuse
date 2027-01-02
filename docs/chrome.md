@@ -23,7 +23,7 @@ npx wayuse chrome cookie list               # the cookies of the page
 npx wayuse chrome inspect                   # the requests of the page for 10 seconds
 ```
 
-[wayuse](../packages/wayuse/README.md) lists every command. `inspect` and `open` without `--detach` use [WebSockets](api.md#websockets). The others use [the HTTP API](api.md#chrome).
+[wayuse](../packages/wayuse/README.md) lists every command. `inspect` and `open` without `--detach` use WebSockets, and the others use HTTP. [The API](api.md#chrome) lists them.
 
 ## OPEN A TAB
 
@@ -41,7 +41,7 @@ A program has the same two ways in the API. Both answer with the tab, and take t
 
 | Request | The tab stays open |
 |---|---|
-| WebSocket `/app/chrome/hold`, with the JSON as its first message | until the WebSocket closes |
+| WebSocket `/app/chrome/tab/`, with the JSON as its first message | until the WebSocket closes |
 | `POST /app/chrome/tab/`, with the JSON as its body | until it is closed |
 
 ```json

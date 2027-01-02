@@ -7,7 +7,8 @@ The [console](console.md) has a page at `/console/api/` that sends each request 
 
 ## REQUESTS
 
-Send `Authorization: Bearer <JWT>` with each request. `GET /ok` and the files of the console need no token. See [Tokens](tokens.md).
+Send `Authorization: Bearer <JWT>` with each request. `GET /ok`, `WS /ssh` and the files of the console need no token. See [Tokens](tokens.md).
+`WS` in a table is a [WebSocket](#websockets).
 
 A request body and a response are JSON, except for the captures.
 A parameter that a request does not take is an error, and so is a missing required one. `_` is always accepted.
@@ -24,7 +25,6 @@ The paths below start at `/`. Behind a reverse proxy that puts a path ahead of t
 | `POST /auth/ticket` | A ticket that stands in for the token on one [WebSocket](#websockets): `{"protocols": ["v1.wayuse", "ticket.<UUID>"], "expires_in": 30}`. |
 | `GET /wayuse/config` | The [configuration](configuration.md) the image was built from. For `terminal.run`, only names and descriptions are returned. |
 | `GET /wayuse/status` | The load and the memory of the host. |
-| `POST /ssh/authorized_keys` | Adds one [SSH](terminal.md#ssh) public key, `{"key": "ssh-ed25519 AAAA... comment"}`, in an image built with `terminal.ssh`. |
 
 ## SCREENS
 
@@ -40,6 +40,7 @@ In an image [without a screen](container.md#without-a-screen), the list is empty
 | `POST /slot/HEADLESS-1/click` | Clicks a pixel of the capture, whatever is there: `{"x": 100, "y": 200, "button": "ctrl+button1"}`. |
 | `POST /slot/HEADLESS-1/key` | Sends keys to the screen: `{"keys": "ctrl+l .. ctrl+v .. Return"}`. |
 | `POST /slot/HEADLESS-1/resize` | Changes the size of the screen: `{"width": 1600, "height": 1000}`. |
+| `WS /wayvnc/HEADLESS-1` | The screen over VNC, for a client such as noVNC. |
 | `GET /clipboard` | The text on the clipboard, as `{"text": "..."}`. |
 | `PUT /clipboard` | Puts `{"text": "..."}` on the clipboard. |
 
@@ -59,6 +60,7 @@ An image built with `apps.chrome` also has these. See [Chrome](chrome.md) for th
 |---|---|
 | `GET /app/chrome/tab/` | The state of every tab, as `{"data": [...]}`. |
 | `POST /app/chrome/tab/` | [Opens the URL](chrome.md#open-a-tab) in a window that stays open, or in the tab that has the name given. Returns the tab. |
+| `WS /app/chrome/tab/` | Opens the URL as `POST` does, in [a tab that closes](chrome.md#open-a-tab) with the WebSocket. It takes no `wait`. |
 | `GET /app/chrome/tab/:id` | The state of one tab: its URL and title, its window, and `document.readyState`. `:id` is the id of a tab, or [its name](chrome.md#name-a-tab). |
 | `DELETE /app/chrome/tab/:id` | Closes the tab, and returns it as it was. |
 | `GET /app/chrome/tab/:id/capture.jpg` | A JPEG of what the tab shows, of [a long page](chrome.md#capture-a-long-page) as a whole, or of [an element](chrome.md#capture-an-element). |
@@ -69,6 +71,20 @@ An image built with `apps.chrome` also has these. See [Chrome](chrome.md) for th
 | `GET /app/chrome/tab/:id/cookie/:name` | Every cookie of the name, with its value. |
 | `DELETE /app/chrome/tab/:id/cookie/:name` | Deletes every cookie of the name, and returns them. |
 | `DELETE /app/chrome/tab/:id/cookie/` | Deletes every cookie of the page, and returns them. |
+| `WS /app/chrome/inspect` | The requests of a tab and their responses, as [messages](chrome.md#messages). |
+| `WS /app/chrome/devtools/browser` | The Chrome DevTools Protocol, for [Puppeteer and Playwright](chrome.md#devtools). |
+
+## TERMINAL
+
+The [configuration](configuration.md#the-items) of the image enables each of these.
+[The terminal](terminal.md#protocol) has the messages of `/exec` and `/run`, and [SSH](terminal.md#ssh) has the client side of `/ssh`.
+
+| Request | Enabled by | Response |
+|---|---|---|
+| `WS /exec` | `terminal.exec` | A command with the arguments the client gives, with pipes or a TTY. |
+| `WS /run` | `terminal.run` | A command of the configuration by its name, always with a TTY. |
+| `WS /ssh` | `terminal.ssh` | OpenSSH with public key authentication. |
+| `POST /ssh/authorized_keys` | `terminal.ssh` | Adds one SSH public key: `{"key": "ssh-ed25519 AAAA... comment"}`. |
 
 ## OPENCODE AND VS CODE
 
@@ -81,16 +97,6 @@ An image built with `apps.opencode` or `apps.vscode` runs the application on a p
 
 ## WEBSOCKETS
 
-| WebSocket | Enabled by | What it carries |
-|---|---|---|
-| `/wayvnc/HEADLESS-1` | [`screen.outputs`](container.md#without-a-screen) | The screen over VNC, for a client such as noVNC. |
-| `/exec` | `terminal.exec` | A command with the arguments the client gives, with pipes or a TTY. |
-| `/run` | `terminal.run` | A command of the configuration by its name, always with a TTY. |
-| `/ssh` | `terminal.ssh` | OpenSSH with public key authentication. |
-| `/app/chrome/devtools/browser` | `apps.chrome` | The Chrome DevTools Protocol, for Puppeteer and Playwright. |
-| `/app/chrome/inspect` | `apps.chrome` | The requests of a tab and their responses. |
-| `/app/chrome/hold` | `apps.chrome` | Opens the URL as `POST /app/chrome/tab/` does, in [a tab that closes](chrome.md#open-a-tab) with the WebSocket. It takes no `wait`. |
-
 The JSON in a first message is checked as a request body is. An unknown or missing name closes the WebSocket with `1008`.
 
 All but `/ssh` take `Authorization: Bearer <JWT>` or a one-time ticket. `/ssh` takes no token, as OpenSSH checks the key of its user.
@@ -102,6 +108,3 @@ new WebSocket("ws://<host>/wayvnc/HEADLESS-1", ["v1.wayuse", "ticket.<UUID>"])
 ```
 
 The server selects `v1.wayuse`. A ticket expires after one use or 30 seconds.
-
-- [The terminal](terminal.md#protocol) has the messages of `/exec` and `/run`, and [SSH](terminal.md#ssh) has the client side of `/ssh`.
-- [Chrome](chrome.md#devtools) has the connection examples of Puppeteer and Playwright, and [the messages](chrome.md#messages) of `/app/chrome/inspect`.

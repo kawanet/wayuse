@@ -58,7 +58,7 @@ export const createUpgradeHandler = async ({config, auth, tickets, vncPort, cdpO
         if (run && req.url === "/run") return run(req, socket, head)
         if (devtools && req.url === "/app/chrome/devtools/browser") return devtools(req, socket, head)
         if (inspect && req.url === "/app/chrome/inspect") return inspect(req, socket, head)
-        if (hold && req.url === "/app/chrome/hold") return hold(req, socket, head)
+        if (hold && req.url === "/app/chrome/tab/") return hold(req, socket, head)
         // The relay reads the screen from the rest of the path, and answers 404 for one there is not.
         if (vnc && req.url?.startsWith("/wayvnc/")) return vnc(req, socket, head)
         refuse(socket, "404 Not Found")

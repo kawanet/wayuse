@@ -133,6 +133,7 @@ describe(TITLE, () => {
             fetch: (input, init) => server.fetch(new URL(input.pathname.replace("/some/prefix", ""), input), init),
         })
         assert.equal(prefixed.wsUrlOf("wayvnc/HEADLESS-1"), "wss://wayuse.test/some/prefix/wayvnc/HEADLESS-1")
+        assert.equal(prefixed.wsUrlOf("app/chrome/tab/"), "wss://wayuse.test/some/prefix/app/chrome/tab/")
 
         // A path of its own would leave that prefix, or the server altogether, without saying so.
         for (const path of ["/wayvnc/HEADLESS-1", "wss://wayuse.test/wayvnc/HEADLESS-1", "../wayvnc/HEADLESS-1", "wayvnc/HEADLESS-1?token=x", ""]) {

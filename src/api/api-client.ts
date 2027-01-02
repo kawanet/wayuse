@@ -26,7 +26,7 @@ const messageOf = async (res: Response): Promise<string> => {
 }
 
 // A path the caller gives, which names a route of this server and nothing else: no scheme, no host, no prefix of its own, no "..".
-const WS_PATH = /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/
+const WS_PATH = /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\/?$/
 
 export const createClient: typeof declared.createClient = ({url, token, fetch: fetchFn = fetch}) => {
     // Paths below are relative, so a prefix a reverse proxy adds ahead of the routes stays in the URL.

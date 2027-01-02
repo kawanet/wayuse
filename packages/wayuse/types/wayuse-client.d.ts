@@ -334,7 +334,7 @@ export declare namespace WayuseClient {
     }
 
     /**
-     * The first message to the WebSocket at /app/chrome/hold, as JSON. It opens a window, as POST /app/chrome/tab/ does.
+     * The first message to the WebSocket at /app/chrome/tab/, as JSON. It opens a window, as POST /app/chrome/tab/ does.
      * The server answers with the ChromeTab, and closes the window as the WebSocket closes. As the tab closes, so does the WebSocket.
      */
     interface ChromeHoldRequest extends Omit<ChromeOpenRequest, "wait"> {
