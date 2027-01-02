@@ -1,5 +1,7 @@
 # The console
 
+Watch and control the container's screens from your browser, and open its terminal and installed apps.
+
 Open `http://127.0.0.1:9580/` in your browser. The server redirects to `/console/`.
 
 An image has a page only if it has what the page needs.

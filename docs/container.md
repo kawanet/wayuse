@@ -1,6 +1,7 @@
 # The container
 
 What [@wayuse/build](../packages/build/README.md) writes, and how its image runs.
+
 The examples are of a project in the directory `myproject`, with the [sample](configuration.md#the-sample) of @wayuse/build copied into it.
 
 ## BUILD DIRECTORY
