@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import {describe, it} from "node:test"
-import {runCLI} from "./cli.ts"
+import {runCLI} from "../cli.ts"
 
-const TITLE = "client/cli-chrome-cookie.test.ts"
+const TITLE = "client/chrome/cli-chrome-cookie.test.ts"
 
 const HOST = {name: "sid", value: "host-value", domain: "app.example.test", path: "/"}
 const DOMAIN = {name: "sid", value: "domain-value", domain: ".example.test", path: "/"}

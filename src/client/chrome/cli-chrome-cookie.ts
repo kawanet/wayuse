@@ -1,6 +1,6 @@
 import type {WayuseClient} from "wayuse"
-import type {Format} from "./cli-format.ts"
-import {type CLIIO, UsageError, printJson, soleOf, unknownCommand} from "./cli-io.ts"
+import type {Format} from "../cli-format.ts"
+import {type CLIIO, UsageError, printJson, soleOf, unknownCommand} from "../cli-io.ts"
 
 // The chrome cookie commands, on the cookies of the page a tab shows. The tab is asked for only after the arguments hold.
 export const runCookie = async (client: WayuseClient.Client, [action, name, ...extra]: string[], tabId: () => Promise<string>, format: Format | undefined, io: CLIIO): Promise<void> => {

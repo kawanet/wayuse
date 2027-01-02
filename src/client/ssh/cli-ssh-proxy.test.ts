@@ -8,9 +8,9 @@ import {join} from "node:path"
 import {PassThrough, Writable} from "node:stream"
 import {describe, it} from "node:test"
 import {WebSocketServer} from "ws"
-import {runCLI} from "./cli.ts"
+import {runCLI} from "../cli.ts"
 
-const TITLE = "client/cli-ssh-proxy.test.ts"
+const TITLE = "client/ssh/cli-ssh-proxy.test.ts"
 
 const pipes = () => ({stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough()})
 

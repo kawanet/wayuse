@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import {describe, it} from "node:test"
 import {blockOf, bodyBlockOf, messageBlockOf, requestLineOf, statusLineOf} from "./inspect-lines.ts"
 
-const TITLE = "client/inspect-lines.test.ts"
+const TITLE = "client/chrome/inspect-lines.test.ts"
 
 describe(TITLE, () => {
     it("tells in the first line whether there is a query", () => {

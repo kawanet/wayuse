@@ -4,7 +4,7 @@ import {PassThrough, Readable} from "node:stream"
 import {describe, it} from "node:test"
 import {sendInput} from "./cli-exec-input.ts"
 
-const TITLE = "client/cli-exec-input.test.ts"
+const TITLE = "client/exec/cli-exec-input.test.ts"
 
 const EOF = `{"eof":true}`
 

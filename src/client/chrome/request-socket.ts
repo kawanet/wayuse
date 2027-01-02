@@ -1,7 +1,7 @@
 import type {WayuseClient} from "wayuse"
-import {webSocketOf} from "./cli-api.ts"
-import type {CLIIO} from "./cli-io.ts"
-import {onNpxExit} from "./npx-exit.ts"
+import {webSocketOf} from "../cli-api.ts"
+import type {CLIIO} from "../cli-io.ts"
+import {onNpxExit} from "../npx-exit.ts"
 
 export interface RequestSocket {
     ws: WebSocket

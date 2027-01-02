@@ -1,13 +1,13 @@
 import {text} from "node:stream/consumers"
 import {parseArgs} from "node:util"
 import type {WayuseClient} from "wayuse"
-import {clientOf} from "./cli-api.ts"
+import {clientOf} from "../cli-api.ts"
+import {type Format, formatOf} from "../cli-format.ts"
+import {type CLIIO, type CommandHandler, UsageError, pointOf, printJson, sizeOf, soleOf, unknownCommand, writeOutput} from "../cli-io.ts"
 import {runCookie} from "./cli-chrome-cookie.ts"
 import {runHold} from "./cli-chrome-hold.ts"
 import {type InspectValues, runInspect} from "./cli-chrome-inspect.ts"
 import {CHROME_OPTIONS, checkChromeOptions, numberOf} from "./cli-chrome-options.ts"
-import {type Format, formatOf} from "./cli-format.ts"
-import {type CLIIO, type CommandHandler, UsageError, pointOf, printJson, sizeOf, soleOf, unknownCommand, writeOutput} from "./cli-io.ts"
 
 type Client = WayuseClient.Client
 

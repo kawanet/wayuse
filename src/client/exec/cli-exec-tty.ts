@@ -2,8 +2,8 @@
 
 import {spawnSync} from "node:child_process"
 import type {WayuseClient} from "wayuse"
-import {sizeOf} from "../api/exec-protocol.ts"
-import type {CLIIO, Output} from "./cli-io.ts"
+import {sizeOf} from "../../api/exec-protocol.ts"
+import type {CLIIO, Output} from "../cli-io.ts"
 
 type ExecTty = WayuseClient.ExecTty
 
