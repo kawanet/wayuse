@@ -6,6 +6,7 @@ import {hasSsh} from "../../config/features.ts"
 import {sshKeyLineOf, sshKeyLinesOf} from "../../terminal/ssh-keys.ts"
 import type {ServerDeps} from "../deps.ts"
 import {HttpError} from "../http-error.ts"
+import {checkBody} from "../utils/check-params.ts"
 import {createSerializer} from "../utils/serialize.ts"
 
 /**
@@ -26,7 +27,7 @@ export const createSshApp = (deps: ServerDeps): Hono => {
     }
 
     app.post("/ssh/authorized_keys", async c => {
-        const {key} = ((await c.req.json().catch(() => undefined)) ?? {}) as {key?: unknown}
+        const {key} = await checkBody(c, {key: true})
         if (typeof key !== "string") throw new HttpError(400, `Invalid key: ${JSON.stringify(key)}`)
         const lines = sshKeyLinesOf(key)
         if (lines.length !== 1) throw new HttpError(400, `Expected one public key, found ${lines.length}`)

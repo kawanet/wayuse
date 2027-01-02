@@ -103,6 +103,19 @@ describe(TITLE, () => {
         }
     })
 
+    it("closes with 1008 a name it does not take, and says which", async () => {
+        // A long name is cut to what the reason of a WebSocket can hold.
+        const long = "x".repeat(200)
+        for (const [name, reason] of [["workdir", "Unknown parameter: workdir"], [long, `Unknown parameter: ${long}`.slice(0, 120)]]) {
+            const ws = await connect(`ws://${host.origin}/exec`, ["v1.wayuse", `ticket.${host.tickets.issue()}`])
+            const received = receive(ws)
+            ws.send(JSON.stringify({command: node(""), [name!]: "/tmp"}))
+            const {exit, close} = await received
+            assert.equal(exit, undefined)
+            assert.deepEqual(close, {code: 1008, reason})
+        }
+    })
+
     it("logs a frame that breaks the protocol, and stays up", async () => {
         const socket = await socketOf(`http://${host.origin}/exec`, `v1.wayuse, ticket.${host.tickets.issue()}`)
         // A client must mask what it sends. This text frame of "hi" is not masked.

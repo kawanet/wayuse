@@ -349,13 +349,14 @@ describe(TITLE, () => {
     it("refuses a first message that is wrong, before Chrome is asked", async t => {
         const refusals: [unknown, string][] = [
             ["{", "Invalid request"],
-            [{}, "Invalid url: undefined"],
+            [{}, "Missing parameter: url"],
+            [{url: URL, maxtime: 500}, "Unknown parameter: maxtime"],
             [{url: URL, tab: "phone"}, 'Invalid tab: "phone"'],
             [{url: URL, device: "tablet"}, "Unknown device: tablet"],
             [{url: URL, device: "toString"}, "Unknown device: toString"],
             [{url: URL, device: ["phone"]}, "Unknown device: phone"],
             [{url: URL, maxTime: 0}, "Invalid maxTime: 0 (1 to 2147483647)"],
-            [{url: URL, wait: "load"}, "wait is for POST /app/chrome/tab/ alone"],
+            [{url: URL, wait: "load"}, "Unknown parameter: wait"],
         ]
         await Promise.all(refusals.map(async ([first, reason]) => {
             const {closed, sent, received} = await setup(t, first)

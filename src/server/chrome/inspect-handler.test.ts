@@ -194,7 +194,8 @@ describe(TITLE, () => {
     it("refuses a first message that is wrong, before Chrome is asked", async t => {
         const refusals: [unknown, string][] = [
             ["{", "Invalid request"],
-            ["null", "Invalid tab: undefined"],
+            ["null", "Missing parameter: tab"],
+            [{tab: TAB.id, max_time: 500}, "Unknown parameter: max_time"],
             [{tab: "T"}, "Invalid tab: T"],
             [{tab: "\u3042".repeat(200)}, `Invalid tab: ${"\u3042".repeat(35)}\ufffd`],
             [{tab: TAB.id, url: "*"}, "Invalid url"],

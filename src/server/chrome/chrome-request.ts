@@ -3,6 +3,7 @@ import {HttpError} from "../http-error.ts"
 import {type Modifier, parseCombo} from "../input/combo.ts"
 import {checkSlotSize} from "../slot/slot-size.ts"
 import {checkInteger} from "../utils/check-integer.ts"
+import type {RulesOf} from "../utils/check-params.ts"
 import {checkSelector} from "./selector.ts"
 
 type Config = WayuseClient.Config
@@ -19,6 +20,18 @@ const MAX_WAIT = 60000
 
 /** An open request as it is given, with the device that it names. */
 export type OpenRequest = Omit<WayuseClient.ChromeOpenRequest, "wait" | "device"> & {wait?: Wait, device?: WayuseClient.ChromeDeviceConfig}
+
+/** What POST /app/chrome/tab/ and /app/chrome/hold both take. */
+export const OPEN_PARAMS = {
+    url: true,
+    slot: false,
+    context: false,
+    tab: false,
+    device: false,
+    replace: false,
+    width: false,
+    height: false,
+} as const satisfies RulesOf<Omit<WayuseClient.ChromeOpenRequest, "wait">>
 
 const PROTOCOLS = ["http:", "https:", "about:"]
 const CONTEXTS = ["default", "temporary"]
