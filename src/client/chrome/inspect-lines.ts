@@ -1,7 +1,7 @@
 // What chrome inspect prints of a request and its response, as text.
 
 import type {WayuseClient} from "wayuse"
-import {isText} from "../api/is-text.ts"
+import {isText} from "../../api/is-text.ts"
 
 type InspectMessage = WayuseClient.ChromeInspectMessage
 

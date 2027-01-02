@@ -1,11 +1,11 @@
 import assert from "node:assert/strict"
 import {describe, it, type TestContext} from "node:test"
-import {type Answers, TAB_ID} from "../test-utils/cdp-server.ts"
-import {waitFor} from "../test-utils/fake-chrome.ts"
-import {createHoldServer} from "../test-utils/hold-server.ts"
-import {runCLI} from "./cli.ts"
+import {type Answers, TAB_ID} from "../../test-utils/cdp-server.ts"
+import {waitFor} from "../../test-utils/fake-chrome.ts"
+import {createHoldServer} from "../../test-utils/hold-server.ts"
+import {runCLI} from "../cli.ts"
 
-const TITLE = "client/cli-chrome-hold.test.ts"
+const TITLE = "client/chrome/cli-chrome-hold.test.ts"
 
 describe(TITLE, () => {
     const setup = async (t: TestContext, answers?: Answers) => {

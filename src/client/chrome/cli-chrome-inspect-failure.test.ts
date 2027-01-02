@@ -3,11 +3,11 @@ import {EventEmitter, once} from "node:events"
 import http from "node:http"
 import type net from "node:net"
 import {describe, it} from "node:test"
-import {waitFor} from "../test-utils/fake-chrome.ts"
-import {at, createInspectRun} from "../test-utils/inspect-run.ts"
-import {runCLI} from "./cli.ts"
+import {waitFor} from "../../test-utils/fake-chrome.ts"
+import {at, createInspectRun} from "../../test-utils/inspect-run.ts"
+import {runCLI} from "../cli.ts"
 
-const TITLE = "client/cli-chrome-inspect-failure.test.ts"
+const TITLE = "client/chrome/cli-chrome-inspect-failure.test.ts"
 
 describe(TITLE, () => {
     it("tells why the server closed it", async t => {

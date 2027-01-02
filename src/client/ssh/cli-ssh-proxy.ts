@@ -1,7 +1,7 @@
 import {parseArgs} from "node:util"
-import {clientOf} from "./cli-api.ts"
-import {type ExecInput, pipeInput} from "./cli-exec-input.ts"
-import {type CommandHandler, EXIT_FAILURE, UsageError} from "./cli-io.ts"
+import {clientOf} from "../cli-api.ts"
+import {type CommandHandler, EXIT_FAILURE, UsageError} from "../cli-io.ts"
+import {type ExecInput, pipeInput} from "../exec/cli-exec-input.ts"
 
 /** OpenSSH owns both ends of the pipe. Nothing else may reach STDOUT, including diagnostics. */
 export const sshProxyCommand: CommandHandler = async (args, io) => {

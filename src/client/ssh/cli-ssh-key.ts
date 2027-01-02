@@ -1,8 +1,8 @@
 import {readFile} from "node:fs/promises"
 import {parseArgs} from "node:util"
-import {pathFrom} from "../utils/path-from.ts"
-import {clientOf} from "./cli-api.ts"
-import {type CommandHandler, UsageError, unknownCommand} from "./cli-io.ts"
+import {pathFrom} from "../../utils/path-from.ts"
+import {clientOf} from "../cli-api.ts"
+import {type CommandHandler, UsageError, unknownCommand} from "../cli-io.ts"
 
 /** The ssh-key commands: the public keys SSH lets into the container. */
 export const sshKeyCommand: CommandHandler = async (args, io) => {

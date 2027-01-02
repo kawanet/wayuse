@@ -1,8 +1,8 @@
 // The STDIN of exec, sent while the command and the WebSocket keep up with it.
 
 import type {WayuseClient} from "wayuse"
-import {STDIN, frameOf} from "../api/exec-protocol.ts"
-import type {Input} from "./cli-io.ts"
+import {STDIN, frameOf} from "../../api/exec-protocol.ts"
+import type {Input} from "../cli-io.ts"
 
 const EOF = JSON.stringify({eof: true} satisfies WayuseClient.ExecEof)
 

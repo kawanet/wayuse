@@ -3,10 +3,10 @@ import {mkdtemp, rm} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {describe, it} from "node:test"
+import {runCLI} from "../cli.ts"
 import {sshArgsOf} from "./cli-ssh.ts"
-import {runCLI} from "./cli.ts"
 
-const TITLE = "client/cli-ssh.test.ts"
+const TITLE = "client/ssh/cli-ssh.test.ts"
 
 // The lines of ssh -G that matter here, among others of the same form.
 const configOf = (hostname: string, port: number) => `host box\nuser wayuse\nhostname ${hostname}\nport ${port}\ngatewayports no\n`

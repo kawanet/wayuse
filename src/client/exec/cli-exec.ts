@@ -1,13 +1,13 @@
 import {type ParseArgsOptionsConfig, parseArgs} from "node:util"
 import type {WayuseClient} from "wayuse"
-import {STDERR, STDOUT} from "../api/exec-protocol.ts"
-import {hasRun} from "../config/features.ts"
-import {createOutputFlow} from "../terminal/output-flow.ts"
-import {optionsLength} from "../utils/options-length.ts"
-import {clientOf, webSocketOf} from "./cli-api.ts"
+import {STDERR, STDOUT} from "../../api/exec-protocol.ts"
+import {hasRun} from "../../config/features.ts"
+import {createOutputFlow} from "../../terminal/output-flow.ts"
+import {optionsLength} from "../../utils/options-length.ts"
+import {clientOf, webSocketOf} from "../cli-api.ts"
+import {type CLIIO, type CommandHandler, EXIT_FAILURE, EXIT_SIGPIPE, type Output, UsageError} from "../cli-io.ts"
 import {type ExecInput, sendInput} from "./cli-exec-input.ts"
 import {type ExecTerminal, openTerminal} from "./cli-exec-tty.ts"
-import {type CLIIO, type CommandHandler, EXIT_FAILURE, EXIT_SIGPIPE, type Output, UsageError} from "./cli-io.ts"
 
 const OPTIONS = {
     tty: {type: "boolean", short: "t"},

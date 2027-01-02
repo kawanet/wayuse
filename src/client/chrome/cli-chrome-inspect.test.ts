@@ -2,11 +2,11 @@ import assert from "node:assert/strict"
 import {readdir} from "node:fs/promises"
 import {join} from "node:path"
 import {describe, it} from "node:test"
-import {waitFor} from "../test-utils/fake-chrome.ts"
-import {at, createInspectRun} from "../test-utils/inspect-run.ts"
-import {TAB} from "../test-utils/inspect-server.ts"
+import {waitFor} from "../../test-utils/fake-chrome.ts"
+import {at, createInspectRun} from "../../test-utils/inspect-run.ts"
+import {TAB} from "../../test-utils/inspect-server.ts"
 
-const TITLE = "client/cli-chrome-inspect.test.ts"
+const TITLE = "client/chrome/cli-chrome-inspect.test.ts"
 
 describe(TITLE, () => {
     it("tells the start with the page of the tab, and ends as the tab closes", async t => {

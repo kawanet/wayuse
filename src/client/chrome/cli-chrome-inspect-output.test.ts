@@ -2,10 +2,10 @@ import assert from "node:assert/strict"
 import {mkdir, readFile, readdir, writeFile} from "node:fs/promises"
 import {join} from "node:path"
 import {describe, it} from "node:test"
-import {waitFor} from "../test-utils/fake-chrome.ts"
-import {at, createInspectRun} from "../test-utils/inspect-run.ts"
+import {waitFor} from "../../test-utils/fake-chrome.ts"
+import {at, createInspectRun} from "../../test-utils/inspect-run.ts"
 
-const TITLE = "client/cli-chrome-inspect-output.test.ts"
+const TITLE = "client/chrome/cli-chrome-inspect-output.test.ts"
 
 describe(TITLE, () => {
     it("saves the bodies in a directory, and prints their names instead", async t => {

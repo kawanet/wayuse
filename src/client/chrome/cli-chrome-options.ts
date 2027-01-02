@@ -1,4 +1,4 @@
-import {UsageError} from "./cli-io.ts"
+import {UsageError} from "../cli-io.ts"
 
 export const CHROME_OPTIONS = {
     format: {type: "string"},

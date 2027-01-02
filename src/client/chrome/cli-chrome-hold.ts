@@ -1,5 +1,5 @@
 import type {WayuseClient} from "wayuse"
-import {type CLIIO, EXIT_FAILURE, printJson} from "./cli-io.ts"
+import {type CLIIO, EXIT_FAILURE, printJson} from "../cli-io.ts"
 import {openRequestSocket} from "./request-socket.ts"
 
 /**

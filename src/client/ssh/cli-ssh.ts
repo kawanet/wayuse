@@ -2,8 +2,8 @@
 
 import {spawnSync} from "node:child_process"
 import {fileURLToPath} from "node:url"
-import {DEFAULT_URL} from "./cli-api.ts"
-import {type CommandHandler, EXIT_FAILURE} from "./cli-io.ts"
+import {DEFAULT_URL} from "../cli-api.ts"
+import {type CommandHandler, EXIT_FAILURE} from "../cli-io.ts"
 
 const SSH_PORT = 22
 const WAYUSE_PORT = Number(new URL(DEFAULT_URL).port)

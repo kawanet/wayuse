@@ -4,14 +4,14 @@ import http from "node:http"
 import type net from "node:net"
 import {PassThrough, Readable} from "node:stream"
 import {after, before, describe, it} from "node:test"
-import {resolveConfig} from "../build/config.ts"
-import {createAuthTickets} from "../server/auth/auth-ticket.ts"
-import {createUpgradeHandler} from "../server/upgrade.ts"
-import {createFakeServer} from "../test-utils/fake-server.ts"
-import type {CLIIO} from "./cli-io.ts"
-import {runCLI} from "./cli.ts"
+import {resolveConfig} from "../../build/config.ts"
+import {createAuthTickets} from "../../server/auth/auth-ticket.ts"
+import {createUpgradeHandler} from "../../server/upgrade.ts"
+import {createFakeServer} from "../../test-utils/fake-server.ts"
+import type {CLIIO} from "../cli-io.ts"
+import {runCLI} from "../cli.ts"
 
-const TITLE = "client/cli-exec-tty.test.ts"
+const TITLE = "client/exec/cli-exec-tty.test.ts"
 
 // A command every host of the tests has: the Node.js that runs them.
 const node = (script: string): string[] => [process.execPath, "-e", script]

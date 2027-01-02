@@ -3,11 +3,11 @@ import {mkdtemp, rm, writeFile} from "node:fs/promises"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 import {describe, it} from "node:test"
-import {resolveConfig} from "../build/config.ts"
-import {createFakeServer} from "../test-utils/fake-server.ts"
-import {runCLI} from "./cli.ts"
+import {resolveConfig} from "../../build/config.ts"
+import {createFakeServer} from "../../test-utils/fake-server.ts"
+import {runCLI} from "../cli.ts"
 
-const TITLE = "client/cli-ssh-key.test.ts"
+const TITLE = "client/ssh/cli-ssh-key.test.ts"
 
 // Made for this test alone.
 const ED25519 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFcEtQqrXlsR6in9o66hI9NPapd4UF2IPynP6vy317Ce"
