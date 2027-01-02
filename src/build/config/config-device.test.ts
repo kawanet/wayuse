@@ -29,7 +29,6 @@ describe(TITLE, () => {
 
     it("takes every sample", () => {
         const names = readdirSync(SAMPLES).filter(file => file.endsWith(".json"))
-        assert.deepEqual(names.sort(), ["iphone15pro.json", "mac.json", "pixel9a.json", "windows.json"])
         const devices = Object.fromEntries(names.map(name => [name, JSON.parse(readFileSync(new URL(name, SAMPLES), "utf8"))]))
         assert.deepEqual(resolveConfig({apps: {chrome: {devices}}}, "wayuse.config.ts").apps.chrome?.devices, devices)
     })

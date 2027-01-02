@@ -137,8 +137,15 @@ npx wayuse chrome close --tab @phone-1
 - The items have the names of `Emulation.setDeviceMetricsOverride` and `Emulation.setUserAgentOverride` of the Chrome DevTools Protocol.
 - With `userAgent` and no `userAgentMetadata`, Chrome sends no client hints, as Safari does.
 - Chrome puts `navigator.platform` back to its own as a client of `/app/chrome/devtools/browser` leaves the tab. The next page load has the device's again.
-- `@wayuse/build/devices/` has `windows`, `mac`, `iphone15pro` and `pixel9a`. They are samples taken from real devices, so their versions grow old.
 - The devices are baked into the image. Build it again after a change.
+
+`@wayuse/build/devices/` has samples taken from real devices. Their versions grow old.
+
+- `iphone15pro.json`: Safari on iPhone 15 Pro
+- `iphonese3.json`: Safari on iPhone SE (3rd generation)
+- `mac.json`: Chrome on macOS
+- `pixel9a.json`: Chrome on Pixel 9a
+- `windows.json`: Chrome on Windows
 
 ## CAPTURE A LONG PAGE
 
