@@ -1,7 +1,7 @@
 {
   "name": "wayuse",
   "description": "The API client and CLI for a wayuse container.",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "author": "Kawanet",
   "bin": {
     "wayuse": "bin/wayuse.js"
@@ -43,8 +43,8 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@wayuse/build": "^0.10",
-    "@wayuse/server": "^0.10"
+    "@wayuse/build": "^0.11",
+    "@wayuse/server": "^0.11"
   },
   "peerDependenciesMeta": {
     "@wayuse/build": {
