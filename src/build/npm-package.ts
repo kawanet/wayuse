@@ -1,4 +1,5 @@
 import type {WayuseClient} from "wayuse"
+import serverPkg from "../../packages/server/package.json" with {type: "json"}
 import {needsPty} from "../config/features.ts"
 import {VERSION} from "./version.ts"
 
@@ -7,7 +8,7 @@ export const rangeOf = (version: string): string => `^${version.split(".").slice
 
 /** What @wayuse/server needs for an application and leaves out of its own dependencies, as an optional peer. */
 export const APP_PACKAGES: Record<keyof WayuseClient.Config["apps"], Record<string, string>> = {
-    chrome: {"html-slim": "^0.5.1"},
+    chrome: {"html-slim": serverPkg.peerDependencies["html-slim"]},
     desktop: {},
     firefox: {},
     opencode: {},
@@ -15,8 +16,8 @@ export const APP_PACKAGES: Record<keyof WayuseClient.Config["apps"], Record<stri
     vscode: {},
 }
 
-/** What @wayuse/server needs for a terminal, as an optional peer too. Pinned, as a beta of the first version with builds for Linux. */
-export const TERMINAL_PACKAGES: Record<string, string> = {"node-pty": "1.2.0-beta.19"}
+/** What @wayuse/server needs for a terminal, as an optional peer too. The server pins it, to a beta of the first version with builds for Linux. */
+export const TERMINAL_PACKAGES: Record<string, string> = {"node-pty": serverPkg.peerDependencies["node-pty"]}
 
 /**
  * The package.json of /opt/wayuse: what npm installs into the image. The server and the CLI are in every image, and the rest only where it is needed.

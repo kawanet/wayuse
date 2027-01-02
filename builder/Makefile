@@ -54,7 +54,7 @@ is-not-buildable:
 	@ [ "$(BUILDABLE)" != "YES" ] || [ ! -f ../node_modules/.bin/rollup ]
 
 # The package name resolves to this file, for bin/wayuse-build.js and for a wayuse.config.ts alike.
-$(BUILD_DST): $(BUILD_CONFIG) $(BUILD_SRC) $(SHARED_SRC) ../src/console/menu-items.ts $(ROLLUP_SRC) ../packages/build/package.json
+$(BUILD_DST): $(BUILD_CONFIG) $(BUILD_SRC) $(SHARED_SRC) ../src/console/menu-items.ts $(ROLLUP_SRC) ../packages/build/package.json ../packages/server/package.json
 	@mkdir -p $(dir $@)
 	../node_modules/.bin/rollup -c $<
 	@ls -l $@

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 import {describe, it} from "node:test"
+import serverPkg from "../../packages/server/package.json" with {type: "json"}
 import {DEFAULT_CONFIG} from "../server/defaults.ts"
 import type {ImageConfig} from "../terminal/image-config.ts"
 import {uidConfig} from "../test-utils/build-config.ts"
@@ -130,7 +131,7 @@ describe(TITLE, () => {
 
     it("installs what the server needs for Chrome beside the server", () => {
         const files = generatedFilesOf(uidConfig)
-        assert.deepEqual(JSON.parse(files["rootfs/opt/wayuse/package.json"]!).dependencies, {"@wayuse/server": rangeOf(VERSION), "html-slim": "^0.5.1", "wayuse": rangeOf(VERSION)})
+        assert.deepEqual(JSON.parse(files["rootfs/opt/wayuse/package.json"]!).dependencies, {"@wayuse/server": rangeOf(VERSION), "html-slim": serverPkg.peerDependencies["html-slim"], "wayuse": rangeOf(VERSION)})
     })
 
     it("installs OpenSSH and prepares a persistent host key only for SSH", () => {
@@ -157,18 +158,17 @@ describe(TITLE, () => {
     it("installs node-pty for exec or named commands", () => {
         const dependenciesOf = (uidConfig: ImageConfig) => JSON.parse(generatedFilesOf(uidConfig)["rootfs/opt/wayuse/package.json"]!).dependencies
         for (const terminal of [{exec: {}}, {run: {check: {command: "true"}}}]) {
-            assert.equal(dependenciesOf(resolveConfig({terminal}, "wayuse.config.ts"))["node-pty"], "1.2.0-beta.19")
+            assert.equal(dependenciesOf(resolveConfig({terminal}, "wayuse.config.ts"))["node-pty"], serverPkg.peerDependencies["node-pty"])
         }
         assert.equal(dependenciesOf(resolveConfig({terminal: {}}, "wayuse.config.ts"))["node-pty"], undefined)
         assert.deepEqual(dependenciesOf(resolveConfig({}, "wayuse.config.ts")), {"@wayuse/server": rangeOf(VERSION), "wayuse": rangeOf(VERSION)})
     })
 
-    // @wayuse/build does not depend on the server, so nothing but this test holds the two lists together.
+    // @wayuse/build does not depend on the server, so nothing but this test holds the two lists of names together.
     it("names for the applications and the terminal exactly the server's optional peers, at the same ranges", () => {
-        const server = JSON.parse(readFileSync(new URL("../../packages/server/package.json", import.meta.url), "utf8"))
-        assert.deepEqual(Object.assign({}, ...Object.values(APP_PACKAGES), TERMINAL_PACKAGES), server.peerDependencies)
-        assert.deepEqual(Object.keys(server.peerDependenciesMeta), Object.keys(server.peerDependencies))
-        for (const meta of Object.values(server.peerDependenciesMeta)) assert.deepEqual(meta, {optional: true})
+        assert.deepEqual(Object.assign({}, ...Object.values(APP_PACKAGES), TERMINAL_PACKAGES), serverPkg.peerDependencies)
+        assert.deepEqual(Object.keys(serverPkg.peerDependenciesMeta), Object.keys(serverPkg.peerDependencies))
+        for (const meta of Object.values(serverPkg.peerDependenciesMeta)) assert.deepEqual(meta, {optional: true})
     })
 
     // A settings-only change must rebuild nothing above the COPY.
