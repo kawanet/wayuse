@@ -3,10 +3,10 @@
  * cd ~/kawanet-bot/wayuse && npm run devcontainer-up
  */
 
-import {defineConfig} from "@wayuse/build"
+import {defineConfig, type WayuseBuild} from "@wayuse/build"
 import pkg from "./package.json" with {type: "json"}
-
-const RUNNER: "sh" | "compose" | "devcontainer" = process.env.WAYUSE_RUNNER as typeof RUNNER || "devcontainer"
+import iphone15pro from "./packages/build/devices/iphone15pro.json" with {type: "json"}
+import pixel9a from "./packages/build/devices/pixel9a.json" with {type: "json"}
 
 const ENABLE_CHROME = true
 const ENABLE_DESKTOP = false
@@ -16,8 +16,8 @@ const ENABLE_VSCODE = false
 
 export default defineConfig({
     output: {
-        dir: RUNNER === "devcontainer" ? ".devcontainer" : "docker/wayuse",
-        runner: RUNNER,
+        dir: ".devcontainer",
+        runner: "devcontainer",
     },
     user: {
         name: "wayuse",
@@ -50,6 +50,10 @@ export default defineConfig({
     apps: {
         chrome: ENABLE_CHROME ? {
             channel: "stable",
+            devices: {
+                iphone15pro,
+                pixel9a,
+            } as Record<string, WayuseBuild.ChromeDeviceConfig>,
             env: {
                 LANGUAGE: "en",
             },
