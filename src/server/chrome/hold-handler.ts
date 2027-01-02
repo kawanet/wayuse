@@ -14,7 +14,7 @@ export interface HoldHandlerOptions extends RequestSocketOptions {
 }
 
 /**
- * The handler of the HTTP server's "upgrade" at /app/chrome/hold. The first message of the client says what to open.
+ * The handler of the HTTP server's "upgrade" at /app/chrome/tab/. The first message of the client says what to open.
  */
 export const createHoldHandler = ({config, deps, ...options}: HoldHandlerOptions) => createRequestSocket("chrome hold", options, async (ws, text) => {
     const body = checkParams(requestBodyOf(text), HOLD)

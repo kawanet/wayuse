@@ -21,7 +21,7 @@ const MAX_WAIT = 60000
 /** An open request as it is given, with the device that it names. */
 export type OpenRequest = Omit<WayuseClient.ChromeOpenRequest, "wait" | "device"> & {wait?: Wait, device?: WayuseClient.ChromeDeviceConfig}
 
-/** What POST /app/chrome/tab/ and /app/chrome/hold both take. */
+/** What POST /app/chrome/tab/ and the WebSocket there both take. */
 export const OPEN_PARAMS = {
     url: true,
     slot: false,

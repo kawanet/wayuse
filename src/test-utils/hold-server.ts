@@ -1,4 +1,4 @@
-// A server of /app/chrome/hold for the tests, with stand-ins for sway and Chrome behind it. Chrome has one window at the most.
+// A server of /app/chrome/tab/ for the tests, with stand-ins for sway and Chrome behind it. Chrome has one window at the most.
 
 import assert from "node:assert/strict"
 import type {TestContext} from "node:test"
@@ -19,10 +19,10 @@ import {listen} from "./exec-server.ts"
 import {waitFor} from "./fake-chrome.ts"
 import {fakeExec} from "./fake-server.ts"
 
-/** A client of /app/chrome/hold on a server of its own, which sends its first message as the connection opens. */
+/** A client of /app/chrome/tab/ on a server of its own, which sends its first message as the connection opens. */
 export const connectHold = async (t: TestContext, first: unknown, answers?: Answers) => {
     const chrome = await createHoldServer(t, answers)
-    const ws = new WebSocket(`ws://${chrome.origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${chrome.token}`}})
+    const ws = new WebSocket(`ws://${chrome.origin}/app/chrome/tab/`, {headers: {authorization: `Bearer ${chrome.token}`}})
     const received: WayuseClient.ChromeTab[] = []
     ws.on("message", data => received.push(JSON.parse(String(data))))
     const closed = new Promise<string>(resolve => ws.once("close", (code, reason) => resolve(`${code} ${reason}`.trimEnd())))

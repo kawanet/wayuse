@@ -41,7 +41,7 @@ A program has the same two ways in the API. Both answer with the tab, and take t
 
 | Request | The tab stays open |
 |---|---|
-| WebSocket `/app/chrome/hold`, with the JSON as its first message | until the WebSocket closes |
+| WebSocket `/app/chrome/tab/`, with the JSON as its first message | until the WebSocket closes |
 | `POST /app/chrome/tab/`, with the JSON as its body | until it is closed |
 
 ```json

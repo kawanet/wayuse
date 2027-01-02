@@ -89,7 +89,7 @@ An image built with `apps.opencode` or `apps.vscode` runs the application on a p
 | `/ssh` | `terminal.ssh` | OpenSSH with public key authentication. |
 | `/app/chrome/devtools/browser` | `apps.chrome` | The Chrome DevTools Protocol, for Puppeteer and Playwright. |
 | `/app/chrome/inspect` | `apps.chrome` | The requests of a tab and their responses. |
-| `/app/chrome/hold` | `apps.chrome` | Opens the URL as `POST /app/chrome/tab/` does, in [a tab that closes](chrome.md#open-a-tab) with the WebSocket. It takes no `wait`. |
+| `/app/chrome/tab/` | `apps.chrome` | Opens the URL as `POST /app/chrome/tab/` does, in [a tab that closes](chrome.md#open-a-tab) with the WebSocket. It takes no `wait`. |
 
 The JSON in a first message is checked as a request body is. An unknown or missing name closes the WebSocket with `1008`.
 

@@ -58,7 +58,7 @@ describe(TITLE, () => {
         await new Promise(resolve => wayvnc.close(resolve))
     })
 
-    for (const path of ["/exec", "/run", "/wayvnc/HEADLESS-1", "/app/chrome/devtools/browser", "/app/chrome/inspect"]) {
+    for (const path of ["/exec", "/run", "/wayvnc/HEADLESS-1", "/app/chrome/devtools/browser", "/app/chrome/inspect", "/app/chrome/tab/"]) {
         it(`accepts a Bearer token or a ticket at ${path}, never both`, async () => {
             const url = `http://${origin}${path}`
             const protocols = `v1.wayuse, ticket.${tickets.issue()}`
@@ -166,7 +166,7 @@ describe(TITLE, () => {
         try {
             const {port} = other.address() as net.AddressInfo
             const ticket = tickets.issue()
-            for (const path of ["/app/chrome/devtools/browser", "/app/chrome/inspect"]) {
+            for (const path of ["/app/chrome/devtools/browser", "/app/chrome/inspect", "/app/chrome/tab/"]) {
                 assert.equal(await statusOf(`http://127.0.0.1:${port}${path}`, `v1.wayuse, ticket.${ticket}`), 404)
                 assert.equal(await statusOf(`http://127.0.0.1:${port}${path}`, undefined, bearer), 404)
             }

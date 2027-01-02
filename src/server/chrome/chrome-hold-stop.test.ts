@@ -44,7 +44,7 @@ describe(TITLE, () => {
         const {ws, origin, token, started, stop, closed, sent, gone} = await connectHold(t, {url: URL})
         await started()
         const stopped = stop()
-        const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
+        const other = new WebSocket(`ws://${origin}/app/chrome/tab/`, {headers: {authorization: `Bearer ${token}`}})
         const refused = new Promise<string>(resolve => other.once("close", (code, reason) => resolve(`${code} ${reason}`)))
         other.once("open", () => other.send(JSON.stringify({url: URL})))
         assert.equal(await refused, "1011 The server is stopping")

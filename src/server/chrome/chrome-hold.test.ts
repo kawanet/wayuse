@@ -41,7 +41,7 @@ describe(TITLE, () => {
         await started()
         assert.deepEqual([received[0]?.name, tabs.idOf("@phone")], ["@phone", TAB_ID])
 
-        const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
+        const other = new WebSocket(`ws://${origin}/app/chrome/tab/`, {headers: {authorization: `Bearer ${token}`}})
         other.once("open", () => other.send(JSON.stringify({url: "https://example.net/", tab: "@phone"})))
         const tab = await new Promise<WayuseClient.ChromeTab>(resolve => other.once("message", data => resolve(JSON.parse(String(data)))))
         assert.deepEqual([tab.id, tab.name, tab.target.url], [TAB_ID, "@phone", "https://example.net/"])
@@ -88,7 +88,7 @@ describe(TITLE, () => {
         const {ws, origin, token, show, sent, gone} = await connectHold(t, {url: URL, tab: "@phone"}, {"Page.getNavigationHistory": () => ({entries})})
         await waitFor(() => sent.includes("page Page.getNavigationHistory"))
 
-        const other = new WebSocket(`ws://${origin}/app/chrome/hold`, {headers: {authorization: `Bearer ${token}`}})
+        const other = new WebSocket(`ws://${origin}/app/chrome/tab/`, {headers: {authorization: `Bearer ${token}`}})
         await new Promise(resolve => other.once("open", resolve))
         other.send(JSON.stringify({url: URL, tab: "@phone", replace: true}))
         // The server answers the ping once it has read the message.
