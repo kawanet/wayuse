@@ -47,7 +47,7 @@ The server is not asked for it. Set `WAYUSE_URL` to where the browser reaches th
 Send `Authorization: Bearer <JWT>` with HTTP requests. A missing or invalid token returns 401.
 `/ok` and static files are public.
 
-For VNC, `exec`, `run` and Chrome DevTools WebSockets, send the Bearer token or request a one-time ticket with `POST /auth/ticket`.
+For a WebSocket, send the Bearer token or request a one-time ticket with `POST /auth/ticket`. `/ssh` needs neither.
 Browsers pass the returned `protocols` to the WebSocket constructor. The ticket expires after 30 seconds or one use.
 
 Pass the public key to the container at startup.

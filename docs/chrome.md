@@ -23,7 +23,7 @@ npx wayuse chrome cookie list               # the cookies of the page
 npx wayuse chrome inspect                   # the requests of the page for 10 seconds
 ```
 
-[wayuse](../packages/wayuse/README.md) lists every command. `inspect` and `open` without `--detach` use [WebSockets](api.md#websockets). The others use [the HTTP API](api.md#chrome).
+[wayuse](../packages/wayuse/README.md) lists every command. `inspect` and `open` without `--detach` use WebSockets, and the others use HTTP. [The API](api.md#chrome) lists them.
 
 ## OPEN A TAB
 
