@@ -15,11 +15,13 @@ const URL = "https://example.com/"
 
 describe(TITLE, () => {
     it("answers with the tab, and closes the window as the client leaves", async t => {
-        const {ws, started, received, opened, gone} = await connectHold(t, {url: URL})
+        const {ws, started, received, opened, sent, gone} = await connectHold(t, {url: URL, width: 800, height: 600})
         await started()
         const [tab] = received
         assert.deepEqual([tab?.id, tab?.target.url, tab?.sway?.output], [TAB_ID, URL, "HEADLESS-1"])
         assert.equal(opened(), true)
+        // What the first message asks of the window is passed on.
+        assert.ok(sent.includes("- Browser.setContentsSize"))
         ws.close()
         await gone()
         assert.equal(received.length, 1)
