@@ -380,6 +380,7 @@ textarea {
 textarea {
   resize: vertical;
   background: #fafbfc;
+  min-height: 88px;
 }
 
 /* Buttons */
